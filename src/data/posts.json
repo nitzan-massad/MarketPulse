@@ -1,5 +1,35 @@
 [
   {
+    "id": "FIVE-2026-11-28T16:20:43.975Z",
+    "ts": "2026-11-28T16:20:43.975Z",
+    "kind": "record",
+    "ticker": "FIVE",
+    "name": "Five Below",
+    "sector": "ConsumerCyclical",
+    "text": "42% upside, this month's high, beats sector's 22%.",
+    "score": 34,
+    "reasons": [
+      "4 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upside": 42.2,
+      "windowLow": 19.2,
+      "windowHigh": 42.2,
+      "snapshots": 120,
+      "days": 36.6,
+      "price": 215.14,
+      "priceTarget": 305.93,
+      "analysts": 15,
+      "sectorMedianUpside": 22.3
+    },
+    "descriptor": "Discount Retailer",
+    "image": "FIVE-2026-11-28T16-20-43-975Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "GH-2026-11-28T07:57:55.432Z",
     "ts": "2026-11-28T07:57:55.432Z",
     "kind": "contrarian",

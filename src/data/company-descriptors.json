@@ -378,5 +378,10 @@
     "name": "Guardant Health",
     "descriptor": "Liquid Biopsy Tests",
     "scene": "carefully pipetting samples into a laboratory microplate under a fume hood"
+  },
+  "FIVE": {
+    "name": "Five Below",
+    "descriptor": "Discount Retailer",
+    "scene": "restocking shelves with colorful novelty socks and trendy accessories"
   }
 }
