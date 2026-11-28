@@ -19,6 +19,7 @@
 import {
   BURSTS,
   buildShareUrl,
+  sharePathToHash,
   normalizeTicker,
   PANELS,
   panelTarget,
@@ -50,29 +51,29 @@ const ORIGIN = "https://nitzan-massad.github.io";
 eq(
   "production base keeps the project path",
   buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse/"),
-  "https://nitzan-massad.github.io/MarketPulse/#AAPL",
+  "https://nitzan-massad.github.io/MarketPulse/s/AAPL",
 );
-eq("dev base is a bare root", buildShareUrl(tickerTarget("AAPL"), "http://localhost:5173", "/"), "http://localhost:5173/#AAPL");
+eq("dev base is a bare root", buildShareUrl(tickerTarget("AAPL"), "http://localhost:5173", "/"), "http://localhost:5173/s/AAPL");
 eq(
   "a base without its trailing slash still joins cleanly",
   buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse"),
-  "https://nitzan-massad.github.io/MarketPulse/#AAPL",
+  "https://nitzan-massad.github.io/MarketPulse/s/AAPL",
 );
 eq(
   "a base without its leading slash still joins cleanly",
   buildShareUrl(tickerTarget("AAPL"), ORIGIN, "MarketPulse/"),
-  "https://nitzan-massad.github.io/MarketPulse/#AAPL",
+  "https://nitzan-massad.github.io/MarketPulse/s/AAPL",
 );
 eq(
   "a trailing slash on the origin never doubles up",
   buildShareUrl(tickerTarget("AAPL"), ORIGIN + "/", "/MarketPulse/"),
-  "https://nitzan-massad.github.io/MarketPulse/#AAPL",
+  "https://nitzan-massad.github.io/MarketPulse/s/AAPL",
 );
 eq("no // ever appears after the host", buildShareUrl(tickerTarget("AAPL"), ORIGIN + "/", "/MarketPulse/").slice(8).includes("//"), false);
 
 // ---- the link has to actually be short -----------------------------------
 eq("the whole production link stays under 50 chars", buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse/").length <= 50, true);
-eq("the hash costs exactly one character more than the symbol", buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse/").length - buildShareUrl(tickerTarget(""), ORIGIN, "/MarketPulse/").length, 5);
+eq("the path costs exactly `s/` more than the symbol", buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse/").length - buildShareUrl(tickerTarget(""), ORIGIN, "/MarketPulse/").length, 6);
 
 // ---- 2. normalize / the whitelist ----------------------------------------
 eq("a lowercase symbol is uppercased", normalizeTicker("aapl"), "AAPL");
@@ -111,9 +112,9 @@ eq("a malformed escape is not a share link", parseShareHash("#%E0%A4%A"), null);
 // ---- 3. round trip -------------------------------------------------------
 for (const t of ["AAPL", "T", "GOOGL", "BRK.B", "ABC1"]) {
   const url = buildShareUrl(tickerTarget(t), ORIGIN, "/MarketPulse/");
-  eq(`round trip ${t}`, parseShareHash(url.slice(url.indexOf("#"))), tk(t));
+  eq(`round trip ${t}`, parseShareHash(sharePathToHash(new URL(url).pathname, "/MarketPulse/")), tk(t));
 }
-eq("a lowercase input round-trips to the canonical symbol", parseShareHash(buildShareUrl(tickerTarget("aapl"), ORIGIN, "/").replace(/^[^#]*/, "")), tk("AAPL"));
+eq("a lowercase input round-trips to the canonical symbol", parseShareHash(sharePathToHash(new URL(buildShareUrl(tickerTarget("aapl"), ORIGIN, "/")).pathname, "/")), tk("AAPL"));
 
 // ---- 3b. the panel kind --------------------------------------------------
 // A second shareable kind had to be added WITHOUT making any of the four rejections
@@ -134,7 +135,7 @@ eq("an unknown panel yields the bare app URL", buildShareUrl({ kind: "panel", id
 // the two kinds can never be confused for one another
 eq("the sigil can never be a symbol", normalizeTicker("!feargreed"), "");
 eq("a symbol is still the bare form, unchanged", buildShareUrl(tickerTarget("AAPL"), ORIGIN, "/MarketPulse/"),
-  "https://nitzan-massad.github.io/MarketPulse/#AAPL");
+  "https://nitzan-massad.github.io/MarketPulse/s/AAPL");
 eq("a symbol parses as a ticker, not a panel", parseShareHash("#AAPL"), tk("AAPL"));
 eq("every panel id is a usable CSS/attr value", PANELS.every((x) => /^[a-z]+$/.test(x)), true);
 
@@ -171,13 +172,30 @@ for (let i = 0; i < 500; i++) {
 }
 eq("500 live picks produce no back-to-back repeat", repeats, 0);
 
-if (failed) throw new Error(`${failed} share check(s) failed`);
+// ---- 5. the share PATH (/s/AAPL) -> the hash the app reads ------------------
+eq("a stock path maps to its hash", sharePathToHash("/s/AAPL", "/"), "#AAPL");
+eq("a trailing slash is fine", sharePathToHash("/s/AAPL/", "/"), "#AAPL");
+eq("lowercase is canonicalised", sharePathToHash("/s/aapl", "/"), "#AAPL");
+eq("a view survives", sharePathToHash("/s/TSM/pe", "/"), "#TSM/pe");
+eq("an unknown view still opens the stock", sharePathToHash("/s/TSM/zzz", "/"), "#TSM");
+eq("a share class survives", sharePathToHash("/s/BRK.B", "/"), "#BRK.B");
+eq("the base is honoured", sharePathToHash("/MarketPulse/s/AAPL", "/MarketPulse/"), "#AAPL");
+eq("a base without slashes is honoured", sharePathToHash("/MarketPulse/s/AAPL", "MarketPulse"), "#AAPL");
+eq("the root is not a share path", sharePathToHash("/", "/"), null);
+eq("a bare /s/ is not a share path", sharePathToHash("/s/", "/"), null);
+eq("another dir is not a share path", sharePathToHash("/x/AAPL", "/"), null);
+eq("a non-symbol is not a share path", sharePathToHash("/s/section-2", "/"), null);
+eq("a panel sigil is not a share path", sharePathToHash("/s/!feargreed", "/"), null);
+eq("markup is not a share path", sharePathToHash("/s/%3Cimg%3E", "/"), null);
+eq("null is not a share path", sharePathToHash(null, "/"), null);
+
 // ── a view on top of the stock modal: #TSM/pe ─────────────────────────────────
-eq("a P/E link builds TICKER/pe", buildShareUrl(tickerTarget("tsm", "pe"), ORIGIN, "/MarketPulse/"), ORIGIN + "/MarketPulse/#TSM/pe");
+eq("a P/E link builds TICKER/pe", buildShareUrl(tickerTarget("tsm", "pe"), ORIGIN, "/MarketPulse/"), ORIGIN + "/MarketPulse/s/TSM/pe");
 eq("…and parses back to the stock plus the view", parseShareHash("#TSM/pe"), { kind: "ticker", id: "TSM", view: "pe" });
 eq("an unknown view still opens the stock", parseShareHash("#TSM/zzz"), tk("TSM"));
 eq("a plain link is unchanged", parseShareHash("#TSM"), tk("TSM"));
-eq("a forecasts link round-trips", parseShareHash(new URL(buildShareUrl(tickerTarget("ddog", "fc"), ORIGIN, "/")).hash), { kind: "ticker", id: "DDOG", view: "fc" });
+eq("a forecasts link round-trips", parseShareHash(sharePathToHash(new URL(buildShareUrl(tickerTarget("ddog", "fc"), ORIGIN, "/")).pathname, "/")), { kind: "ticker", id: "DDOG", view: "fc" });
 eq("a bad symbol with a view is still nothing", parseShareHash("#123/pe"), null);
 
+if (failed) throw new Error(`${failed} share check(s) failed`);
 console.log("\nall share checks passed");

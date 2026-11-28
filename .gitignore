@@ -16,3 +16,4 @@ public/forecasts/*.tmp
 # local tooling / build state
 .claude/
 tsconfig.tsbuildinfo
+firebase-debug.log
