@@ -2,10 +2,16 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { startAutoUpdate } from "./autoUpdate";
+import { sharePathToHash } from "./share";
 import "./index.css";
 
 // iOS Safari ignores user-scalable=no in the viewport meta; this is what actually stops pinch-zoom.
 for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+
+// A shared /s/AAPL link (see share.ts) becomes the #AAPL hash App.tsx has always read, before
+// the first render, so the stock opens exactly as an old hash link would.
+const shareHash = sharePathToHash(location.pathname, import.meta.env.BASE_URL);
+if (shareHash) history.replaceState(null, "", import.meta.env.BASE_URL + location.search + shareHash);
 
 startAutoUpdate();
 

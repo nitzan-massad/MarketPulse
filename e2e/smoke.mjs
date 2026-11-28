@@ -44,11 +44,14 @@ function newestMtime(p) {
 }
 function buildIfNeeded() {
   const idx = path.join(OUT, "index.html");
-  const srcM = Math.max(...["src", "public", "index.html", "vite.config.ts", "package.json"].map((f) => newestMtime(path.join(ROOT, f))));
+  const srcM = Math.max(...["src", "public", "index.html", "vite.config.ts", "package.json", "ci/share-pages.mjs"].map((f) => newestMtime(path.join(ROOT, f))));
   if (fs.existsSync(idx) && fs.statSync(idx).mtimeMs > srcM) return console.log("build: up to date");
   console.log("build: vite build ->", path.relative(ROOT, OUT));
   const r = spawnSync("npx", ["vite", "build", "--outDir", OUT, "--emptyOutDir", "--logLevel", "warn"], { cwd: ROOT, stdio: "inherit" });
   if (r.status !== 0) throw new Error("vite build failed");
+  // the same per-stock /s/<T> preview pages `npm run build` writes
+  const sp = spawnSync("node", ["ci/share-pages.mjs", OUT], { cwd: ROOT, stdio: "inherit" });
+  if (sp.status !== 0) throw new Error("share-pages failed");
 }
 async function waitUp(url, ms = 20000) {
   const end = Date.now() + ms;
@@ -362,6 +365,18 @@ try {
       await p.waitForTimeout(1000);
       assert.equal(navs.length, 1, `reloaded: ${navs.length - 1}x`);
     } finally { await p.close(); }
+  });
+
+  await step("a /s/<T> share link opens that stock and becomes the #<T> hash", async () => {
+    const { p } = await freshPage();
+    try {
+      await p.goto(BASE + "/s/" + RICH.t, { waitUntil: "load" });
+      await p.locator(".mkm-modal #mkm-sym", { hasText: RICH.t }).first().waitFor({ timeout: 15000 });
+      assert.equal(new URL(p.url()).pathname, "/");
+      assert.equal(new URL(p.url()).hash, "#" + RICH.t);
+    } finally {
+      await p.close();
+    }
   });
 
   await step("new deploy + tab hidden -> reloads once, keeping the open stock", async () => {

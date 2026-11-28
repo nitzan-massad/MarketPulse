@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node ci/share-pages.mjs dist",
     "preview": "vite preview",
     "test": "node ci/run-tests.mjs",
-    "check:data": "ONLY_CHECKS='^(ci/test-(no-data-loss|data-loss-accept|payload-files|pe-files|ai-scale|consensus-direction|feargreed|earnings|classify-themes)\\.mjs|src/(themes)\\.check\\.ts)$' node ci/run-tests.mjs && tsc --noEmit",
+    "check:data": "ONLY_CHECKS='^(ci/test-(no-data-loss|data-loss-accept|payload-files|pe-files|ai-scale|consensus-direction|feargreed|earnings|classify-themes|share-pages)\\.mjs|src/(themes)\\.check\\.ts)$' node ci/run-tests.mjs && tsc --noEmit",
     "e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {
