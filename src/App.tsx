@@ -173,6 +173,12 @@ export default function App() {
     setOpenStock(s);
   }
 
+  // signed-out user hits the sign-in modal; `trigger` says what sent them (GA4 funnel)
+  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist") {
+    track("signin_prompt", { trigger });
+    setSignInOpen(true);
+  }
+
   // Tracking requires an account (when sync is configured): a signed-out ★
   // opens the sign-in modal and remembers the ticker to add on sign-in.
   function requestToggle(ticker: string) {
@@ -181,7 +187,7 @@ export default function App() {
     }
     if (syncReady && !user) {
       setPendingTrack(ticker);
-      setSignInOpen(true);
+      promptSignIn("track");
       return;
     }
     haptic(watchlist.includes(ticker) ? "medium" : "success");
@@ -194,7 +200,7 @@ export default function App() {
     if (!user) {
       setPendingTrack(ticker);
       setPendingRequest(ticker);
-      setSignInOpen(true);
+      promptSignIn("request");
       return;
     }
     haptic("success");
@@ -217,7 +223,7 @@ export default function App() {
   function requestMark(ticker: string, v: Mark) {
     if (syncReady && !user) {
       setPendingMark({ ticker, v });
-      setSignInOpen(true);
+      promptSignIn("mark");
       return;
     }
     haptic(marks[ticker]?.v === v ? "light" : "success");
@@ -509,7 +515,7 @@ export default function App() {
                     )}
                   </button>
                 ) : (
-                  <button className="acctbtn" type="button" onClick={() => setSignInOpen(true)}>
+                  <button className="acctbtn" type="button" onClick={() => promptSignIn("header")}>
                     Sign in
                   </button>
                 ))}
@@ -596,7 +602,7 @@ export default function App() {
           onOpen={handleOpen}
           user={user}
           syncReady={syncReady}
-          onSignInClick={() => setSignInOpen(true)}
+          onSignInClick={() => promptSignIn("watchlist")}
           marks={marks}
           onMark={requestMark}
           onReorder={(from, to) => {
