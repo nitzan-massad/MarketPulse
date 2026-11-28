@@ -46,7 +46,7 @@ for (const re of spenders) {
 }
 
 // the steps a dry run is FOR still run on it (a dry run that skips the scrape proves nothing)
-for (const re of [/^Refresh data snapshot/, /^Backfill forecasts/, /THE DATA GATE/, /^Health gate$/, /^Snapshot previous data/]) {
+for (const re of [/^Refresh data snapshot/, /^Backfill forecasts/, /^Check data for loss and format errors$/, /^Health gate$/, /^Snapshot previous data/]) {
   assert(!/inputs\.dry_run/.test(ifOf(find(re))), `${re} must not be skipped on a dry run`);
 }
 
@@ -66,7 +66,7 @@ const acc = inputs.slice(inputs.indexOf("      accept_data_loss:"));
 assert(inputs.includes("      accept_data_loss:"), "workflow_dispatch declares accept_data_loss");
 assert.match(acc, /^\s+type:\s*boolean$/m, "accept_data_loss is a boolean");
 assert.match(acc, /^\s+default:\s*false$/m, "accept_data_loss defaults to false");
-const gate = find(/THE DATA GATE/);
+const gate = find(/^Check data for loss and format errors$/);
 const accEnv = (gate.match(/^\s*ACCEPT_DATA_LOSS:\s*(.+)$/m) || [])[1] || "";
 assert(/github\.event_name\s*==\s*'workflow_dispatch'/.test(accEnv) && /inputs\.accept_data_loss/.test(accEnv),
   `the DATA GATE's ACCEPT_DATA_LOSS must require a workflow_dispatch AND the input (got "${accEnv}")`);

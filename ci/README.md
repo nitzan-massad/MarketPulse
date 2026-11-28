@@ -556,7 +556,7 @@ and GitHub emails the owner.
 | Gate | Step | Blocks? | Trips on |
 |---|---|---|---|
 | Logic gate | "Run all checks (npm test)", before the scrape | yes — the job stops | broken *code* (it can only vet the previous commit's data) |
-| DATA GATE | "Re-check the refreshed data (THE DATA GATE)", after every scrape step | yes — **every** data file stays uncommitted | broken *data*: the ÷10 AI-scale class (`test-ai-scale.mjs`), consensus direction, payload/P-E file shape, and **data loss** vs the previous commit (`test-no-data-loss.mjs`) |
+| DATA GATE | "Check data for loss and format errors", after every scrape step | yes — **every** data file stays uncommitted | broken *data*: the ÷10 AI-scale class (`test-ai-scale.mjs`), consensus direction, payload/P-E file shape, and **data loss** vs the previous commit (`test-no-data-loss.mjs`) |
 | Health gate | last step, `if: always()` | no — after the commit and deploy | a degraded source (below) |
 
 ### The data-loss gate (`ci/data-loss.mjs`, `ci/test-no-data-loss.mjs`)
@@ -594,7 +594,7 @@ violation set only grows. Limits tuned on consecutive single-run pairs are tight
 
 #### Recovering from a data-loss freeze (runbook)
 
-1. Open the red run → "Re-check the refreshed data (THE DATA GATE)" → `ci/test-no-data-loss.mjs`.
+1. Open the red run → "Check data for loss and format errors" → `ci/test-no-data-loss.mjs`.
    Read every `DATA LOSS:` line.
 2. Decide. A real upstream change (the provider withdrew Pulse Scores, a ticker delisted, a forecast
    file legitimately shrank) → ship it. A mapping bug or a reshaped payload → fix the code instead;
@@ -1184,7 +1184,7 @@ belt-and-braces; skip either one and something real gets through.
 |---|---|---|
 | `tests.yml` | every branch + PR (`main` excluded) | logic regressions, as a red X on the commit — the only coverage branches and PRs get, since `site.yml` only triggers on pushes to `main` |
 | `site.yml` → "Run all checks (npm test)" | after `npm ci`, **before** the scrapes | broken *code*, before it is allowed to touch the network |
-| `site.yml` → "Re-check the refreshed data (THE DATA GATE)" | after the scrapes, **before** the commit and the deploy | broken *data* — the snapshot this run just produced — **and data LOST vs the previous commit** (`test-no-data-loss.mjs`, the data-loss gate) |
+| `site.yml` → "Check data for loss and format errors" | after the scrapes, **before** the commit and the deploy | broken *data* — the snapshot this run just produced — **and data LOST vs the previous commit** (`test-no-data-loss.mjs`, the data-loss gate) |
 | `site.yml` → "Health gate" | last, `if: always()`, **after** the commit and the deploy | a degraded source (health lines, failed scrape steps); red, but the data already shipped |
 
 The ordering is the whole point. The data checks (`test-ai-scale.mjs`,

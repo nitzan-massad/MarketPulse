@@ -282,7 +282,7 @@ jobs:
       # check's failure into a health line for this run — see the input above.
       # Re-runs the whole suite rather than a data-only subset — it takes ~2s, and a
       # separate "which checks are the data ones" list is one more thing to get wrong.
-      - name: Re-check the refreshed data (THE DATA GATE)
+      - name: Check data for loss and format errors
         if: github.event_name != 'push'
         env:
           PREV_DIR: ${{ runner.temp }} # ci/test-no-data-loss.mjs: previous snapshot to compare against
