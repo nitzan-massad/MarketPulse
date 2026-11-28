@@ -1,5 +1,6 @@
 import type { Analytics } from "firebase/analytics";
 import { fbP } from "./watchlist";
+import { isRealVisitor } from "./realVisitor";
 
 // Firebase Analytics (GA4). Initializing it turns on auto-collected page views,
 // unique/active users, geography and device info. track()/trackUser() add custom
@@ -10,6 +11,8 @@ let A: { a: Analytics; m: typeof import("firebase/analytics") } | null = null;
 let uid: string | null = null;
 
 export async function initAnalytics(): Promise<void> {
+  // skip local (`npm run preview` is a PROD build on localhost) and automated browsers
+  if (!isRealVisitor(globalThis.location?.hostname, globalThis.navigator?.webdriver)) return;
   const f = await fbP;
   if (!f || A) return;
   try {
