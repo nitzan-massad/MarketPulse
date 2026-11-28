@@ -8,23 +8,16 @@
 // Swap to FMP's stable/sector-pe-snapshot if that key ever turns out to cover it.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { sectorName } from "./keep.mjs";
+import { getText, stepDeadline } from "./src-fetch.mjs";
 
 const URL = "https://finviz.com/groups.ashx?g=sector&v=110&o=name";
-const FS_URL = process.env.FLARESOLVERR_URL; // optional: route via FlareSolverr in CI
 const OUT = "src/data/sectors.json";
 const MIN_SECTORS = 8; // a good run returns 11; fewer means the page changed or got truncated
 
-async function get(url) {
-  if (!FS_URL) return fetch(url).then((r) => r.text());
-  const r = await fetch(FS_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ cmd: "request.get", url, maxTimeout: 60000 }),
-  });
-  const j = await r.json();
-  if (j.status !== "ok" || !j.solution) throw new Error(j.message || "flaresolverr status != ok");
-  return j.solution.response || "";
-}
+// Shared fetch: plain first, FlareSolverr on a challenge, retries, fail-fast on a firewall block.
+// A page without the header row (challenge leftovers, truncation) counts as a miss and retries.
+// 4 min budget so the step finishes inside its 5 min timeout-minutes.
+const get = (url) => getText(url, { ok: (h) => h.includes("Fwd P/E"), deadline: stepDeadline(4 * 60_000).at });
 
 // tags -> \x01 so cell text survives as discrete tokens regardless of table markup
 const cellsOf = (html) =>
