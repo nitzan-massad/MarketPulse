@@ -24,7 +24,7 @@ uses whatever is on `main`.
   step but not the run — the site still deploys the last data). Details: *Pinned & sticky tickers*.
 - Backfills (forecasts, bulls/bears, P/E), reviews feed, sectors, Fear & Greed, earnings, the post
   and themes: all `continue-on-error`, each with its own `timeout-minutes`.
-- **THE DATA GATE** (`npm test` again) vets the snapshot this run produced, including the
+- **THE DATA GATE** (`npm run check:data`: the data-reading checks plus `tsc`) vets the snapshot this run produced, including the
   **data-loss gate** against the previous commit; red blocks the commit and the deploy. See *Gates*.
 - **Commit step** stages the refreshed data and commits `chore: refresh data snapshot [skip ci]`.
 - **Build** (`npm run build`) with the Finnhub/TwelveData/FMP keys from repo secrets, then deploy to
@@ -556,7 +556,7 @@ and GitHub emails the owner.
 | Gate | Step | Blocks? | Trips on |
 |---|---|---|---|
 | Logic gate | "Run all checks (npm test)", before the scrape | yes — the job stops | broken *code* (it can only vet the previous commit's data) |
-| DATA GATE | "Check data for loss and format errors", after every scrape step | yes — **every** data file stays uncommitted | broken *data*: the ÷10 AI-scale class (`test-ai-scale.mjs`), consensus direction, payload/P-E file shape, and **data loss** vs the previous commit (`test-no-data-loss.mjs`) |
+| DATA GATE | "Check data for loss and format errors" (`npm run check:data`), after every scrape step | yes — **every** data file stays uncommitted | broken *data*: the ÷10 AI-scale class (`test-ai-scale.mjs`), consensus direction, payload/P-E file shape, Fear & Greed, earnings, themes (`test-classify-themes.mjs` + `src/themes.check.ts`), bundled JSON that fails `tsc`, and **data loss** vs the previous commit (`test-no-data-loss.mjs`) |
 | Health gate | last step, `if: always()` | no — after the commit and deploy | a degraded source (below) |
 
 ### The data-loss gate (`ci/data-loss.mjs`, `ci/test-no-data-loss.mjs`)
@@ -641,7 +641,7 @@ tracked". Skipped on a dry run: every step that writes outside the runner — pi
 the commit, Firebase Hosting, mark and clear (RTDB) — plus the two
 Cloudflare-model steps, post and themes, because a dry run commits nothing and whatever it spends
 the next scheduled run spends again (an exhausted daily tier would turn that run red). Still run:
-fold (it only GETs RTDB), the previous-data snapshot, the refresh, the backfills, both test gates and
+fold (it only GETs RTDB), the previous-data snapshot, the refresh, the backfills, both test gates (logic + data) and
 the Health gate. `ci/test-workflow-dry-run.mjs` asserts this list, and that fold's branch in
 `ci/track-requests.mjs` never writes RTDB.
 
@@ -1177,24 +1177,24 @@ rather than quietly skipping the check.
 
 ### Where it runs, and what actually blocks a bad deploy
 
-`site.yml` runs `npm test` **twice**, and the two runs guard different things. This is not
-belt-and-braces; skip either one and something real gets through.
+`site.yml` runs the logic checks (`npm test`) before the scrape on every trigger, and the data checks
+(`npm run check:data`: the data-reading checks plus `tsc`) after every scrape.
 
 | Step | When | What it can actually catch |
 |---|---|---|
 | `tests.yml` | every branch + PR (`main` excluded) | logic regressions, as a red X on the commit — the only coverage branches and PRs get, since `site.yml` only triggers on pushes to `main` |
 | `site.yml` → "Run all checks (npm test)" | after `npm ci`, **before** the scrapes | broken *code*, before it is allowed to touch the network |
-| `site.yml` → "Check data for loss and format errors" | after the scrapes, **before** the commit and the deploy | broken *data* — the snapshot this run just produced — **and data LOST vs the previous commit** (`test-no-data-loss.mjs`, the data-loss gate) |
+| `site.yml` → "Check data for loss and format errors" (`npm run check:data`) | after the scrapes, **before** the commit and the deploy | broken *data* — the snapshot this run just produced — **and data LOST vs the previous commit** (`test-no-data-loss.mjs`, the data-loss gate) |
 | `site.yml` → "Health gate" | last, `if: always()`, **after** the commit and the deploy | a degraded source (health lines, failed scrape steps); red, but the data already shipped |
 
 The ordering is the whole point. The data checks (`test-ai-scale.mjs`,
 `test-consensus-direction.mjs`) read `src/data/*.json` **off disk**, so in the pre-scrape run
 they are validating the *previous* commit's snapshot. On their own they would have let a
 repeat of the ÷10 AI-scale bug be committed to `main` and deployed, going red only on the
-next cron run five hours later — with the bad data already live. The refresh commit also
+next cron run three hours later — with the bad data already live. The refresh commit also
 carries `[skip ci]`, so `tests.yml` never sees it either.
 
-Neither `npm test` step has `continue-on-error`, unlike the refresh steps above, which are
+Neither gate step has `continue-on-error`, unlike the refresh steps above, which are
 deliberately failure-tolerant. Failing the data gate aborts before the commit and before the
 deploy, so nothing is written and the last good deploy stays up. Since 2026-11-18 that includes a
 data-**loss** finding, which changes the risk profile: a legitimate upstream loss now freezes every

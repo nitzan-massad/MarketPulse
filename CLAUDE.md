@@ -9,7 +9,8 @@ npm install
 npm run dev            # vite dev server (base "/")
 npm run build          # tsc && vite build -> dist/ (base "/")
 npm run preview
-npm test               # === node ci/run-tests.mjs — the same command CI runs
+npm test               # === node ci/run-tests.mjs — CI runs it before the scrape on every trigger (and in tests.yml)
+npm run check:data     # data-reading checks + tsc — CI runs it after every scrape
 npx tsc --noEmit       # typecheck only (tests.yml runs this too)
 ```
 
@@ -116,8 +117,9 @@ and localStorage — no real auth, no Firebase writes.
   *off-pull* row whose source explicitly says "no coverage" is written `con: "Neutral"`, 0/0/0, as
   the legacy pull wrote it (`NO_COVERAGE_ROW` in `ci/keep.mjs`); in-pull no-coverage stays `con: null`.
   Don't "fix" it; `noAnalystCoverage` (`src/trackState.ts`) recognises both.
-- **`site.yml` runs `npm test` twice on purpose.** The pre-scrape run gates the *code*; the
-  post-scrape "DATA GATE" gates the snapshot this run just produced (the data checks read
+- **`site.yml` gates code and data separately.** `npm test` runs pre-scrape on every trigger;
+  the post-scrape "DATA GATE" (`npm run check:data`: the data-reading checks plus `tsc`, list in
+  `package.json` — **add a new data-reading check there**, `ci/test-*.mjs` or `src/*.check.ts`) gates the snapshot this run just produced (the data checks read
   `src/data/*.json` off disk, so before the scrape they only vet the previous commit). Neither is
   `continue-on-error`; every scrape step above them is. The last step, the **Health gate**, turns
   a run red on a degraded source *after* the data shipped. See `ci/README.md` → Gates.

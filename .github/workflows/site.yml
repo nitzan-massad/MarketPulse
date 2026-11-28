@@ -271,7 +271,7 @@ jobs:
       # point is `continue-on-error`, and the pre-scrape `npm test` could only vet the
       # PREVIOUS snapshot, so without this step a mapping regression (the ÷10 AI-scale bug,
       # a blanked column, a reshaped payload) would be committed to `main` AND deployed,
-      # and would first go red on the next cron run 5h later — by which time the bad data
+      # and would first go red on the next cron run 3h later — by which time the bad data
       # is already live. The refresh commit also carries `[skip ci]`, so tests.yml never
       # sees it either.
       #
@@ -280,15 +280,16 @@ jobs:
       # That includes ci/test-no-data-loss.mjs, which fails on data LOST vs the previous commit
       # (PREV_DIR). ACCEPT_DATA_LOSS (the accept_data_loss input, manual runs only) turns that one
       # check's failure into a health line for this run — see the input above.
-      # Re-runs the whole suite rather than a data-only subset — it takes ~2s, and a
-      # separate "which checks are the data ones" list is one more thing to get wrong.
+      # Runs only the data checks plus `tsc` over src/ (`npm run check:data`, list in package.json):
+      # the logic checks already passed pre-scrape in this same run. tsc type-checks the bundled
+      # JSON (meta, posts, sectors, seen) the app imports. A NEW data check must be added there.
       - name: Check data for loss and format errors
         if: github.event_name != 'push'
         env:
           PREV_DIR: ${{ runner.temp }} # ci/test-no-data-loss.mjs: previous snapshot to compare against
           DROPPED: ${{ runner.temp }}/dropped.json
           ACCEPT_DATA_LOSS: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_data_loss && '1' || '' }}
-        run: npm test
+        run: npm run check:data
 
       # dry_run (manual runs only; empty -> falsy on schedule/push) stops here: scrape + gates ran,
       # nothing is committed, deployed or marked.

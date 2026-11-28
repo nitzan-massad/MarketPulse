@@ -44,10 +44,12 @@ const list = (dir, re) =>
 
 // SKIP_CHECKS=<regex on the path> leaves checks out. Only for a run that provably cannot affect
 // them — the lite track run skips post-compose (8s rasterising post images it never touches).
-// site.yml never sets it, so the full gate still runs there.
+// site.yml never sets it; its data gate uses ONLY_CHECKS (`npm run check:data`) instead.
 const SKIP = process.env.SKIP_CHECKS ? new RegExp(process.env.SKIP_CHECKS) : null;
+// ONLY_CHECKS=<regex on the path> runs just the matching checks (`npm run check:data`).
+const ONLY = process.env.ONLY_CHECKS ? new RegExp(process.env.ONLY_CHECKS) : null;
 const skipped = [];
-const keep = (f) => (SKIP?.test(rel(f)) ? (skipped.push(rel(f)), false) : true);
+const keep = (f) => (SKIP?.test(rel(f)) || (ONLY && !ONLY.test(rel(f))) ? (skipped.push(rel(f)), false) : true);
 const mjsChecks = list(CI_DIR, /^test-.+\.mjs$/).filter(keep);
 const tsChecks = list(SRC_DIR, /\.check\.ts$/).filter(keep);
 const selfChecks = [path.join(CI_DIR, "keep.mjs")].filter(existsSync).filter(keep);
@@ -171,7 +173,7 @@ console.log(
 if (!CAN_STRIP_TYPES) {
   console.log(`  note: ${process.version} cannot import .ts (native type stripping needs >= 22.18)`);
 }
-if (skipped.length) console.log(`  skipped (SKIP_CHECKS): ${skipped.join(", ")}`);
+if (skipped.length) console.log(`  skipped (SKIP_CHECKS/ONLY_CHECKS): ${skipped.join(", ")}`);
 console.log("");
 
 // src/*.check.ts import their subjects without a file extension ("./lib") and one pulls in
@@ -266,6 +268,10 @@ console.log(
 if (suspicious.length) console.log(`suspicious (passed, but prove it): ${suspicious.map((r) => r.name).join(", ")}`);
 if (failed.length) {
   console.log(`FAILED: ${failed.map((r) => r.name).join(", ")}`);
+  process.exit(1);
+}
+if (!results.length && ONLY) {
+  console.error(`ONLY_CHECKS=${process.env.ONLY_CHECKS} matched no checks`);
   process.exit(1);
 }
 if (!results.length) {

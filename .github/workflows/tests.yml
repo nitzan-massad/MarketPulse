@@ -8,7 +8,7 @@ name: Tests
 # main, so including it here just buys a duplicate job. Not a coverage gap.
 #
 # It is NOT what stops a bad deploy: a separate workflow cannot block site.yml's Firebase
-# Hosting deploy. site.yml runs `npm test` itself — twice, once before the scrape and once after —
+# Hosting deploy. site.yml runs `npm test` before the scrape and `npm run check:data` after it —
 # and those steps are the actual gates. See ci/README.md → Tests.
 on:
   push:

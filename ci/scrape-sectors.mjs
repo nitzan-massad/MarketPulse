@@ -15,9 +15,11 @@ const OUT = "src/data/sectors.json";
 const MIN_SECTORS = 8; // a good run returns 11; fewer means the page changed or got truncated
 
 // Shared fetch: plain first, FlareSolverr on a challenge, retries, fail-fast on a firewall block.
-// A page without the header row (challenge leftovers, truncation) counts as a miss and retries.
-// 4 min budget so the step finishes inside its 5 min timeout-minutes.
-const get = (url) => getText(url, { ok: (h) => h.includes("Fwd P/E"), deadline: stepDeadline(4 * 60_000).at });
+// A page that doesn't parse to MIN_SECTORS (challenge leftovers, truncation) counts as a miss and
+// retries via FlareSolverr. 4 min budget so the step finishes inside its 5 min timeout-minutes.
+let lastFound = null; // the last parsed page's sector count, so a truncated-page failure says why
+const usable = (h) => { try { lastFound = Object.keys(parseSectors(h)).length; } catch { lastFound = 0; } return lastFound >= MIN_SECTORS; };
+const get = (url) => getText(url, { ok: usable, deadline: stepDeadline(4 * 60_000).at });
 
 // tags -> \x01 so cell text survives as discrete tokens regardless of table markup
 const cellsOf = (html) =>
@@ -98,7 +100,12 @@ if (process.env.CHECK === "1") {
 
   console.log("scrape-sectors self-check OK");
 } else {
-  const sectors = parseSectors(await get(URL));
+  const html = await get(URL).catch((e) => {
+    // a new Error, not `e.message +=`: an AbortSignal timeout is a DOMException with a read-only message
+    if (lastFound == null || e.name === "BlockedError") throw e;
+    throw new Error(`${e.message} (last page parsed ${lastFound} sectors, need ${MIN_SECTORS}) — not writing`, { cause: e });
+  });
+  const sectors = parseSectors(html);
   const found = Object.keys(sectors).length;
   if (found < MIN_SECTORS) throw new Error(`only ${found} sectors parsed (need ${MIN_SECTORS}) — not writing`);
 

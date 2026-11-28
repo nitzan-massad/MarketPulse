@@ -91,3 +91,18 @@ assert(jobTmo >= budget + MARGIN, `job timeout-minutes ${jobTmo} < sum of step t
 console.log(`site.yml: ${spenders.length} quota spenders skipped on dry_run; accept_data_loss reaches only the gate; ${soft.length} soft steps capped (${budget} min before the commit) under the job's ${jobTmo} — ok`);
 
 console.log(`site.yml dry_run: ${writers.length} external writers gated, fold read-only (${steps.length} steps) — ok`);
+
+// check:data selects checks by name. A renamed or deleted data check would silently drop out of the
+// post-scrape gate, so every name in the list must still be a file, and the gate must run that script.
+{
+  const { existsSync } = await import("node:fs");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const script = pkg.scripts["check:data"];
+  const grp = (re) => (script.match(re) || [])[1]?.split("|") || [];
+  const files = [...grp(/ci\/test-\(([^)]+)\)/).map((n) => `test-${n}.mjs`), ...grp(/src\/\(([^)]+)\)/).map((n) => `../src/${n}.check.ts`)];
+  assert.ok(files.length >= 6, `check:data lists its checks as ci/test-(a|b|…) / src/(x|…) (got ${files.length})`);
+  for (const f of files) assert.ok(existsSync(new URL(`./${f}`, import.meta.url)), `check:data names ${f}, which does not exist`);
+  assert.match(find(/^Check data for loss and format errors$/), /run:\s*npm run check:data/, "the data gate runs check:data");
+  assert.equal(ifOf(find(/^Run all checks/)), "", "the logic gate runs on every trigger");
+  console.log(`check:data: ${files.length} named checks all exist — ok`);
+}

@@ -1,7 +1,7 @@
 // E2E: the bulls/bears scrape as site.yml runs it, end to end, in a throwaway git worktree.
 //   worktree of HEAD -> snapshot prev data (site.yml "Snapshot previous data") -> run the REAL
 //   `LIMIT=20 node ci/scrape-bullbear.mjs` (FlareSolverr at a dead port: plain fetch only) ->
-//   restore the inputs it only reads -> THE DATA GATE (`npm test` with PREV_DIR) -> asserts -> cleanup.
+//   restore the inputs it only reads -> THE DATA GATE (`npm test` with PREV_DIR: every check:data check, minus its project-wide tsc) -> asserts -> cleanup.
 //
 // Run:  node ci/e2e/bullbear-pipeline.mjs          (from the repo root; never writes the main checkout)
 // Env:  CACHE_DIR  raw payload.json bodies per ticker (<T>.json): read before the network, written after.
@@ -85,7 +85,7 @@ try {
   process.stdout.write(run.stdout + run.stderr);
   const requests = existsSync(COUNT) ? readFileSync(COUNT, "utf8").trim().split("\n").filter(Boolean).length : 0;
 
-  // ---- THE DATA GATE, as site.yml runs it
+  // ---- THE DATA GATE: full `npm test` (every check in site.yml's `npm run check:data`, minus its project-wide tsc)
   const gate = spawnSync("npm", ["test"], { cwd: WT, encoding: "utf8", timeout: 5 * 60_000,
     env: { ...process.env, PREV_DIR: PREV, DROPPED: `${PREV}/dropped.json`, ACCEPT_DATA_LOSS: "", RUNNER_TEMP: "" } });
 

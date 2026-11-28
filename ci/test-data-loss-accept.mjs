@@ -21,7 +21,7 @@ try {
     rmSync(join(dir, "health"), { force: true });
     const r = spawnSync(process.execPath, ["ci/run-tests.mjs"], {
       cwd: root, encoding: "utf8",
-      env: { ...process.env, SKIP_CHECKS: "^(?!ci/test-no-data-loss\\.mjs$)", PREV_DIR: dir, RUNNER_TEMP: dir, ACCEPT_DATA_LOSS: accept, DROPPED: "" },
+      env: { ...process.env, ONLY_CHECKS: "", SKIP_CHECKS: "^(?!ci/test-no-data-loss\\.mjs$)", PREV_DIR: dir, RUNNER_TEMP: dir, ACCEPT_DATA_LOSS: accept, DROPPED: "" },
     });
     const health = existsSync(join(dir, "health")) ? readFileSync(join(dir, "health"), "utf8") : "";
     return { status: r.status, out: r.stdout + r.stderr, health };
