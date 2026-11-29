@@ -635,7 +635,7 @@ footer a{color:var(--gold-soft)}
    Desktop (≥900px) is untouched; everything below is gated.
    ============================================================ */
 @media(max-width:640px){
-  .wrap{padding:calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(88px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+  .wrap{padding:calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
 
   /* masthead headline + meta */
   /* H1: the masthead fits on ONE row again. At clamp(34,12vw,52) the wordmark measured
@@ -1314,6 +1314,17 @@ body:has(.mkm-bare) .mkm-scrim-top{background:transparent; backdrop-filter:none}
 .nav-tab.on{color:var(--gold)}
 .nav-tab.on .nav-tab-ic{opacity:1}
 .nav-tab:focus-visible{outline:2px solid var(--gold-soft); outline-offset:-3px; border-radius:var(--r-ctl)}
+/* phone: slimmer bar that slides away on scroll down (NavMenu useHideOnScroll) and
+   stays put while a tab has KEYBOARD focus (:focus-visible — Chrome focuses a tapped
+   button, so plain :focus-within would pin the bar after every tap). Slides 160px past
+   its own height so it clears the strip behind Safari's translucent toolbar (see ::after). */
+@media(max-width:640px){
+  .nav-bottom{transition:transform .25s cubic-bezier(.4,.1,.2,1)}
+  .nav-bottom.nav-hidden:not(:has(:focus-visible)){transform:translateY(calc(100% + 160px))}
+  .nav-tab{padding:5px 4px 4px; gap:2px; font-size:10px}
+  .nav-tab-ic svg{width:19px; height:19px}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){.nav-bottom{transition:none}}
 
 /* ============================================================
    BEST OF THE BEST — curated view. Scoped under .bob-.

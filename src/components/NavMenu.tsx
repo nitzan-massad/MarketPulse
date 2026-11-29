@@ -1,5 +1,43 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flagOn } from "../featureFlags";
+import { navStep, type NavScroll } from "../navHide";
+
+const PHONE = "(max-width:640px)";
+
+// Phone only: hide the bar while scrolling down, bring it back on scroll up.
+// The scroll state lives in a ref (read synchronously each frame); React state only mirrors `hidden`.
+function useHideOnScroll(resetKey: string): boolean {
+  const [hidden, setHidden] = useState(false);
+  const st = useRef<NavScroll>({ hidden: false, anchor: 0 });
+  const show = () => {
+    st.current = { hidden: false, anchor: window.scrollY };
+    setHidden(false);
+  };
+  useEffect(show, [resetKey]);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        st.current = mq.matches ? navStep(st.current, y) : { hidden: false, anchor: y };
+        setHidden(st.current.hidden);
+      });
+    };
+    // rotating across the breakpoint must not bring back a stale hidden bar
+    const onMq = show;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mq.addEventListener("change", onMq);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mq.removeEventListener("change", onMq);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return hidden;
+}
 
 export type NavId = "table" | "best" | "new" | "watch" | "feed";
 
@@ -53,8 +91,9 @@ const ITEMS: { id: NavId; label: string }[] = [
 export default function NavMenu({ nav, onNav }: NavMenuProps) {
   const activeIdx = Math.max(0, ITEMS.findIndex((it) => it.id === nav));
   const tabPct = 100 / ITEMS.length;
+  const hidden = useHideOnScroll(nav);
   return (
-    <nav className="nav-bottom" aria-label="Sections">
+    <nav className={`nav-bottom${hidden ? " nav-hidden" : ""}`} aria-label="Sections">
       <div className="nav-bottom-inner">
         {/* sliding indicator: centred over the active tab (each tab is tabPct wide —
             derived from ITEMS.length, not hardcoded, so a tab count change never
