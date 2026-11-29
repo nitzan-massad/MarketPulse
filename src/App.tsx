@@ -238,9 +238,6 @@ export default function App() {
   useEffect(() => {
     if (authReady && !user) setMarkFilter("all");
   }, [authReady, user]);
-  const [liveOn, setLiveOn] = useState<boolean>(
-    () => localStorage.getItem("mp_live") !== "0", // CNBC needs no key, so live is on by default
-  );
 
   // ---- deep link: /#AAPL opens that stock's modal ------------------------
   // Shared links land here. A hash is used (not a path) because a static host has no
@@ -395,10 +392,10 @@ export default function App() {
   // Watchlist is quoted ALWAYS (even off-screen / other views) so watched
   // tickers always get a live price and their alerts can fire; visible rows
   // are quoted on demand via `observe` (an IntersectionObserver ref-callback).
-  const { live, price: livePrice, status: liveStatus, ticking, observe } = useLiveQuotes(
+  const { live, price: livePrice, ticking, observe } = useLiveQuotes(
     watchlist,
     LIVE_KEY,
-    liveOn,
+    true, // ponytail: live always on — the on/off badge was removed
     WORKER_URL,
   );
 
@@ -469,12 +466,6 @@ export default function App() {
     }
   }
 
-  function toggleLive() {
-    const next = !liveOn;
-    localStorage.setItem("mp_live", next ? "1" : "0");
-    setLiveOn(next);
-  }
-
   return (
     <div className="wrap">
       <header className={`sitehead${nav === "feed" ? " sitehead--stuck" : ""}`}>
@@ -531,8 +522,6 @@ export default function App() {
         <>
           <Masthead
             poolN={STOCKS.length}
-            liveStatus={liveStatus}
-            onLive={toggleLive}
           />
 
           <div className="tabs" id="tabs">

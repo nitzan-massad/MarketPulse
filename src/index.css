@@ -707,19 +707,7 @@ thead th:hover .col-resize::after{opacity:.6}
 .tk button.sym:hover{color:var(--gold-soft)}
 .tk button.sym:focus-visible{outline:2px solid var(--gold-soft); outline-offset:2px; border-radius:3px}
 
-/* ---- live Day% badge + cell dot ---- */
-.livebadge{
-  font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; letter-spacing:0;
-  border:1px solid var(--line); background:var(--panel); color:var(--ink);
-  padding:3px 10px; border-radius:var(--r-pill); transition:.15s;
-}
-.livebadge:hover{border-color:var(--gold-soft); color:var(--ink)}
-.livebadge.live{color:var(--green); border-color:color-mix(in srgb, var(--green) 35%, transparent); background:var(--up-soft)}
-.livebadge.closed{color:var(--amber); border-color:color-mix(in srgb, var(--amber) 35%, transparent); background:var(--mid-soft)}
-.livebadge.error{color:var(--red); border-color:color-mix(in srgb, var(--red) 35%, transparent); background:var(--down-soft)}
-.livebadge.connecting{color:var(--amber); border-color:color-mix(in srgb, var(--amber) 35%, transparent); background:var(--mid-soft)}
-.livebadge.backup{color:var(--green); border-color:color-mix(in srgb, var(--green) 35%, transparent); background:var(--up-soft)}
-.livebadge.pre,.livebadge.post{color:var(--ink); border-color:var(--line); background:var(--panel)}
+/* ---- live Day% cell dot ---- */
 .chg.is-live::after{
   content:""; display:inline-block; width:5px; height:5px; border-radius:50%;
   background:currentColor; margin-left:6px; vertical-align:middle; animation:pulse 1.6s infinite;
