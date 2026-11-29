@@ -1,5 +1,36 @@
 [
   {
+    "id": "SPCX-2026-11-29T18:02:13.769Z",
+    "ts": "2026-11-29T18:02:13.769Z",
+    "kind": "movement",
+    "ticker": "SPCX",
+    "name": "SpaceX",
+    "sector": "Industrials",
+    "text": "24 analysts boost consensus to StrongBuy today.",
+    "score": 58,
+    "reasons": [
+      "2 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "SPCX appeared in a recent post"
+    ],
+    "facts": {
+      "upsideFrom": 114.8,
+      "upsideTo": 114.3,
+      "consensusFrom": "Buy",
+      "consensusTo": "StrongBuy",
+      "price": 133.59,
+      "priceTarget": 286.35,
+      "analysts": 24,
+      "sector": "Industrials"
+    },
+    "descriptor": "Spacecraft Manufacturer",
+    "image": "SPCX-2026-11-29T18-02-13-769Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 2.0",
+    "imageAttribution": "jurvetson — Wikimedia Commons (CC BY 2.0)"
+  },
+  {
     "id": "FIVE-2026-11-28T16:20:43.975Z",
     "ts": "2026-11-28T16:20:43.975Z",
     "kind": "record",
