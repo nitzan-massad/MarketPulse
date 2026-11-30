@@ -1,5 +1,33 @@
 [
   {
+    "id": "DDOG-2026-11-30T00:27:18.486Z",
+    "ts": "2026-11-30T00:27:18.486Z",
+    "kind": "contrarian",
+    "ticker": "DDOG",
+    "name": "Datadog",
+    "sector": "Technology",
+    "text": "64 AI Score, analysts say 69% upside.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "DDOG appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 1,
+      "aiScore": 64,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 69.1,
+      "price": 165.75,
+      "analysts": 27,
+      "bullish": "ai"
+    },
+    "descriptor": "Cloud Monitoring Platform",
+    "image": "DDOG-2026-11-30T00-27-18-486Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "SPCX-2026-11-29T18:02:13.769Z",
     "ts": "2026-11-29T18:02:13.769Z",
     "kind": "movement",
