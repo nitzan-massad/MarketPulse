@@ -1,5 +1,33 @@
 [
   {
+    "id": "CAT-2026-12-02T02:44:28.872Z",
+    "ts": "2026-12-02T02:44:28.872Z",
+    "kind": "newcomer",
+    "ticker": "CAT",
+    "name": "Caterpillar",
+    "sector": "Industrials",
+    "text": "5 days in, 42% upside.",
+    "score": 66,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "seenIn": 14,
+      "windowSnapshots": 241,
+      "days": 5.4,
+      "upside": 42,
+      "consensus": "Buy",
+      "analysts": 16,
+      "pulseScore": 7
+    },
+    "descriptor": "Heavy Equipment Maker",
+    "image": "CAT-2026-12-02T02-44-28-872Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 2.0",
+    "imageAttribution": "Tobias Nordhausen from Sondershausen, Deutschland — Wikimedia Commons (CC BY 2.0)"
+  },
+  {
     "id": "MU-2026-12-01T05:56:21.411Z",
     "ts": "2026-12-01T05:56:21.411Z",
     "kind": "surprise",

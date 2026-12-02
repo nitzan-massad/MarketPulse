@@ -383,5 +383,10 @@
     "name": "Five Below",
     "descriptor": "Discount Retailer",
     "scene": "restocking shelves with colorful novelty socks and trendy accessories"
+  },
+  "CAT": {
+    "name": "Caterpillar",
+    "descriptor": "Heavy Equipment Maker",
+    "scene": "welding a massive steel excavator frame in a bustling factory assembly hall"
   }
 }
