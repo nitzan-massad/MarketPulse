@@ -1,5 +1,29 @@
 [
   {
+    "id": "CGEM-2026-12-03T02:28:03.929Z",
+    "ts": "2026-12-03T02:28:03.929Z",
+    "kind": "list",
+    "ticker": "CGEM",
+    "name": "Cullinan Management",
+    "sector": "Healthcare",
+    "text": "~198% upside leads the board.",
+    "score": 34,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "members": "Cullinan Management (197.7% to $34.14), Cipher Digital (193.3% to $20.15), D-Wave Quantum (189.1% to $25.44), Entera Bio (176.2% to $10), Larimar Therapeutics (173.8% to $9.5)",
+      "count": 5,
+      "leader": "Cullinan Management",
+      "leaderUpside": 197.7
+    },
+    "descriptor": "Biopharmaceutical Developer",
+    "image": "CGEM-2026-12-03T02-28-03-929Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "CAT-2026-12-02T02:44:28.872Z",
     "ts": "2026-12-02T02:44:28.872Z",
     "kind": "newcomer",
@@ -5381,30 +5405,5 @@
       "analysts": 25
     },
     "image": "GOOGL-2026-09-23T14-38-16-858Z.jpg"
-  },
-  {
-    "id": "AMAT-2026-09-23T12:33:41.019Z",
-    "ts": "2026-09-23T12:33:41.019Z",
-    "kind": "trend",
-    "ticker": "AMAT",
-    "name": "Applied Materials, Inc.",
-    "sector": "Technology",
-    "text": "Pulse Score catapulted from 7 to 10 overnight.",
-    "score": 66,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScoreFrom": 7,
-      "pulseScoreTo": 10,
-      "direction": "up",
-      "snapshots": 31,
-      "days": 6.5,
-      "upside": 46.6,
-      "consensus": "StrongBuy",
-      "analysts": 27
-    },
-    "image": "AMAT-2026-09-23T12-33-41-019Z.jpg"
   }
 ]
