@@ -1,5 +1,35 @@
 [
   {
+    "id": "MDB-2026-12-04T14:46:41.601Z",
+    "ts": "2026-12-04T14:46:41.601Z",
+    "kind": "record",
+    "ticker": "MDB",
+    "name": "MongoDB",
+    "sector": "Technology",
+    "text": "~62% upside, this month's high, 24 analysts.",
+    "score": 34,
+    "reasons": [
+      "4 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upside": 62.4,
+      "windowLow": 17.1,
+      "windowHigh": 62.4,
+      "snapshots": 241,
+      "days": 68.7,
+      "price": 260.02,
+      "priceTarget": 422.17,
+      "analysts": 24,
+      "sectorMedianUpside": 52
+    },
+    "descriptor": "Database Platform",
+    "image": "MDB-2026-12-04T14-46-41-601Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VKTX-2026-12-04T04:26:29.446Z",
     "ts": "2026-12-04T04:26:29.446Z",
     "kind": "surprise",
@@ -5388,26 +5418,5 @@
       "sector": "Healthcare"
     },
     "image": "PRAX-2026-09-23T22-40-56-794Z.jpg"
-  },
-  {
-    "id": "IRD-2026-09-23T18:51:57.572Z",
-    "ts": "2026-09-23T18:51:57.572Z",
-    "kind": "list",
-    "ticker": "IRD",
-    "name": "Opus Genetics",
-    "sector": "Healthcare",
-    "text": "Up 154.7%. Five newcomers join the board.",
-    "score": 68,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "members": "Opus Genetics (154.7% to $13.14), Praxis Precision Medicines (143.6% to $732.38), Fervo Energy Company Class A (143.3% to $40), Viking Therapeutics (131.7% to $94.67), Vera Therapeutics (116.9% to $78.63)",
-      "count": 5,
-      "leader": "Opus Genetics",
-      "leaderUpside": 154.7
-    },
-    "image": "IRD-2026-09-23T18-51-57-572Z.jpg"
   }
 ]

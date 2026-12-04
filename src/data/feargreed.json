@@ -1,12 +1,12 @@
 {
- "score": 47.2,
- "rating": "neutral",
- "asOf": "2026-12-03T23:59:47",
+ "score": 42,
+ "rating": "fear",
+ "asOf": "2026-12-04T14:39:01",
  "previous": {
-  "close": 32.4,
-  "week": 21.3,
-  "month": 23.5,
-  "year": 24.8
+  "close": 47.1,
+  "week": 29.5,
+  "month": 34.2,
+  "year": 36
  },
  "components": [
   {
@@ -30,8 +30,8 @@
   {
    "key": "put_call_options",
    "label": "Put / call ratio",
-   "score": 68,
-   "rating": "greed"
+   "score": 47.2,
+   "rating": "neutral"
   },
   {
    "key": "market_volatility_vix",
@@ -42,14 +42,14 @@
   {
    "key": "junk_bond_demand",
    "label": "Junk bond demand",
-   "score": 31.2,
+   "score": 30.8,
    "rating": "fear"
   },
   {
    "key": "safe_haven_demand",
    "label": "Safe haven demand",
-   "score": 84,
-   "rating": "extreme greed"
+   "score": 69,
+   "rating": "greed"
   }
  ],
  "history": [
@@ -1055,7 +1055,11 @@
   },
   {
    "d": "2026-12-03",
-   "v": 47.2
+   "v": 42
+  },
+  {
+   "d": "2026-12-04",
+   "v": 42
   }
  ]
 }

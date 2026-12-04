@@ -60,9 +60,9 @@
     "scene": "researcher pipetting samples into microplates for antibody binding assays"
   },
   "MDB": {
-    "name": "Mongodb",
-    "descriptor": "Database Platform Provider",
-    "scene": "tuning a database cluster with diagnostic equipment and cables"
+    "name": "MongoDB",
+    "descriptor": "Database Platform",
+    "scene": "tuning a rack of cloud database servers with cables and diagnostic tools"
   },
   "FRVO": {
     "name": "Fervo Energy",
