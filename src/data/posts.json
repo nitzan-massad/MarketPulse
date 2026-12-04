@@ -1,5 +1,32 @@
 [
   {
+    "id": "VKTX-2026-12-04T04:26:29.446Z",
+    "ts": "2026-12-04T04:26:29.446Z",
+    "kind": "surprise",
+    "ticker": "VKTX",
+    "name": "Viking Therapeutics",
+    "sector": "Healthcare",
+    "text": "~198% upside, 9 analysts, sector's 26%.",
+    "score": 42,
+    "reasons": [
+      "6 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (38% word overlap)"
+    ],
+    "facts": {
+      "upside": 198.1,
+      "price": 34.63,
+      "priceTarget": 103.22,
+      "consensus": "StrongBuy",
+      "analysts": 9,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 25.8
+    },
+    "descriptor": "Metabolic Therapy Developer",
+    "image": "VKTX-2026-12-04T04-26-29-446Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "CGEM-2026-12-03T02:28:03.929Z",
     "ts": "2026-12-03T02:28:03.929Z",
     "kind": "list",
@@ -5382,28 +5409,5 @@
       "leaderUpside": 154.7
     },
     "image": "IRD-2026-09-23T18-51-57-572Z.jpg"
-  },
-  {
-    "id": "GOOGL-2026-09-23T14:38:16.858Z",
-    "ts": "2026-09-23T14:38:16.858Z",
-    "kind": "steady",
-    "ticker": "GOOGL",
-    "name": "Alphabet Inc. Class A",
-    "sector": "General",
-    "text": "Held at Strong Buy for 6.5 consecutive days.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 31,
-      "days": 6.5,
-      "upside": 22.3,
-      "consensus": "StrongBuy",
-      "analysts": 25
-    },
-    "image": "GOOGL-2026-09-23T14-38-16-858Z.jpg"
   }
 ]
