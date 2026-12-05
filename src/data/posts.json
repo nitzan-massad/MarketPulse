@@ -1,5 +1,32 @@
 [
   {
+    "id": "VKTX-2026-12-05T18:06:17.570Z",
+    "ts": "2026-12-05T18:06:17.570Z",
+    "kind": "surprise",
+    "ticker": "VKTX",
+    "name": "Viking Therapeutics",
+    "sector": "Healthcare",
+    "text": "~200% upside, sector's median just 26.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "VKTX appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 199.9,
+      "price": 34.42,
+      "priceTarget": 103.22,
+      "consensus": "StrongBuy",
+      "analysts": 9,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 25.5
+    },
+    "descriptor": "Metabolic Therapy Developer",
+    "image": "VKTX-2026-12-05T18-06-17-570Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "DASH-2026-12-05T07:56:18.807Z",
     "ts": "2026-12-05T07:56:18.807Z",
     "kind": "contrarian",
@@ -5397,34 +5424,6 @@
     },
     "descriptor": "Memory Chip Maker",
     "image": "MU-2026-09-24T18-53-31-766Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "XENE-2026-09-24T14:41:48.824Z",
-    "ts": "2026-09-24T14:41:48.824Z",
-    "kind": "record",
-    "ticker": "XENE",
-    "name": "Xenon Pharmaceuticals",
-    "sector": "Healthcare",
-    "text": "~92% upside, highest in 31 snapshots.",
-    "score": 68,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "upside": 92.3,
-      "windowLow": 22.4,
-      "windowHigh": 92.3,
-      "snapshots": 31,
-      "days": 6.5,
-      "price": 36.56,
-      "priceTarget": 70.3,
-      "analysts": 14,
-      "sectorMedianUpside": 41.5
-    },
-    "descriptor": "Neurological Disorder Treatments",
-    "image": "XENE-2026-09-24T14-41-48-824Z.jpg",
     "imageSource": "flux"
   }
 ]
