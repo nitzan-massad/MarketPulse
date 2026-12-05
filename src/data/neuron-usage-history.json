@@ -1,63 +1,5 @@
 [
   {
-    "ts": "2026-10-05T03:18:37.555Z",
-    "date": "2026-10-05",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 55,
-      "descriptor": 0,
-      "image": 0
-    },
-    "measuredNeurons": 1728.13,
-    "estimatedNeurons": 0,
-    "totalNeurons": 1728.13,
-    "publishedCount": 0,
-    "stageMs": {
-      "writer": 11959,
-      "descriptor": 0,
-      "image": 0,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 55,
-      "used": 0,
-      "outscored": 0,
-      "rejected": 55
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 46,
-      "over the 8-word cap": 7,
-      "fabricated number": 1,
-      "banned movement verb": 1
-    },
-    "hookOutcomes": {
-      "list": {
-        "attempted": 1,
-        "published": 0
-      },
-      "surprise": {
-        "attempted": 2,
-        "published": 0
-      },
-      "steady": {
-        "attempted": 2,
-        "published": 0
-      },
-      "record": {
-        "attempted": 2,
-        "published": 0
-      },
-      "newcomer": {
-        "attempted": 2,
-        "published": 0
-      },
-      "contrarian": {
-        "attempted": 2,
-        "published": 0
-      }
-    }
-  },
-  {
     "ts": "2026-10-05T12:18:32.877Z",
     "date": "2026-10-05",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9436,6 +9378,50 @@
       "steady": {
         "attempted": 2,
         "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-05T07:56:27.103Z",
+    "date": "2026-12-05",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 25,
+      "descriptor": 1,
+      "image": 0
+    },
+    "measuredNeurons": 1051.72,
+    "estimatedNeurons": 0,
+    "totalNeurons": 1051.72,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 6819,
+      "descriptor": 3506,
+      "image": 1986,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 25,
+      "used": 1,
+      "outscored": 0,
+      "rejected": 24
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 23,
+      "fabricated number": 1
+    },
+    "hookOutcomes": {
+      "newcomer": {
+        "attempted": 2,
+        "published": 0
+      },
+      "contrarian": {
+        "attempted": 2,
+        "published": 1
+      },
+      "list": {
+        "attempted": 1,
+        "published": 0
       }
     }
   }

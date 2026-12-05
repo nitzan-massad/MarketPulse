@@ -1,5 +1,35 @@
 [
   {
+    "id": "DASH-2026-12-05T07:56:18.807Z",
+    "ts": "2026-12-05T07:56:18.807Z",
+    "kind": "contrarian",
+    "ticker": "DASH",
+    "name": "DoorDash",
+    "sector": "ConsumerCyclical",
+    "text": "~41% upside, analysts disagree with AI.",
+    "score": 32,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 69,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 41.5,
+      "price": 174.53,
+      "analysts": 18,
+      "bullish": "ai"
+    },
+    "descriptor": "Food Delivery Service",
+    "image": "DASH-2026-12-05T07-56-18-807Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "Public domain",
+    "imageAttribution": "The White House — Wikimedia Commons (Public domain)"
+  },
+  {
     "id": "LLY-2026-12-04T22:36:52.769Z",
     "ts": "2026-12-04T22:36:52.769Z",
     "kind": "steady",
@@ -5396,30 +5426,5 @@
     "descriptor": "Neurological Disorder Treatments",
     "image": "XENE-2026-09-24T14-41-48-824Z.jpg",
     "imageSource": "flux"
-  },
-  {
-    "id": "SCHW-2026-09-24T02:15:25.781Z",
-    "ts": "2026-09-24T02:15:25.781Z",
-    "kind": "contrarian",
-    "ticker": "SCHW",
-    "name": "Charles Schwab",
-    "sector": "Financial",
-    "text": "AI Score at 75. Pulse Score not impressed.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 2,
-      "aiScore": 75,
-      "aiRating": "Outperform",
-      "consensus": "StrongBuy",
-      "upside": 20.9,
-      "price": 100.35,
-      "analysts": 17,
-      "bullish": "ai"
-    },
-    "image": "SCHW-2026-09-24T02-15-25-781Z.jpg"
   }
 ]

@@ -388,5 +388,10 @@
     "name": "Caterpillar",
     "descriptor": "Heavy Equipment Maker",
     "scene": "welding a massive steel excavator frame in a bustling factory assembly hall"
+  },
+  "DASH": {
+    "name": "DoorDash",
+    "descriptor": "Food Delivery Service",
+    "scene": "inspecting packaged meals on a motorcycle for delivery"
   }
 }

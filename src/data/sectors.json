@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-04",
+ "asOf": "2026-12-05",
  "sectors": {
   "BasicMaterials": {
-   "pe": 18.43,
+   "pe": 18.44,
    "fpe": 14.26
   },
   "CommunicationServices": {
    "pe": 16.09,
-   "fpe": 17.32
+   "fpe": 17.33
   },
   "ConsumerCyclical": {
    "pe": 24.29,
@@ -18,15 +18,15 @@
    "fpe": 22.1
   },
   "Energy": {
-   "pe": 11.12,
-   "fpe": 9.99
+   "pe": 11.11,
+   "fpe": 10
   },
   "Financial": {
    "pe": 14.76,
    "fpe": 13.52
   },
   "Healthcare": {
-   "pe": 33.93,
+   "pe": 33.92,
    "fpe": 19.93
   },
   "Industrials": {
