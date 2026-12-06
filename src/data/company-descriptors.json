@@ -230,9 +230,9 @@
     "scene": "carefully loading lumber onto a customer's truck from a store's loading dock"
   },
   "CRWD": {
-    "name": "Crowdstrike",
+    "name": "CrowdStrike",
     "descriptor": "Cloud Cybersecurity",
-    "scene": "configuring a threat detection appliance in a network operations center"
+    "scene": "inspecting threat intelligence feeds on a bank of monitoring screens in a darkened security room"
   },
   "CMG": {
     "name": "Chipotle Mexican Grill",

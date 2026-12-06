@@ -1,5 +1,33 @@
 [
   {
+    "id": "CRWD-2026-12-06T00:17:52.609Z",
+    "ts": "2026-12-06T00:17:52.609Z",
+    "kind": "newcomer",
+    "ticker": "CRWD",
+    "name": "CrowdStrike Holdings",
+    "sector": "Technology",
+    "text": "New for 51 days, 29 analysts covering.",
+    "score": 68,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "seenIn": 162,
+      "windowSnapshots": 241,
+      "days": 51.4,
+      "upside": 0.3,
+      "consensus": "StrongBuy",
+      "analysts": 29,
+      "pulseScore": 9
+    },
+    "descriptor": "Cloud Cybersecurity",
+    "image": "CRWD-2026-12-06T00-17-52-609Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 4.0",
+    "imageAttribution": "Coolcaesar — Wikimedia Commons (CC BY 4.0)"
+  },
+  {
     "id": "VKTX-2026-12-05T18:06:17.570Z",
     "ts": "2026-12-05T18:06:17.570Z",
     "kind": "surprise",
@@ -5399,31 +5427,6 @@
     },
     "descriptor": "Brain Disorder Therapies",
     "image": "PRAX-2026-09-24T23-11-22-609Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "MU-2026-09-24T18:53:31.766Z",
-    "ts": "2026-09-24T18:53:31.766Z",
-    "kind": "steady",
-    "ticker": "MU",
-    "name": "Micron Technology",
-    "sector": "General",
-    "text": "28 analysts hold Strong Buy for 30 days.",
-    "score": 68,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 145,
-      "days": 30.2,
-      "upside": 45.5,
-      "consensus": "StrongBuy",
-      "analysts": 28
-    },
-    "descriptor": "Memory Chip Maker",
-    "image": "MU-2026-09-24T18-53-31-766Z.jpg",
     "imageSource": "flux"
   }
 ]

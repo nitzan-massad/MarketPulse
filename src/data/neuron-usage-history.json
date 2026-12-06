@@ -1,40 +1,5 @@
 [
   {
-    "ts": "2026-10-05T21:54:01.832Z",
-    "date": "2026-10-05",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 5,
-      "descriptor": 0,
-      "image": 1
-    },
-    "measuredNeurons": 206.64,
-    "estimatedNeurons": 57.6,
-    "totalNeurons": 264.24,
-    "publishedCount": 1,
-    "stageMs": {
-      "writer": 2382,
-      "descriptor": 1,
-      "image": 53855,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 5,
-      "used": 1,
-      "outscored": 0,
-      "rejected": 4
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 4
-    },
-    "hookOutcomes": {
-      "list": {
-        "attempted": 1,
-        "published": 1
-      }
-    }
-  },
-  {
     "ts": "2026-10-06T04:00:54.835Z",
     "date": "2026-10-06",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9433,6 +9398,45 @@
       },
       "surprise": {
         "attempted": 1,
+        "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-06T00:17:57.902Z",
+    "date": "2026-12-06",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 15,
+      "descriptor": 1,
+      "image": 0
+    },
+    "measuredNeurons": 640.12,
+    "estimatedNeurons": 0,
+    "totalNeurons": 640.12,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 6088,
+      "descriptor": 759,
+      "image": 2286,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 15,
+      "used": 1,
+      "outscored": 2,
+      "rejected": 12
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 12
+    },
+    "hookOutcomes": {
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "newcomer": {
+        "attempted": 2,
         "published": 1
       }
     }
