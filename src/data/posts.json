@@ -1,5 +1,29 @@
 [
   {
+    "id": "VKTX-2026-12-06T07:44:36.486Z",
+    "ts": "2026-12-06T07:44:36.486Z",
+    "kind": "list",
+    "ticker": "VKTX",
+    "name": "Viking Therapeutics",
+    "sector": "Healthcare",
+    "text": "200% upside leads the board of 5.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "VKTX appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Viking Therapeutics (199.9% to $103.22), Opus Genetics (188.7% to $13.71), Larimar Therapeutics (185.3% to $9.5), Cipher Digital (172.1% to $19.05), D-Wave Quantum (167.6% to $25.44)",
+      "count": 5,
+      "leader": "Viking Therapeutics",
+      "leaderUpside": 199.9
+    },
+    "descriptor": "Metabolic Therapy Developer",
+    "image": "VKTX-2026-12-06T07-44-36-486Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "CRWD-2026-12-06T00:17:52.609Z",
     "ts": "2026-12-06T00:17:52.609Z",
     "kind": "newcomer",
@@ -5403,30 +5427,6 @@
     },
     "descriptor": "Brain Disorder Therapies",
     "image": "PRAX-2026-09-25T02-50-35-861Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PRAX-2026-09-24T23:11:22.609Z",
-    "ts": "2026-09-24T23:11:22.609Z",
-    "kind": "list",
-    "ticker": "PRAX",
-    "name": "Praxis Precision Medicines, Inc.",
-    "sector": "Healthcare",
-    "text": "159% leads the pack, 5 names follow.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "PRAX appeared in a recent post"
-    ],
-    "facts": {
-      "members": "Praxis Precision Medicines (159% to $730.58), Opus Genetics (148.4% to $12), Fervo Energy Company Class A (144.6% to $40), Vera Therapeutics (137.9% to $78.63), Viking Therapeutics (127.3% to $94.67)",
-      "count": 5,
-      "leader": "Praxis Precision Medicines",
-      "leaderUpside": 159
-    },
-    "descriptor": "Brain Disorder Therapies",
-    "image": "PRAX-2026-09-24T23-11-22-609Z.jpg",
     "imageSource": "flux"
   }
 ]
