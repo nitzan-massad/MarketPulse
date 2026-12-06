@@ -1,5 +1,36 @@
 [
   {
+    "id": "CRWV-2026-12-06T17:59:08.668Z",
+    "ts": "2026-12-06T17:59:08.668Z",
+    "kind": "movement",
+    "ticker": "CRWV",
+    "name": "CoreWeave",
+    "sector": "Technology",
+    "text": "~124% upside, up from 121%, today, 17 analysts.",
+    "score": 42,
+    "reasons": [
+      "8 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 121.4,
+      "upsideTo": 124.1,
+      "consensusFrom": "Buy",
+      "consensusTo": "StrongBuy",
+      "price": 47.94,
+      "priceTarget": 107.44,
+      "analysts": 17,
+      "sector": "Technology",
+      "pulseScoreFrom": 2,
+      "pulseScoreTo": 1
+    },
+    "descriptor": "Cloud Computing Platform",
+    "image": "CRWV-2026-12-06T17-59-08-668Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VKTX-2026-12-06T07:44:36.486Z",
     "ts": "2026-12-06T07:44:36.486Z",
     "kind": "list",
@@ -5400,33 +5431,6 @@
     },
     "descriptor": "Wealth Management Services",
     "image": "SCHW-2026-09-25T10-05-41-037Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PRAX-2026-09-25T02:50:35.861Z",
-    "ts": "2026-09-25T02:50:35.861Z",
-    "kind": "surprise",
-    "ticker": "PRAX",
-    "name": "Praxis Precision Medicines, Inc.",
-    "sector": "Healthcare",
-    "text": "~159% upside, more than sector's 40%.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "PRAX appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 159,
-      "price": 282.12,
-      "priceTarget": 730.58,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "Healthcare",
-      "sectorMedianUpside": 40.3
-    },
-    "descriptor": "Brain Disorder Therapies",
-    "image": "PRAX-2026-09-25T02-50-35-861Z.jpg",
     "imageSource": "flux"
   }
 ]
