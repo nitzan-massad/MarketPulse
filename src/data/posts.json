@@ -1,5 +1,34 @@
 [
   {
+    "id": "ORCL-2026-12-07T00:23:27.375Z",
+    "ts": "2026-12-07T00:23:27.375Z",
+    "kind": "surprise",
+    "ticker": "ORCL",
+    "name": "Oracle",
+    "sector": "Technology",
+    "text": "~145% upside, triples its sector's median.",
+    "score": 32,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (43% word overlap)"
+    ],
+    "facts": {
+      "upside": 144.6,
+      "price": 97.52,
+      "priceTarget": 238.56,
+      "consensus": "StrongBuy",
+      "analysts": 21,
+      "sector": "Technology",
+      "sectorMedianUpside": 54.4
+    },
+    "descriptor": "Cloud Software Provider",
+    "image": "ORCL-2026-12-07T00-23-27-375Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY-SA 4.0",
+    "imageAttribution": "Rehman Abubakr — Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
     "id": "CRWV-2026-12-06T17:59:08.668Z",
     "ts": "2026-12-06T17:59:08.668Z",
     "kind": "movement",
@@ -5403,34 +5432,6 @@
     },
     "descriptor": "Biopharmaceutical Developer",
     "image": "CGEM-2026-09-25T15-01-10-499Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "SCHW-2026-09-25T10:05:41.037Z",
-    "ts": "2026-09-25T10:05:41.037Z",
-    "kind": "contrarian",
-    "ticker": "SCHW",
-    "name": "Charles Schwab",
-    "sector": "Financial",
-    "text": "17 analysts say 22% upside, AI says 75.",
-    "score": 60,
-    "reasons": [
-      "6 digits of concrete detail",
-      "length in band",
-      "SCHW appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 2,
-      "aiScore": 75,
-      "aiRating": "Outperform",
-      "consensus": "StrongBuy",
-      "upside": 22,
-      "price": 99.49,
-      "analysts": 17,
-      "bullish": "ai"
-    },
-    "descriptor": "Wealth Management Services",
-    "image": "SCHW-2026-09-25T10-05-41-037Z.jpg",
     "imageSource": "flux"
   }
 ]

@@ -393,5 +393,10 @@
     "name": "DoorDash",
     "descriptor": "Food Delivery Service",
     "scene": "inspecting packaged meals on a motorcycle for delivery"
+  },
+  "ORCL": {
+    "name": "Oracle",
+    "descriptor": "Cloud Software Provider",
+    "scene": "tuning a data centre server rack with diagnostic equipment and cables"
   }
 }
