@@ -10,8 +10,8 @@
 // never see the part after `#`, so a hash link always previewed as the bare homepage. The
 // build writes one static page per stock (ci/share-pages.mjs, `dist/s/<T>.html` with its
 // own title + og: tags) and firebase.json serves it at /s/<T> (cleanUrls), falling back to
-// index.html for symbols without a page. main.tsx turns the path back into the `#AAPL`
-// hash the app has always read, so old hash links in the wild keep working unchanged.
+// index.html for symbols without a page. route.ts reads the path (and still reads an old
+// `#AAPL` hash link, so links in the wild keep working).
 // Panels stay hash links: there is nothing to preview for them.
 
 /** Longest hash we will even look at. Real symbols are <= 5 chars (+ a `.X` share class). */
@@ -43,7 +43,7 @@ export const PANEL_SIGIL = "!";
 export const PANELS = ["feargreed"] as const;
 export type PanelId = (typeof PANELS)[number];
 
-/** Views inside a stock modal that a link can open on top of it: `#TSM/pe`, `#TSM/fc`. Whitelisted. */
+/** Views inside a stock modal that a link can open on top of it: `/s/TSM/pe`, `/s/TSM/fc`. Whitelisted. */
 export const TICKER_VIEWS = ["pe", "fc"] as const;
 export type TickerView = (typeof TICKER_VIEWS)[number];
 
@@ -80,20 +80,6 @@ export function buildShareUrl(target: ShareTarget, origin: string, base: string)
 
 /** The path segment stock links live under: `/s/AAPL`. ci/share-pages.mjs writes the same dir. */
 export const SHARE_DIR = "s";
-
-/**
- * The hash a share PATH stands for (`/s/AAPL/pe` -> `#AAPL/pe`), or null when the path isn't
- * one. Output goes through parseShareHash, so the same whitelist guards both link forms.
- */
-export function sharePathToHash(pathname: string | null | undefined, base: string): string | null {
-  const b = (base.startsWith("/") ? base : "/" + base).replace(/\/*$/, "/");
-  const p = pathname ?? "";
-  if (!p.startsWith(b + SHARE_DIR + "/")) return null;
-  const rest = p.slice(b.length + SHARE_DIR.length + 1).replace(/\/+$/, "");
-  const target = parseShareHash(rest);
-  if (target?.kind !== "ticker") return null;
-  return "#" + target.id + (target.view ? "/" + target.view : "");
-}
 
 /**
  * What a location hash points at, or null when the hash isn't a share link.

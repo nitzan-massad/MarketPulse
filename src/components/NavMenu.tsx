@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { NavId } from "../route";
 import { flagOn } from "../featureFlags";
 import { navStep, type NavScroll } from "../navHide";
 
@@ -39,7 +40,6 @@ function useHideOnScroll(resetKey: string): boolean {
   return hidden;
 }
 
-export type NavId = "table" | "best" | "new" | "watch" | "feed";
 
 interface NavMenuProps {
   nav: NavId;

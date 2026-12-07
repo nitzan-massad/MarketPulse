@@ -1,9 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { haptic } from "./haptics";
 import BestOfBest from "./components/BestOfBest";
 import NewArrivals from "./components/NewArrivals";
 import Masthead from "./components/Masthead";
-import NavMenu, { type NavId } from "./components/NavMenu";
+import NavMenu from "./components/NavMenu";
 import FearGreedGauge from "./components/FearGreedGauge";
 import NotificationBell from "./components/NotificationBell";
 import Search from "./components/Search";
@@ -13,7 +13,8 @@ import Watchlist from "./components/Watchlist";
 import { flagOn } from "./featureFlags";
 import { passes, sortRows, stubStock, themeNames, VIEWS } from "./lib";
 import { currentStocks, stocksLoaded, stocksReady, useStocks } from "./stocks";
-import { parseShareHash, type PanelId, type TickerView } from "./share";
+import { buildShareUrl, normalizeTicker, panelTarget, tickerTarget, type PanelId, type TickerView } from "./share";
+import { parseRoute, routeUrl, type NavId } from "./route";
 import type { Stock, ViewId } from "./types";
 import { useLiveQuotes } from "./useLiveQuotes";
 import { WORKER_URL } from "./workerUrl";
@@ -35,6 +36,17 @@ const LIVE_KEY = import.meta.env.VITE_FINNHUB_KEY || null;
 // Belt-and-braces: the NavMenu item is already gated behind the same flag, but this keeps
 // the feed unreachable even if something else ever sets `nav` to "feed" directly.
 const FEED_ON = flagOn("feed");
+
+// What the URL says is on screen (route.ts): the section and an open stock or panel.
+const BASE = import.meta.env.BASE_URL;
+// Marks the history entries THIS page load pushed. history.state survives a reload, and going
+// Back into an entry an earlier load pushed is a full page load, not a modal close.
+const LOAD_ID = Date.now() + Math.random();
+function readRoute() {
+  const r = parseRoute(location.pathname, location.hash, BASE);
+  if (r.nav === "feed" && !FEED_ON) r.nav = "table";
+  return r;
+}
 
 // Kept out of the main chunk so first paint stays fast: the modal (chart, forecasts, P/E), the
 // feed (posts.json) and sign-in. fallback={null} because the overlay simply appears a beat
@@ -70,23 +82,10 @@ function bucketToList(b: string | undefined): string[] {
 export default function App() {
   // bundled stocks.json + not-yet-bundled tracked rows (pop in after the RTDB read, see stocks.ts)
   const STOCKS = useStocks();
-  // The section survives a refresh (per tab, like the browser's own scroll restore); a new tab
-  // or a shared link still starts on the table.
-  const [nav, setNav] = useState<NavId>(() => {
-    try {
-      const v = sessionStorage.getItem("mp_nav");
-      return v === "best" || v === "new" || v === "watch" || v === "feed" ? v : "table";
-    } catch {
-      return "table";
-    }
-  });
-  useEffect(() => {
-    try {
-      sessionStorage.setItem("mp_nav", nav);
-    } catch {
-      /* ignore */
-    }
-  }, [nav]);
+  // The section and the open modal/panel start from the URL, and the URL follows them (see
+  // "the URL" below), so a refresh or a copied link lands on the same screen.
+  const [init] = useState(readRoute);
+  const [nav, setNav] = useState<NavId>(init.nav);
   const [view, setView] = useState<ViewId>("analyst");
   const [sort, setSort] = useState<keyof Stock>("up");
   const [dir, setDir] = useState<number>(-1);
@@ -95,12 +94,14 @@ export default function App() {
   // analyst tab defaults to Strong Buy to match the real page
   const [consensuses, setConsensuses] = useState<string[]>(["StrongBuy"]);
   const [cap, setCap] = useState(0);
-  const [panel, setPanel] = useState<PanelId | null>(null);
+  // seeded here, not by the sync effect: the URL writer runs in the same commit and would
+  // otherwise see "no panel" and strip it from a `#!feargreed` link
+  const [panel, setPanel] = useState<PanelId | null>(init.target?.kind === "panel" ? init.target.id : null);
   const [openStock, setOpenStock] = useState<Stock | null>(null);
   const [fcHighlight, setFcHighlight] = useState<string[] | null>(null);
   const [bellReturn, setBellReturn] = useState(false); // stock opened from the bell → closing it goes back there
   const [bellReopen, setBellReopen] = useState(0);
-  const [openView, setOpenView] = useState<TickerView | null>(null); // a view a link opens over the modal (#TSM/pe) // review keys to glow when opened from a notification
+  const [openView, setOpenView] = useState<TickerView | null>(init.target?.kind === "ticker" ? init.target.view ?? null : null); // a view a link opens over the modal (/s/TSM/pe) // review keys to glow when opened from a notification
   // the list the modal was opened from, so ‹ › can page prev/next in place
   const [openList, setOpenList] = useState<Stock[]>([]);
   const { list: watchlist, toggle: toggleTrack, reorder: reorderWatchlist, marks, toggleMark, user, authReady, signIn, signOut, ready: syncReady } = useWatchlist();
@@ -136,7 +137,16 @@ export default function App() {
     setOpenList((l) => l.map((s) => (s.t === real.t ? real : s)));
   }, [STOCKS, openStock]);
 
+  // The user went somewhere while a link's stock was still loading: drop the link — its stock
+  // AND its view (/s/TSM/pe), which would otherwise open over whatever they pick next.
+  // The link's own open clears pendingOpen first, so this never fires for it.
+  function cancelPendingLink() {
+    if (!pendingOpen.current) return;
+    pendingOpen.current = null;
+    setOpenView(null);
+  }
   function handleOpen(s: Stock, list: Stock[] = []) {
+    cancelPendingLink();
     logOpen(s.t);
     setOpenStock(s);
     // StockModal draws one slide per list entry, so [] opens it blank (see openPostTicker)
@@ -158,12 +168,14 @@ export default function App() {
     else handleOpenTicker(ticker);
   }
   function handleNav(id: NavId) {
+    cancelPendingLink();
     track("select_section", { section: id });
     setNav(id);
   }
   // off-universe ticker from search -> synthetic stock; the modal shows live
   // price/chart and marks the ranking metrics as unavailable
   function handleOpenTicker(ticker: string) {
+    cancelPendingLink();
     logOpen(ticker, { off_universe: true });
     const s = stubStock(ticker);
     // ONE-ITEM list, not [] — StockModal draws one slide per list entry, so [] opened it blank
@@ -239,92 +251,77 @@ export default function App() {
     if (authReady && !user) setMarkFilter("all");
   }, [authReady, user]);
 
-  // ---- deep link: /#AAPL opens that stock's modal ------------------------
-  // Shared links land here. A hash is used (not a path) because a static host has no
-  // server to rewrite /AAPL, and it's one character cheaper than "?t=".
-  // parseShareHash whitelists symbol-shaped hashes, so an unrelated "#section-2" or a
-  // leftover OAuth fragment can't open a "No data" modal over the whole page on load.
-  // Two kinds of target share this hash now (a symbol, and `#!<panel>`), so this can no
-  // longer treat "not a ticker" as "close everything" — that blanket rule was only safe
-  // while a symbol was the sole thing a hash could mean. Each branch closes the OTHER
-  // kind, so switching between a stock link and a panel link never leaves both up.
-  const syncFromHash = useCallback(() => {
-    const target = parseShareHash(location.hash);
+  // ---- the URL ------------------------------------------------------------
+  // route.ts maps it both ways. Reading: on load and on Back/Forward (popstate — a hand-edited
+  // hash fires it too). Writing: the effect further down, after every state it encodes.
+  // A link's stock can take a moment to resolve (stocks.json is fetched); `pendingOpen` holds
+  // its symbol meanwhile, so the writer doesn't "correct" the URL back to the bare page.
+  const pendingOpen = useRef<string | null>(null);
+  // Our own history.back() (closing a modal) is in flight. Its popstate must not be read as the
+  // user navigating: a tap that closed the panel may have opened a stock in the same gesture,
+  // and reading the URL then would close it again. The writer re-runs instead (`urlTick`).
+  const backPending = useRef(false);
+  const [urlTick, setUrlTick] = useState(0);
+  const syncFromUrl = useCallback((initial: boolean) => {
+    const r = readRoute();
+    const target = r.target;
+    // a stock URL carries no section: keep whichever page is behind the modal
+    if (!initial && target?.kind !== "ticker") setNav(r.nav);
 
-    if (target?.kind === "panel") {
+    if (target?.kind !== "ticker") {
+      // Back out of a stock (or into a panel): close it — the modal up is the one the URL put there
+      pendingOpen.current = null;
       setOpenStock(null);
+      setOpenView(null);
       setFcHighlight(null);
-      setPanel(target.id);
+      setBellReturn(false);
+      setPanel(target?.kind === "panel" ? target.id : null);
       return;
     }
     setPanel(null);
-
-    if (!target) {
-      // The hash stopped naming anything — Back out of a shared link, or a hand-edited
-      // URL. Close, because the modal that is open is the one the hash put there and
-      // leaving it up makes Back look broken.
-      setOpenStock(null);
-      setFcHighlight(null);
-      return;
-    }
     setOpenView(target.view ?? null);
-    // stocks.json is fetched, so a link opened on load waits for it (instant after that)
+    pendingOpen.current = target.id;
+    const still = () => pendingOpen.current === target.id; // false once the URL or the user moved on
     void stocksLoaded.then(() => {
-      if (parseShareHash(location.hash)?.id !== target.id) return; // the hash moved on meanwhile
+      if (!still()) return;
       const all = currentStocks(); // not STOCKS: this callback is created once
       const hit = all.find((s) => s.t === target.id);
+      pendingOpen.current = hit ? null : target.id; // resolved: the link's own open keeps its view
       if (hit) handleOpen(hit, all);
       // not bundled: maybe a tracked row still in flight (the "now tracked" reload lands here)
       else void stocksReady.then((list) => {
+        if (!still()) return;
+        pendingOpen.current = null;
         const h = list.find((s) => s.t === target.id);
-        if (parseShareHash(location.hash)?.id !== target.id) return; // the hash moved on meanwhile
         if (h) handleOpen(h, list);
         else handleOpenTicker(target.id); // off-universe symbol: live price + chart, metrics N/A
       });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Declared BEFORE the writer: on mount it must set pendingOpen before the writer first runs.
   useEffect(() => {
-    syncFromHash();
-    // Back/forward between two shared links only changes the hash — no remount, so the
-    // mount-time read alone would leave the first stock's modal open.
-    addEventListener("hashchange", syncFromHash);
-    return () => removeEventListener("hashchange", syncFromHash);
-  }, [syncFromHash]);
+    syncFromUrl(true);
+    const onPop = () => {
+      if (!backPending.current) return syncFromUrl(false);
+      backPending.current = false;
+      setUrlTick((n) => n + 1);
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, [syncFromUrl]);
 
-  // Closing a deep-linked modal drops the hash, so a reload doesn't reopen a modal the
-  // user just dismissed. replaceState (not pushState, not location.hash = "") keeps it out
-  // of history and fires no hashchange, which would otherwise reopen it immediately.
-  const dropHash = useCallback(() => {
-    // Only strip a hash this close actually owns — a blanket strip would wipe the other
-    // kind's link while it is still on screen.
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  }, []);
-
-  // A link's view (`#TSM/pe`, `#TSM/fc`) belongs to the one stock it opened over: clear it and
-  // fall back to the stock's own link, so it can never reopen on another stock.
-  const closeView = useCallback(() => {
-    setOpenView(null);
-    const t = parseShareHash(location.hash);
-    if (t?.kind === "ticker" && t.view) history.replaceState(null, "", location.pathname + location.search + "#" + t.id);
-  }, []);
+  // A link's view (/s/TSM/pe) belongs to the one stock it opened over; the writer then drops it
+  // from the URL, so it can never reopen on another stock.
+  const closeView = useCallback(() => setOpenView(null), []);
 
   const closeStock = useCallback(() => {
     setOpenStock(null);
     setOpenView(null);
     setFcHighlight(null);
     setBellReturn(false);
-    if (parseShareHash(location.hash)?.kind === "ticker") dropHash();
-  }, [dropHash]);
+  }, []);
 
-  // The gauge owns its own open state until a link puts it there; from then on the hash
-  // is the source of truth, the same way it is for a deep-linked stock modal.
-  const setPanelOpen = useCallback(
-    (open: boolean) => {
-      setPanel(open ? "feargreed" : null);
-      if (!open && parseShareHash(location.hash)?.kind === "panel") dropHash();
-    },
-    [dropHash],
-  );
+  const setPanelOpen = useCallback((open: boolean) => setPanel(open ? "feargreed" : null), []);
 
   const sectorOptions = useMemo(
     () => [...new Set([...STOCKS.map((s) => s.sec).filter(Boolean), ...themeNames])].sort(),
@@ -389,6 +386,33 @@ export default function App() {
   }, []);
   useSavedFilters(user, filters, applyFilters);
 
+  // Writing the URL. History rules: a new section or a newly opened modal/panel is a new entry
+  // (so Back closes it); swiping stocks replaces the current one.
+  // Closing a modal this tab opened goes Back (its entry is marked `mpOverlay`); one that came
+  // from a link has nothing behind it here, so its URL is just replaced with the page.
+  const openT = openStock?.t ?? null;
+  const lastRoute = useRef({ nav: init.nav, overlay: init.target != null });
+  useEffect(() => {
+    // a link's stock is still loading (its URL is already right), or our own Back is landing
+    if (pendingOpen.current || backPending.current) return;
+    // a symbol the URL can't carry (search accepts a few that TICKER_RE doesn't) stays out of it
+    const sym = openT ? normalizeTicker(openT) : "";
+    const target = sym ? tickerTarget(sym, openView ?? undefined) : panel ? panelTarget(panel) : null;
+    const overlay = target != null;
+    const prev = lastRoute.current;
+    lastRoute.current = { nav, overlay };
+    const url = routeUrl({ nav, target }, BASE);
+    if (url === location.pathname + location.hash) return;
+    // A URL that already names a modal (a hand-edited `#AAPL`) has its own history entry: canonicalize
+    // it in place. Pushing a second one would make Back land on it and reopen the modal.
+    const opened = overlay && !prev.overlay && readRoute().target == null;
+    if (prev.overlay && !overlay && history.state?.mpOverlay === LOAD_ID) {
+      backPending.current = true;
+      history.back();
+    } else if (nav !== prev.nav || opened) history.pushState(overlay ? { mpOverlay: LOAD_ID } : null, "", url + location.search);
+    else history.replaceState(history.state, "", url + location.search);
+  }, [nav, openT, openView, panel, urlTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Watchlist is quoted ALWAYS (even off-screen / other views) so watched
   // tickers always get a live price and their alerts can fire; visible rows
   // are quoted on demand via `observe` (an IntersectionObserver ref-callback).
@@ -425,8 +449,7 @@ export default function App() {
     const s = STOCKS.find((x) => x.t === n.ticker);
     // the data landed after this tab loaded its bundle: reload onto the stock to get it
     if (n.type === "tracked" && !s) {
-      location.hash = n.ticker;
-      location.reload();
+      location.replace(buildShareUrl(tickerTarget(n.ticker), location.origin, BASE) + location.search);
       return;
     }
     const watched = STOCKS.filter((x) => watchlist.includes(x.t));

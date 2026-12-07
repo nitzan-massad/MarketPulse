@@ -57,7 +57,7 @@ export default function PeHistory({ ticker, eps, nowPe, peq, sectorPe, pending, 
   const [failed, setFailed] = useState(false);
   const [range, setRange] = useState<RangeKey>("5Y");
   const [hover, setHover] = useState<number | null>(null);
-  // `#TSM/pe`: the link opens the stock modal with this chart on top
+  // `/s/TSM/pe`: the link opens the stock modal with this chart on top
   const share = useShare(tickerTarget(ticker, "pe"), ticker);
 
   useEffect(() => {

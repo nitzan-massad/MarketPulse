@@ -312,9 +312,10 @@ try {
   await step("after a deploy deletes the chunk, a modal still opens with no reload", async () => {
     await closeModal();
     await nav("Stocks");
+    // "load", not "framenavigated": opening a stock now pushes /s/<T> (a same-document navigation)
     let navs = 0;
-    const onNav = (f) => f === page.mainFrame() && navs++;
-    page.on("framenavigated", onNav);
+    const onNav = () => navs++;
+    page.on("load", onNav);
     // the deploy: every hashed StockModal chunk now 404s, as on Firebase after a release
     const gone = (route) => route.fulfill({ status: 404, body: "" });
     await page.route(/\/assets\/StockModal-[\w-]+\.js$/, gone);
@@ -324,7 +325,7 @@ try {
       assert.equal(navs, 0, "page reloaded on open");
     } finally {
       await page.unroute(/\/assets\/StockModal-[\w-]+\.js$/, gone);
-      page.off("framenavigated", onNav);
+      page.off("load", onNav);
     }
     await closeModal();
   });
@@ -367,16 +368,90 @@ try {
     } finally { await p.close(); }
   });
 
-  await step("a /s/<T> share link opens that stock and becomes the #<T> hash", async () => {
+  await step("a /s/<T> share link opens that stock and keeps its URL", async () => {
     const { p } = await freshPage();
     try {
       await p.goto(BASE + "/s/" + RICH.t, { waitUntil: "load" });
       await p.locator(".mkm-modal #mkm-sym", { hasText: RICH.t }).first().waitFor({ timeout: 15000 });
-      assert.equal(new URL(p.url()).pathname, "/");
-      assert.equal(new URL(p.url()).hash, "#" + RICH.t);
+      assert.equal(new URL(p.url()).pathname, "/s/" + RICH.t);
+      assert.equal(new URL(p.url()).hash, "");
+
+      // a view link opens the P/E chart over the stock; closing it leaves the stock's own URL
+      await p.goto(BASE + "/s/" + RICH.t + "/pe", { waitUntil: "load" });
+      const pe = p.locator(`[role="dialog"][aria-label="${RICH.t} P/E history"]`);
+      await pe.waitFor({ timeout: 15000 });
+      assert.equal(new URL(p.url()).pathname, `/s/${RICH.t}/pe`);
+      await pe.locator(`button[aria-label*="Close"]`).first().click();
+      await pe.waitFor({ state: "detached" });
+      await p.waitForFunction((t) => location.pathname === `/s/${t}`, RICH.t);
+      assert.ok(await p.locator(".mkm-modal #mkm-sym", { hasText: RICH.t }).first().isVisible(), "the stock closed with its P/E view");
     } finally {
       await p.close();
     }
+  });
+
+  await step("the URL follows sections and modals; filters stay out; Back closes; reload restores", async () => {
+    const { p } = await freshPage();
+    const path = () => { const u = new URL(p.url()); return u.pathname + u.search + u.hash; };
+    try {
+      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await p.waitForFunction(() => location.pathname === "/watch");
+      await p.goBack();
+      await p.waitForFunction(() => location.pathname === "/");
+      await p.locator("tbody#body tr.row-open").first().waitFor();
+
+      await p.locator('#tabs button[data-v="smart"]').click();
+      await p.waitForTimeout(200);
+      assert.equal(path(), "/", "the view tab must not reach the URL");
+
+      await p.locator("tbody#body tr.row-open").first().click();
+      await p.locator(".mkm-modal #mkm-sym").first().waitFor();
+      const t = (await p.locator("tbody#body tr.row-open").first().locator(".sym").textContent()).trim();
+      assert.equal(path(), `/s/${t}`);
+      const depth = await p.evaluate(() => history.length);
+      await p.goBack();
+      await p.locator(".mkm-modal").first().waitFor({ state: "detached" });
+      assert.equal(path(), "/");
+
+      // Forward reopens it; X / Escape on a modal this tab opened goes Back (no stray entry)
+      await p.goForward();
+      await p.locator(".mkm-modal #mkm-sym").first().waitFor();
+      assert.equal(path(), `/s/${t}`);
+      await p.keyboard.press("Escape");
+      await p.locator(".mkm-modal").first().waitFor({ state: "detached" });
+      await p.waitForFunction(() => location.pathname === "/"); // the close's history.back() is async
+      await p.locator("tbody#body tr.row-open").first().click();
+      await p.locator(".mkm-modal #mkm-sym").first().waitFor();
+      await p.keyboard.press("Escape");
+      await p.waitForFunction(() => location.pathname === "/");
+      assert.equal(await p.evaluate(() => history.length), depth, "closing left extra history entries");
+      assert.equal(await p.locator(".mkm-modal").count(), 0);
+
+      // the Fear & Greed panel: open pushes #!feargreed, tapping a row while it is open closes
+      // it AND opens the stock in one gesture — the stock must stay open with its own URL
+      await p.locator("button.fg-trigger").click();
+      await p.waitForFunction(() => location.hash === "#!feargreed");
+      await p.locator("tbody#body tr.row-open").nth(1).click();
+      await p.locator(".mkm-modal #mkm-sym").first().waitFor();
+      await p.waitForFunction(() => location.pathname.startsWith("/s/") && !location.hash);
+      await p.waitForTimeout(300);
+      assert.equal(await p.locator(".mkm-modal").count() > 0, true, "the stock closed again after the panel's Back landed");
+      await p.keyboard.press("Escape");
+      await p.waitForFunction(() => location.pathname === "/" && !location.hash);
+
+      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await p.waitForFunction(() => location.pathname === "/watch");
+      await p.reload({ waitUntil: "load" });
+      await p.locator(".bob-eyebrow, .wl-table, .bob-empty").first().waitFor({ timeout: 15000 });
+      assert.equal(path(), "/watch");
+
+      // a modal opened from a link closes onto its page by replacing the URL
+      await p.goto(BASE + "/s/" + RICH.t, { waitUntil: "load" });
+      await p.locator(".mkm-modal #mkm-sym", { hasText: RICH.t }).first().waitFor({ timeout: 15000 });
+      await p.keyboard.press("Escape");
+      await p.locator(".mkm-modal").first().waitFor({ state: "detached" });
+      assert.equal(path(), "/");
+    } finally { await p.close(); }
   });
 
   await step("new deploy + tab hidden -> reloads once, keeping the open stock", async () => {

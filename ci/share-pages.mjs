@@ -2,7 +2,7 @@
 // that stock (title, numbers, post image) in WhatsApp/Slack/Google. Link-preview bots never run
 // JS and never see a `#…`, which is why hash links always previewed as the bare homepage.
 // Each page is the built index.html with its <title> swapped and og:/twitter: tags added; the
-// app itself is unchanged (main.tsx maps /s/<T> back to the #<T> hash it has always read).
+// app itself is unchanged (src/route.ts reads /s/<T>).
 // firebase.json serves these at /s/<T> (cleanUrls) and falls back to index.html for symbols
 // without a page (off-universe searches).
 //

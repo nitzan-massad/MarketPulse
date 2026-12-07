@@ -6,10 +6,17 @@
     "site": "marketpulse-app",
     "public": "dist",
     "cleanUrls": true,
-    "rewrites": [{ "source": "/s/**", "destination": "/index.html" }],
+    "rewrites": [
+      { "source": "/s/**", "destination": "/index.html" },
+      { "source": "/@(best|new|watch|feed)", "destination": "/index.html" }
+    ],
     "headers": [
       {
         "source": "/s/**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/@(best|new|watch|feed)",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {

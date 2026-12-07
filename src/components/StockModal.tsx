@@ -601,7 +601,7 @@ interface StockModalProps {
   onMark: (t: string, v: Mark) => void;
   highlightReviews?: string[] | null; // opened from a review notification: open forecasts + glow these rows
   bare?: boolean; // only the forecasts overlay is wanted: keep the card mounted (it owns the overlay) but hidden
-  openView?: TickerView | null; // a shared link's view to open over the modal (#TSM/pe)
+  openView?: TickerView | null; // a shared link's view to open over the modal (/s/TSM/pe)
   onViewClosed?: () => void;
   onReviewsClosed?: () => void; // the notification-opened forecasts view was closed
   onReviewsUnavailable?: () => void; // …or can't open: this ticker has no forecasts file
@@ -690,7 +690,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     setPeOpen(false);
     onViewClosed?.();
   }, [onViewClosed]);
-  // `#TSM/fc` -> `#TSM`: closing the list leaves the stock card (and its own link) under it
+  // `/s/TSM/fc` -> `/s/TSM`: closing the list leaves the stock card (and its own link) under it
   const closeFc = useCallback(() => {
     setFcOpen(false);
     onViewClosed?.();
@@ -806,12 +806,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       cancelled = true;
     };
   }, [stock.t, stock.desc, active, trackedRev]);
-  // a shared `#TSM/pe` link opens the chart straight over this card. Declared AFTER the
+  // a shared `/s/TSM/pe` link opens the chart straight over this card. Declared AFTER the
   // reset above, which closes every overlay on a ticker change and would otherwise win.
   useEffect(() => {
     if (active && openView === "pe") setPeOpen(true);
   }, [active, openView, stock.t]);
-  // `#TSM/fc` waits for the list: opening it early would leave an invisible overlay that eats
+  // `/s/TSM/fc` waits for the list: opening it early would leave an invisible overlay that eats
   // Escape and paging. A stock with no forecasts drops the view and stays on its card.
   useEffect(() => {
     if (!active || openView !== "fc" || fcState === "loading") return;

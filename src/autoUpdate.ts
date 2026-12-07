@@ -1,6 +1,6 @@
 // Every deploy (data refresh, ~3h) writes /version.json with a new build id. When it changes,
 // reload the tab the next time it is hidden, so it picks up fresh data and chunks without
-// interrupting the user. The open stock (#hash) and section survive the reload.
+// interrupting the user. The open stock and section survive the reload (both are in the URL).
 declare const __BUILD_ID__: string;
 
 export function startAutoUpdate() {
