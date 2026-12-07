@@ -225,9 +225,9 @@
     "scene": "inspecting cryptocurrency mining equipment in a large data centre"
   },
   "LOW": {
-    "name": "Lowe's Companies",
+    "name": "Lowe's",
     "descriptor": "Home Improvement Retailer",
-    "scene": "carefully loading lumber onto a customer's truck from a store's loading dock"
+    "scene": "arranging lumber stacks in a warehouse aisle"
   },
   "CRWD": {
     "name": "CrowdStrike",
