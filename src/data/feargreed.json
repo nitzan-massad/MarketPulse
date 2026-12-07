@@ -1,37 +1,37 @@
 {
- "score": 39.8,
+ "score": 32,
  "rating": "fear",
- "asOf": "2026-12-04T23:59:54",
+ "asOf": "2026-12-07T22:38:08",
  "previous": {
-  "close": 47.1,
-  "week": 29.5,
-  "month": 34.2,
-  "year": 36
+  "close": 39.8,
+  "week": 30,
+  "month": 24.4,
+  "year": 38.1
  },
  "components": [
   {
    "key": "market_momentum_sp500",
    "label": "Market momentum",
-   "score": 8.8,
+   "score": 5.6,
    "rating": "extreme fear"
   },
   {
    "key": "stock_price_strength",
    "label": "Stock price strength",
-   "score": 32.2,
+   "score": 31.6,
    "rating": "fear"
   },
   {
    "key": "stock_price_breadth",
    "label": "Stock price breadth",
-   "score": 58,
+   "score": 58.8,
    "rating": "greed"
   },
   {
    "key": "put_call_options",
    "label": "Put / call ratio",
-   "score": 50.2,
-   "rating": "neutral"
+   "score": 39.6,
+   "rating": "fear"
   },
   {
    "key": "market_volatility_vix",
@@ -42,14 +42,14 @@
   {
    "key": "junk_bond_demand",
    "label": "Junk bond demand",
-   "score": 24.4,
+   "score": 16.8,
    "rating": "extreme fear"
   },
   {
    "key": "safe_haven_demand",
    "label": "Safe haven demand",
-   "score": 55.2,
-   "rating": "greed"
+   "score": 21.4,
+   "rating": "extreme fear"
   }
  ],
  "history": [
@@ -1051,7 +1051,11 @@
   },
   {
    "d": "2026-12-04",
-   "v": 39.8
+   "v": 33.7
+  },
+  {
+   "d": "2026-12-07",
+   "v": 32
   }
  ]
 }
