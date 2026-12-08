@@ -1,5 +1,34 @@
 [
   {
+    "id": "SNDK-2026-12-08T11:09:01.161Z",
+    "ts": "2026-12-08T11:09:01.161Z",
+    "kind": "surprise",
+    "ticker": "SNDK",
+    "name": "Sandisk Corp",
+    "sector": "Technology",
+    "text": "~161% upside, 15 analysts covering.",
+    "score": 38,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "upside": 161,
+      "price": 90.83,
+      "priceTarget": 237.1,
+      "consensus": "StrongBuy",
+      "analysts": 15,
+      "sector": "Technology",
+      "sectorMedianUpside": 55.9
+    },
+    "descriptor": "Flash Memory Maker",
+    "image": "SNDK-2026-12-08T11-09-01-161Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 4.0",
+    "imageAttribution": "Sandisk — Wikimedia Commons (CC BY 4.0)"
+  },
+  {
     "id": "LOW-2026-12-07T08:31:36.748Z",
     "ts": "2026-12-07T08:31:36.748Z",
     "kind": "movement",
@@ -5407,32 +5436,6 @@
     },
     "descriptor": "Brain Disorder Therapies",
     "image": "PRAX-2026-09-25T23-04-50-649Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "GOOGL-2026-09-25T19:28:06.573Z",
-    "ts": "2026-09-25T19:28:06.573Z",
-    "kind": "steady",
-    "ticker": "GOOGL",
-    "name": "Alphabet Inc. Class A",
-    "sector": "General",
-    "text": "25 analysts agree, held at 10 for 30 days.",
-    "score": 38,
-    "reasons": [
-      "6 digits of concrete detail",
-      "too long (9 words > 8)",
-      "GOOGL appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 145,
-      "days": 30.2,
-      "upside": 25.4,
-      "consensus": "StrongBuy",
-      "analysts": 25
-    },
-    "descriptor": "Digital Platform Provider",
-    "image": "GOOGL-2026-09-25T19-28-06-573Z.jpg",
     "imageSource": "flux"
   }
 ]

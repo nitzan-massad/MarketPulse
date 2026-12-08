@@ -310,9 +310,9 @@
     "scene": "carefully measuring compounds in a laboratory fume hood with precision instruments"
   },
   "SNDK": {
-    "name": "SanDisk",
+    "name": "Sandisk",
     "descriptor": "Flash Memory Maker",
-    "scene": "inspecting NAND flash wafer production on a cleanroom workstation"
+    "scene": "inspecting silicon wafers with a microscope in a cleanroom environment"
   },
   "CIFR": {
     "name": "Cipher Digital",
