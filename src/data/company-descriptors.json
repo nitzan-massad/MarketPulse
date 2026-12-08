@@ -398,5 +398,10 @@
     "name": "Oracle",
     "descriptor": "Cloud Software Provider",
     "scene": "tuning a data centre server rack with diagnostic equipment and cables"
+  },
+  "ENTX": {
+    "name": "Entera Bio",
+    "descriptor": "Oral Biopharma Developer",
+    "scene": "researcher carefully measuring powder into a laboratory mixing bowl with a stainless steel spoon"
   }
 }

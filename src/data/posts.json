@@ -1,5 +1,29 @@
 [
   {
+    "id": "ENTX-2026-12-08T23:40:48.720Z",
+    "ts": "2026-12-08T23:40:48.720Z",
+    "kind": "list",
+    "ticker": "ENTX",
+    "name": "Entera Bio",
+    "sector": "Healthcare",
+    "text": "~183% upside leads the top 5.",
+    "score": 36,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "members": "Entera Bio (182.5% to $10), Rapport Therapeutics (174.7% to $66.8), Fervo Energy Company Class A (168.8% to $31.8), Sandisk (161% to $237.1), D-Wave Quantum (152.5% to $24.9)",
+      "count": 5,
+      "leader": "Entera Bio",
+      "leaderUpside": 182.5
+    },
+    "descriptor": "Oral Biopharma Developer",
+    "image": "ENTX-2026-12-08T23-40-48-720Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "SNDK-2026-12-08T11:09:01.161Z",
     "ts": "2026-12-08T11:09:01.161Z",
     "kind": "surprise",
@@ -5412,30 +5436,6 @@
     },
     "descriptor": "Brain Disorder Therapies",
     "image": "PRAX-2026-09-26T02-39-23-206Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PRAX-2026-09-25T23:04:50.649Z",
-    "ts": "2026-09-25T23:04:50.649Z",
-    "kind": "list",
-    "ticker": "PRAX",
-    "name": "Praxis Precision Medicines, Inc.",
-    "sector": "Healthcare",
-    "text": "159% upside leads the board of 5.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "PRAX appeared in a recent post"
-    ],
-    "facts": {
-      "members": "Praxis Precision Medicines (159.3% to $730.58), Viking Therapeutics (157.6% to $94.67), Opus Genetics (146.4% to $12), Vera Therapeutics (135.8% to $78.63), Cullinan Management (130.8% to $35.63)",
-      "count": 5,
-      "leader": "Praxis Precision Medicines",
-      "leaderUpside": 159.3
-    },
-    "descriptor": "Brain Disorder Therapies",
-    "image": "PRAX-2026-09-25T23-04-50-649Z.jpg",
     "imageSource": "flux"
   }
 ]
