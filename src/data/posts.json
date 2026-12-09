@@ -1,5 +1,27 @@
 [
   {
+    "id": "ENTX-2026-12-09T11:38:01.628Z",
+    "ts": "2026-12-09T11:38:01.628Z",
+    "kind": "list",
+    "ticker": "ENTX",
+    "name": "Entera Bio",
+    "sector": "Healthcare",
+    "text": "195% leads, 5 names on the board.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "ENTX appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Entera Bio (195% to $10), Opus Genetics (193.3% to $14.17), Rapport Therapeutics (192.7% to $66.8), Fervo Energy Company Class A (178.5% to $31.8), Sandisk (164.6% to $237.1)",
+      "count": 5,
+      "leader": "Entera Bio",
+      "leaderUpside": 195
+    },
+    "descriptor": "Oral Biopharma Developer"
+  },
+  {
     "id": "ENTX-2026-12-08T23:40:48.720Z",
     "ts": "2026-12-08T23:40:48.720Z",
     "kind": "list",
@@ -5409,33 +5431,6 @@
     },
     "descriptor": "Wealth Management Services",
     "image": "SCHW-2026-09-26T09-47-28-760Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PRAX-2026-09-26T02:39:23.206Z",
-    "ts": "2026-09-26T02:39:23.206Z",
-    "kind": "surprise",
-    "ticker": "PRAX",
-    "name": "Praxis Precision Medicines, Inc.",
-    "sector": "Healthcare",
-    "text": "~159% upside, nearly quadruples sector's median.",
-    "score": 54,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band",
-      "PRAX appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 159.3,
-      "price": 281.79,
-      "priceTarget": 730.58,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "Healthcare",
-      "sectorMedianUpside": 42
-    },
-    "descriptor": "Brain Disorder Therapies",
-    "image": "PRAX-2026-09-26T02-39-23-206Z.jpg",
     "imageSource": "flux"
   }
 ]
