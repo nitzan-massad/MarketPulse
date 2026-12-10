@@ -1,5 +1,31 @@
 [
   {
+    "id": "AMZN-2026-12-10T03:12:29.535Z",
+    "ts": "2026-12-10T03:12:29.535Z",
+    "kind": "steady",
+    "ticker": "AMZN",
+    "name": "Amazon",
+    "sector": "ConsumerCyclical",
+    "text": "10 Pulse Score held for 70 days.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "AMZN appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 10,
+      "snapshots": 241,
+      "days": 70.3,
+      "upside": 26.5,
+      "consensus": "StrongBuy",
+      "analysts": 35
+    },
+    "descriptor": "Global Online Retailer",
+    "image": "AMZN-2026-12-10T03-12-29-535Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "ENTX-2026-12-09T11:38:01.628Z",
     "ts": "2026-12-09T11:38:01.628Z",
     "kind": "list",
@@ -5403,34 +5429,6 @@
     },
     "descriptor": "Biopharmaceutical Developer",
     "image": "CGEM-2026-09-26T14-07-13-985Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "SCHW-2026-09-26T09:47:28.760Z",
-    "ts": "2026-09-26T09:47:28.760Z",
-    "kind": "contrarian",
-    "ticker": "SCHW",
-    "name": "Charles Schwab",
-    "sector": "Financial",
-    "text": "17 analysts agree, AI score trumps Pulse Score.",
-    "score": 52,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band",
-      "SCHW appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 2,
-      "aiScore": 75,
-      "aiRating": "Outperform",
-      "consensus": "StrongBuy",
-      "upside": 22,
-      "price": 99.49,
-      "analysts": 17,
-      "bullish": "ai"
-    },
-    "descriptor": "Wealth Management Services",
-    "image": "SCHW-2026-09-26T09-47-28-760Z.jpg",
     "imageSource": "flux"
   }
 ]
