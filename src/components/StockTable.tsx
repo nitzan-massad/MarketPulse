@@ -11,8 +11,8 @@ import { warmChart } from "../warmChart";
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _mk: 46, _rank: 76, _tk: 210, sec: 150, px: 86, chg: 104, con: 150,
-  pt: 124, up: 100, ss: 128, ai: 160, mc: 152, _go: 88,
+  _mk: 46, _tk: 168, sec: 128, px: 88, chg: 106, con: 136,
+  pt: 124, up: 112, ss: 130, ai: 150, mc: 148, _go: 80,
 };
 // rows rendered per "Load more"
 export const PAGE = 50;
