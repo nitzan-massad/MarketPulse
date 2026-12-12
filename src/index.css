@@ -2353,3 +2353,14 @@ td.mk, th.mk{text-overflow:clip}
 @media(max-width:640px){ .fg-valrow{flex-direction:column; align-items:flex-start; gap:1px} }
 @media(max-width:640px){ .sitehead{gap:8px} .site-right{gap:6px} }
 @media(max-width:640px){ .fg-trigger{padding:3px 5px 3px 4px; gap:4px} .site-right{gap:5px} th.rank{width:74px !important} }
+/* table sits right under the tabs; the count rides on the tabs row, right side */
+.tablebox .tablewrap{margin-top:0; border-top:0; border-radius:0 0 var(--r-card) var(--r-card)}
+.table-count{position:absolute; right:2px; bottom:100%; padding:0 0 12px}
+@media(max-width:640px){
+  .tabs{padding-right:104px}
+  .table-count{right:0; padding:0 0 10px 14px; background:linear-gradient(to right, transparent, var(--bg) 14px); font-size:12px}
+}
+@media(max-width:640px){
+  .table-count{right:-16px; bottom:calc(100% + 1px); padding:10px 16px 10px 22px;
+    background:linear-gradient(to right, transparent, var(--bg) 18px)}
+}
