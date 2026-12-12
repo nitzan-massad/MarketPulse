@@ -17,7 +17,7 @@ function symMark(v?: Mark): string {
 
 const fmtDate = (iso: string): string => {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { month: "numeric", day: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
 };
 
 interface Change {

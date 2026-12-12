@@ -5,9 +5,10 @@ import { alertView } from "../alertEngine";
 import type { Notification } from "../useNotifications";
 import { fmtMarkDate } from "./ThumbMark";
 import { DATE_LOCALE } from "../lib";
+import { ago } from "./Masthead";
 
 // "10/03" — the row's gray "since" date; the group header (Today / Earlier) carries the year
-const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "2-digit", day: "2-digit" });
+const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
 
 interface Props {
   notifications: Notification[];
@@ -196,11 +197,13 @@ export default function NotificationBell({
           <span className="nb-ico review">{CheckIcon}</span>
           <span className="nb-mid">
             <span className="nb-msg">
-              <span className="nb-tk">{n.ticker}</span> is now tracked
+              <span className="nb-tk">{n.ticker}</span>
+              {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
-            <span className="nb-rev">full analyst data is in</span>
-            <span className="nb-date">{fmtMarkDate(n.at)}</span>
+            <span className="nb-rev">Analyst ratings, targets and scores are now available</span>
           </span>
+          <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
+          {isNew && <i className="nb-dot" aria-label="Unread" />}
         </button>
       );
     }
@@ -214,9 +217,10 @@ export default function NotificationBell({
               <span className="nb-tk">{n.ticker}</span>
               {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
-            <span className="nb-rev">{count === 1 ? "new analyst review" : `${count} new analyst reviews`}</span>
-            <span className="nb-date">{fmtMarkDate(n.at)}</span>
+            <span className="nb-rev">{count === 1 ? "New analyst rating" : `${count} new analyst ratings`}</span>
           </span>
+          <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
+          {isNew && <i className="nb-dot" aria-label="Unread" />}
         </button>
       );
     }
@@ -272,6 +276,11 @@ export default function NotificationBell({
           <div className="nb-head">
             <span className="nb-htitle">Notifications</span>
             {groups.fresh.length > 0 && <span className="nb-count">{groups.fresh.length} new</span>}
+            {groups.fresh.length > 0 && (
+              <button className="nb-markall" type="button" onClick={() => setSessionNew(new Set())}>
+                Mark all as read
+              </button>
+            )}
             <button className="nb-x" type="button" aria-label="Close notifications" onClick={() => setOpen(false)}>
               ×
             </button>
@@ -281,7 +290,7 @@ export default function NotificationBell({
             <div className="nb-empty">
               <div className="nb-medallion">{BellIcon}</div>
               <div className="nb-empty-h">No alerts yet</div>
-              <div className="nb-empty-s">We'll ping you when a watchlist stock moves 5% or more, or a new analyst review lands.</div>
+              <div className="nb-empty-s">We'll let you know when a watchlist stock moves 5% or more, or a new analyst rating comes in.</div>
             </div>
           ) : (
             <>

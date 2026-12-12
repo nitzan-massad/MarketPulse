@@ -5,7 +5,9 @@ import { useShare } from "../useShare";
 import ShareBurst from "./ShareBurst";
 import CloseButton from "./CloseButton";
 import ShareButton, { ShareFail } from "./ShareButton";
-import { ariaSummary, bandOf, extremes, needlePoint, RANGES, shortDate, sliceDays, sparkPath,
+import Info from "./Info";
+import { TIPS } from "../lib";
+import { ariaSummary, BANDS, bandOf, extremes, needlePoint, RANGES, shortDate, sliceDays, sparkPath,
   zoomDomain, type FearGreed } from "../feargreed";
 
 const fg = data as FearGreed;
@@ -86,7 +88,8 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
     if (!open) return;
     panelRef.current?.focus();
     const onDoc = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) onOpenChange(false);
+      // the popup is centered over a scrim now: a press outside the panel closes it
+      if (panelRef.current && !panelRef.current.contains(e.target as Node) && !btnRef.current?.contains(e.target as Node)) onOpenChange(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -129,11 +132,17 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
         <Dial score={fg.score} />
         {/* value + band as HTML beside the small dial, so the label is never clipped */}
         <span className="fg-txt" aria-hidden="true">
-          <span className="fg-val">{Math.round(fg.score)}</span>
-          <span className={`fg-lbl ${band.key}`}>{band.label}</span>
+          <span className="fg-name">Market mood</span>
+          <span className="fg-valrow">
+            <span className="fg-val">{Math.round(fg.score)}</span>
+            <span className={`fg-lbl ${band.key}`}>{band.label}</span>
+          </span>
         </span>
+        <svg className="fg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
+      <Info tip={TIPS.mood} label="market mood" />
 
+      {open && <div className="fg-scrim" aria-hidden="true" />}
       {open && (
         <div
           className="fg-pop"
@@ -145,7 +154,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
           tabIndex={-1}
         >
           <div className="fg-head">
-            <h2 className="fg-title" id={titleId}>Fear &amp; Greed Index</h2>
+            <h2 className="fg-title" id={titleId}>Market mood <small>Fear &amp; Greed index</small></h2>
             <ShareButton what="the Fear &amp; Greed index" onShare={share.onShare} />
             <CloseButton
               what="the Fear &amp; Greed index"
@@ -161,6 +170,17 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
           <div className="fg-body">
 
           <Dial score={fg.score} big />
+
+          <p className="fg-explain">{TIPS.mood} Fear can mean bargains; greed can mean prices ran ahead.</p>
+          <ul className="fg-zones" aria-label="Zones">
+            {BANDS.map(([to, b], i) => (
+              <li key={b.key} className={`${b.key}${b.key === band.key ? " on" : ""}`} aria-current={b.key === band.key ? "true" : undefined}>
+                <i />
+                <span>{b.label.charAt(0) + b.label.slice(1).toLowerCase()}</span>
+                <small>{i ? BANDS[i - 1][0] + 1 : 0}–{to}</small>
+              </li>
+            ))}
+          </ul>
 
           <div className="fg-rule" />
 

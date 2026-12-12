@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TapSwitch from "./TapSwitch";
-import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew } from "../lib";
+import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew, secLabel } from "../lib";
 import type { Stock } from "../types";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
+import Info from "./Info";
 import { LivePx } from "../LivePx";
 import { warmChart } from "../warmChart";
 
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _rank: 50, _tk: 236, sec: 126, px: 80, chg: 128, con: 116,
-  pt: 90, up: 92, ss: 84, ai: 150, mc: 94,
+  _mk: 46, _rank: 76, _tk: 210, sec: 150, px: 86, chg: 104, con: 150,
+  pt: 124, up: 100, ss: 128, ai: 160, mc: 152, _go: 88,
 };
+// rows rendered per "Load more"
+export const PAGE = 50;
 
 interface StockTableProps {
   rows: Stock[];
@@ -34,10 +37,12 @@ interface StockTableProps {
   onMark: (t: string, v: Mark) => void;
 }
 
+/** Pulse Score as "7/10", tinted 8–10 good / 4–7 neutral / 1–3 weak. */
 export function Chip({ v }: { v: number | null }) {
   if (v == null) return <span className="dash">—</span>;
   const text = v % 1 ? v : v | 0;
-  return <span className="chip">{text}</span>;
+  const tone = v >= 8 ? "hi" : v >= 4 ? "mid" : "lo";
+  return <span className={`chip ${tone}`}>{text}<small>/10</small></span>;
 }
 
 // No consensus from the feed → the same neutral "—" the other missing values use
@@ -134,11 +139,23 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     window.addEventListener("pointerup", up);
   }
 
+  // Long lists render PAGE rows at a time. A new sort or a filter that changes the count
+  // starts over at the top page; a live price or a new 👍 does not.
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [rows.length, sort, dir]);
+  const shown = rows.slice(0, limit);
+
   // total = sum of column widths → table sizes to its content, no stretch, and
   // table-layout:fixed honors the per-column widths (so resize works).
   const totalW = COLS.reduce((s, c) => s + (widths[c.k] ?? DEFAULT_W[c.k]), 0);
 
   return (
+    <div className="tablebox">
+    <div className="table-count" aria-live="polite">
+      {rows.length > shown.length
+        ? <>Showing <b>{shown.length}</b> of <b>{rows.length}</b> stocks</>
+        : <><b>{rows.length}</b> stock{rows.length === 1 ? "" : "s"}</>}
+    </div>
     <div className="tablewrap">
       <table style={{ width: totalW }}>
         <thead>
@@ -153,7 +170,8 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   style={{ width: widths[c.k] ?? DEFAULT_W[c.k] }}
                   onClick={c.sortable ? () => onSort(c.k) : undefined}
                 >
-                  {c.l}
+                  {c.k === "_mk" ? <span className="sr-only">Your rating</span> : c.l}
+                  {c.tip && <Info tip={c.tip} label={c.l} />}
                   {c.sortable && (
                     <span className="ar">{sorted ? (dir < 0 ? "↓" : "↑") : "▾"}</span>
                   )}
@@ -170,12 +188,12 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
         <tbody id="body">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={11}>
+              <td colSpan={COLS.length}>
                 <div className="empty">No stocks match these filters.</div>
               </td>
             </tr>
           ) : (
-            rows.map((s, i) => {
+            shown.map((s, i) => {
               const isHl = hl === sort;
               return (
                 <tr
@@ -186,6 +204,9 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   {...warmChart(s.t)}
                   onClick={() => onOpen(s)}
                 >
+                  <td className="mk">
+                    <ThumbMark compact ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                  </td>
                   <td className="rank" data-label="Rank"><span className="rank-n">{i + 1}</span></td>
                   <td className="tk">
                     <div className="tk-inner">
@@ -209,6 +230,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                             type="button"
                           >
                             {s.t}
+                            <span className="sym-go" aria-hidden="true">›</span>
                           </button>
                           {isNew(s.t) && (
                             <span className="newtag" title="Recently added to the lists">NEW</span>
@@ -216,7 +238,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                         </span>
                         <div className="co" title={s.n || undefined}>{s.n || ""}</div>
                       </div>
-                      <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </div>
                   </td>
                   <td className="num" data-label="Price">
@@ -254,14 +275,23 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   <td data-label="AI Score">
                     <AiScore ai={s.ai} air={s.air} />
                   </td>
-                  <td className="sec" data-label="Sector">{s.sec || "—"}</td>
+                  <td className="sec" data-label="Sector">{secLabel(s.sec) || "—"}</td>
                   <td className="num" data-label="Market Cap">{fmtMc(s.mc)}</td>
+                  <td className="go" aria-hidden="true"><span>Details ›</span></td>
                 </tr>
               );
             })
           )}
         </tbody>
       </table>
+      {rows.length > shown.length && (
+        <div className="load-more">
+          <button type="button" onClick={() => setLimit((l) => l + PAGE)}>
+            Load {Math.min(PAGE, rows.length - shown.length)} more
+          </button>
+        </div>
+      )}
+    </div>
     </div>
   );
 }

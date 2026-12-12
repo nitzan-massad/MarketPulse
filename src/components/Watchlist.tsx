@@ -163,8 +163,9 @@ export default function Watchlist({
       </header>
 
       {watchlist.length === 0 ? (
-        <div className="bob-empty">
-          No tracked stocks yet. Tap the ☆ on any stock — in the table or its detail view — to track it.
+        <div className="bob-empty wl-empty">
+          <div className="wl-empty-h">Start your watchlist</div>
+          <p>Tap the ☆ next to any stock to follow it here. We'll alert you when its price moves 5% or more.</p>
         </div>
       ) : (
         <div className="wl-wrap">

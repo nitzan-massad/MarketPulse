@@ -40,12 +40,14 @@ function friendlyError(e: unknown): string {
 
 interface SignInModalProps {
   user: User | null;
+  /** the stock whose ★ / 👍 sent them here, if any */
+  ticker?: string | null;
   signIn: (id: string) => Promise<void>;
   signOut: () => void;
   onClose: () => void;
 }
 
-export default function SignInModal({ user, signIn, signOut, onClose }: SignInModalProps) {
+export default function SignInModal({ user, ticker, signIn, signOut, onClose }: SignInModalProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -98,8 +100,12 @@ export default function SignInModal({ user, signIn, signOut, onClose }: SignInMo
           </>
         ) : (
           <>
-            <h3>Sync your watchlist</h3>
-            <p>Sign in to track stocks and see them on every device: iPhone, iPad and PC.</p>
+            <h3>{ticker ? `Save ${ticker} to your watchlist` : "Sign in free"}</h3>
+            <p>
+              {ticker
+                ? "Sign in free to keep your picks and get alerts when the price moves 5%."
+                : "Keep your watchlist and likes on every device, and get alerts when a stock moves 5%."}
+            </p>
             <div className="si-provs">
               {AUTH_PROVIDERS.map((p) => (
                 <button
