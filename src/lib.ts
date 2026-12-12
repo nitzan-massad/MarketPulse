@@ -24,7 +24,6 @@ export const VIEWS: Record<ViewId, View> = {
 // docs/superpowers/specs/2026-12-12-ux-copy-overhaul.md). One place so the table, the modal
 // and the filters say the same thing.
 export const TIPS = {
-  rank: "Position in the current ranking. Changes when you sort or filter.",
   price: "Latest trade price. Updates live while the market is open.",
   today: "How much the price moved since the previous close.",
   rating: "What most Wall Street analysts recommend. The bar shows how many say buy, hold or sell.",
@@ -56,7 +55,6 @@ export const TIPS = {
 
 export const COLS: Col[] = [
   { k: "_mk", l: "", cls: "mk c", sortable: false }, // your 👍/👎, outside the data columns
-  { k: "_rank", l: "Rank", cls: "rank l", sortable: false, tip: TIPS.rank },
   { k: "_tk", l: "Stock", cls: "l", sortable: false },
   { k: "px", l: "Price", sortable: true, tip: TIPS.price },
   { k: "chg", l: "Today", sortable: true, tip: TIPS.today },

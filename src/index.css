@@ -2348,11 +2348,10 @@ td.mk, th.mk{text-overflow:clip}
   .fg-chev{display:none}
   .tablebox .tablewrap{overscroll-behavior:auto}
   th.mk{width:40px !important}
-  th.rank{width:66px !important}
 }
 @media(max-width:640px){ .fg-valrow{flex-direction:column; align-items:flex-start; gap:1px} }
 @media(max-width:640px){ .sitehead{gap:8px} .site-right{gap:6px} }
-@media(max-width:640px){ .fg-trigger{padding:3px 5px 3px 4px; gap:4px} .site-right{gap:5px} th.rank{width:74px !important} }
+@media(max-width:640px){ .fg-trigger{padding:3px 5px 3px 4px; gap:4px} .site-right{gap:5px} }
 /* table sits right under the tabs; the count rides on the tabs row, right side */
 .tablebox .tablewrap{margin-top:0; border-top:0; border-radius:0 0 var(--r-card) var(--r-card)}
 .table-count{position:absolute; right:2px; bottom:100%; padding:0 0 12px}
@@ -2364,3 +2363,18 @@ td.mk, th.mk{text-overflow:clip}
   .table-count{right:-16px; bottom:calc(100% + 1px); padding:10px 16px 10px 22px;
     background:linear-gradient(to right, transparent, var(--bg) 18px)}
 }
+/* the 👍 column sits outside the table's box: the wrapper draws no frame, the data cells do */
+.tablebox .tablewrap{border:0; background:transparent; border-radius:0}
+.tablebox table{border-collapse:separate; border-spacing:0}
+.tablebox th:not(.mk), .tablebox td:not(.mk){background-clip:padding-box}
+.tablebox td:not(.mk){background:var(--panel)}
+.tablebox tbody tr:hover td:not(.mk){background:var(--panel-2)}
+.tablebox tbody tr:hover{background:transparent}
+.tablebox th.mk{background:transparent; border-bottom-color:transparent}
+.tablebox td.mk{border-bottom:0}
+.tablebox th:nth-child(2), .tablebox td:nth-child(2){border-left:1px solid var(--line)}
+.tablebox th:last-child, .tablebox td:last-child{border-right:1px solid var(--line)}
+.tablebox tbody tr:last-child td:not(.mk){border-bottom:1px solid var(--line)}
+.tablebox tbody tr:last-child td:nth-child(2){border-bottom-left-radius:var(--r-card)}
+.tablebox tbody tr:last-child td:last-child{border-bottom-right-radius:var(--r-card)}
+.tablebox td.empty-cell, .tablebox tbody td[colspan]{border-left:1px solid var(--line)}

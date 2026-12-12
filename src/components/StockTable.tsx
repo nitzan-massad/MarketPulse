@@ -207,7 +207,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   <td className="mk">
                     <ThumbMark compact ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                   </td>
-                  <td className="rank" data-label="Rank"><span className="rank-n">{i + 1}</span></td>
                   <td className="tk">
                     <div className="tk-inner">
                       <div className="tk-main">
