@@ -403,5 +403,10 @@
     "name": "Entera Bio",
     "descriptor": "Oral Biopharma Developer",
     "scene": "researcher carefully measuring powder into a laboratory mixing bowl with a stainless steel spoon"
+  },
+  "HLT": {
+    "name": "Hilton Worldwide",
+    "descriptor": "Hotel Chain Operator",
+    "scene": "polishing a brass door handle on a luxury hotel entrance"
   }
 }

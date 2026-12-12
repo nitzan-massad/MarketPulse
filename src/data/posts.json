@@ -1,5 +1,36 @@
 [
   {
+    "id": "HLT-2026-12-12T02:46:01.350Z",
+    "ts": "2026-12-12T02:46:01.350Z",
+    "kind": "movement",
+    "ticker": "HLT",
+    "name": "Hilton Worldwide Holdings",
+    "sector": "ConsumerCyclical",
+    "text": "4% downside today, 19 analysts covering.",
+    "score": 40,
+    "reasons": [
+      "3 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 4.6,
+      "upsideTo": 3.8,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "Buy",
+      "price": 365.64,
+      "priceTarget": 379.47,
+      "analysts": 19,
+      "sector": "ConsumerCyclical",
+      "pulseScoreFrom": 4,
+      "pulseScoreTo": 5
+    },
+    "descriptor": "Hotel Chain Operator",
+    "image": "HLT-2026-12-12T02-46-01-350Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "AMZN-2026-12-10T03:12:29.535Z",
     "ts": "2026-12-10T03:12:29.535Z",
     "kind": "steady",
@@ -5400,35 +5431,6 @@
     },
     "descriptor": "building what's next",
     "image": "NET-2026-09-26T18-18-51-703Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CGEM-2026-09-26T14:07:13.985Z",
-    "ts": "2026-09-26T14:07:13.985Z",
-    "kind": "record",
-    "ticker": "CGEM",
-    "name": "Cullinan Management",
-    "sector": "Healthcare",
-    "text": "~141% upside, peaked from 49% low.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "CGEM appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 140.6,
-      "windowLow": 48.6,
-      "windowHigh": 140.6,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 14.81,
-      "priceTarget": 35.63,
-      "analysts": 12,
-      "sectorMedianUpside": 42.6
-    },
-    "descriptor": "Biopharmaceutical Developer",
-    "image": "CGEM-2026-09-26T14-07-13-985Z.jpg",
     "imageSource": "flux"
   }
 ]
