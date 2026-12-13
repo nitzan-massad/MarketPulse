@@ -171,7 +171,12 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
 
           <Dial score={fg.score} big />
 
-          <p className="fg-explain">{TIPS.mood} Fear can mean bargains; greed can mean prices ran ahead.</p>
+          <p className="fg-explain">{TIPS.mood}</p>
+          <dl className="fg-means">
+            <div><dt className="fear">Fear</dt><dd>Many investors are selling, so good stocks can trade below their usual price.</dd></div>
+            <div><dt className="greed">Greed</dt><dd>Many investors are buying eagerly, so prices can rise above what the companies earn.</dd></div>
+          </dl>
+          <p className="fg-note">A mood reading, not a signal to buy or sell.</p>
           <ul className="fg-zones" aria-label="Zones">
             {BANDS.map(([to, b], i) => (
               <li key={b.key} className={`${b.key}${b.key === band.key ? " on" : ""}`} aria-current={b.key === band.key ? "true" : undefined}>
