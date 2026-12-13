@@ -7,18 +7,26 @@ import CloseButton from "./CloseButton";
 import ShareButton, { ShareFail } from "./ShareButton";
 import Info from "./Info";
 import { TIPS } from "../lib";
-import { ariaSummary, BANDS, bandOf, extremes, needlePoint, RANGES, shortDate, sliceDays, sparkPath,
-  zoomDomain, type FearGreed } from "../feargreed";
+import { ariaSummary, BANDS, bandOf, needlePoint, RANGES, shortDate, sliceDays, type FearGreed } from "../feargreed";
 
 const fg = data as FearGreed;
 
 // Fixed numeric chart dimensions, never responsive: the panel is a fixed-width surface,
 // and a chart that measures its container renders at 0x0 while that container is still
 // hidden. Nothing here reads getBoundingClientRect.
-const SPARK_W = 288;
-const SPARK_H = 44;
-/** Headroom above and below the plot for the dated peak and trough labels. */
-const LABEL_H = 15;
+// zone chart: label gutter on the left, then the plot
+const ZW = 300, ZH = 120, ZL = 74;
+const zy = (v: number) => 4 + ((100 - Math.min(100, Math.max(0, v))) / 100) * (ZH - 8);
+/** Plain names for the seven signals, and what each one checks (shown on hover). */
+const PLAIN: Record<string, [string, string]> = {
+  market_momentum_sp500: ["Stock market trend", "Are stocks above their usual level?"],
+  stock_price_strength: ["Highs vs lows", "Are more stocks at yearly highs or yearly lows?"],
+  stock_price_breadth: ["Buying vs selling", "Is more money flowing into rising stocks or falling ones?"],
+  put_call_options: ["Bets on a drop", "Are traders buying protection against a fall?"],
+  market_volatility_vix: ["Expected swings", "How jumpy do traders expect prices to be?"],
+  junk_bond_demand: ["Appetite for risk", "Are investors willing to buy riskier bonds?"],
+  safe_haven_demand: ["Running to safety", "Is money moving from stocks into safe bonds?"],
+};
 
 /** The arc, shared by both sizes. `big` also draws the value beneath the pivot. */
 function Dial({ score, big }: { score: number; big?: boolean }) {
@@ -108,14 +116,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
   const [rangeKey, setRangeKey] = useState("1W"); // 1W by default
   const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[0];
   const hist = sliceDays(fg.history, range.days);
-  const spark = sparkPath(hist, SPARK_W, SPARK_H, range.fixedAxis ? undefined : zoomDomain(hist));
-  // two labelled peaks/troughs only once there is room for them; gap scales with the points
-  const ext = extremes(hist, hist.length > 60 ? 2 : 1, Math.max(2, Math.round(hist.length / 8)));
-  const vals = hist.map((p) => p.v);
-  const iHi = vals.indexOf(Math.max(...vals));
-  const iLo = vals.indexOf(Math.min(...vals));
-  /** Keep an edge label inside the box — a peak in week 1 sits hard against the left. */
-  const labelX = (x: number) => Math.max(22, Math.min(SPARK_W - 22, x));
+  const zpts: [number, number][] = hist.map((p, i) => [ZL + 6 + (i / Math.max(1, hist.length - 1)) * (ZW - ZL - 12), zy(p.v)]);
 
   return (
     <div className="fg-root" ref={rootRef}>
@@ -199,81 +200,43 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
           </div>
 
           <div className="fg-sect">{range.label}</div>
-          {spark && (
+          {hist.length > 1 && (
             <>
-              {/* aria-hidden: the caption below is the text alternative, so a screen
-                  reader hears the numbers once rather than twice. */}
-              <svg
-                className="fg-spark"
-                viewBox={`-9 -${LABEL_H} ${SPARK_W + 30} ${SPARK_H + LABEL_H * 2}`}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  {/* the fill is split at the 50 line so each half can take its own
-                      colour — greed above, fear below */}
-                  <clipPath id="fg-clip-up">
-                    <rect x={-12} y={0} width={SPARK_W + 28} height={spark.mid} />
-                  </clipPath>
-                  <clipPath id="fg-clip-dn">
-                    <rect x={-12} y={spark.mid} width={SPARK_W + 28} height={SPARK_H - spark.mid} />
-                  </clipPath>
-                </defs>
-
-                {/* Anchored at 50, not at the floor: the area then means "how far from
-                    neutral, and which way" instead of the empty space under an
-                    arbitrary baseline. */}
-                <path d={`${spark.d} L ${SPARK_W} ${spark.mid} L 0 ${spark.mid} Z`}
-                      fill="var(--fg-gr)" opacity=".26" clipPath="url(#fg-clip-up)" />
-                <path d={`${spark.d} L ${SPARK_W} ${spark.mid} L 0 ${spark.mid} Z`}
-                      fill="var(--fg-fe)" opacity=".26" clipPath="url(#fg-clip-dn)" />
-
-                {/* the range's high and low, with the value in the right margin */}
-                <line x1="0" y1={spark.hiY} x2={SPARK_W} y2={spark.hiY}
-                      stroke="var(--fg-gr)" strokeWidth=".9" strokeDasharray="3 3" opacity=".7" />
-                <line x1="0" y1={spark.loY} x2={SPARK_W} y2={spark.loY}
-                      stroke="var(--fg-ef)" strokeWidth=".9" strokeDasharray="3 3" opacity=".7" />
-                <text x={SPARK_W + 4} y={spark.hiY + 2.5} className="fg-ax hi">{Math.round(spark.hi)}</text>
-                <text x={SPARK_W + 4} y={spark.loY + 2.5} className="fg-ax lo">{Math.round(spark.lo)}</text>
-
-                {/* the neutral line only when 50 is inside the (possibly zoomed) axis */}
-                {spark.mid > 0 && spark.mid < SPARK_H && (
-                  <line x1="0" y1={spark.mid} x2={SPARK_W} y2={spark.mid} stroke="var(--faint)" strokeWidth="1" />
-                )}
-
-                <path d={spark.d} fill="none" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
-
-                {/* the year's two biggest peaks above the line, two deepest troughs
-                    below it — the vertical split is what keeps them from colliding
-                    when, as this year, a peak and a trough are six weeks apart */}
-                {ext.peaks.map((i) => (
-                  <g key={`p${i}`}>
-                    <circle cx={spark.points[i].x} cy={spark.points[i].y} r="2.5"
-                            fill="var(--fg-gr)" stroke="var(--bg)" strokeWidth="1.3" />
-                    <text x={labelX(spark.points[i].x)} y={spark.points[i].y - 6} className="fg-pk hi">
-                      {shortDate(hist[i].d)}
-                    </text>
-                  </g>
-                ))}
-                {ext.troughs.map((i) => (
-                  <g key={`t${i}`}>
-                    <circle cx={spark.points[i].x} cy={spark.points[i].y} r="2.5"
-                            fill="var(--fg-ef)" stroke="var(--bg)" strokeWidth="1.3" />
-                    <text x={labelX(spark.points[i].x)} y={spark.points[i].y + 12} className="fg-pk lo">
-                      {shortDate(hist[i].d)}
-                    </text>
-                  </g>
-                ))}
-
-                <circle cx={spark.lastX} cy={spark.lastY} r="3.4"
-                        fill={`var(--fg-${band.key})`} stroke="var(--bg)" strokeWidth="1.8" />
+              {/* Zones drawn as bands on a fixed 0–100 axis, named on the left, so the line
+                  reads as "which zone was the mood in" without needing a legend. */}
+              <svg className="fg-zchart" viewBox={`0 0 ${ZW} ${ZH + 14}`} aria-hidden="true" focusable="false">
+                {BANDS.map(([to, b], i) => {
+                  const from = i ? BANDS[i - 1][0] : 0;
+                  const y1 = zy(to), y2 = zy(from);
+                  return (
+                    <g key={b.key}>
+                      <rect x={ZL} y={y1} width={ZW - ZL} height={y2 - y1} className={`fg-zb ${b.key}`} />
+                      <text x={ZL - 6} y={(y1 + y2) / 2 + 3} textAnchor="end" className={`fg-zl ${b.key}`}>
+                        {b.label.charAt(0) + b.label.slice(1).toLowerCase()}
+                      </text>
+                    </g>
+                  );
+                })}
+                <polyline points={zpts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}
+                          fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+                <circle cx={zpts[0][0]} cy={zpts[0][1]} r="3" fill="var(--ink)" />
+                <circle cx={zpts[zpts.length - 1][0]} cy={zpts[zpts.length - 1][1]} r="4.2"
+                        fill={`var(--fg-${band.key})`} stroke="var(--panel)" strokeWidth="1.6" />
+                <text x={zpts[0][0]} y={zpts[0][1] - 7} textAnchor="start" className="fg-zv">{Math.round(hist[0].v)}</text>
+                <text x={zpts[zpts.length - 1][0]} y={zpts[zpts.length - 1][1] - 8} textAnchor="end" className={`fg-zv ${band.key}`}>
+                  {Math.round(hist[hist.length - 1].v)}
+                </text>
+                <text x={ZL + 2} y={ZH + 12} className="fg-zd">{shortDate(hist[0].d)}</text>
+                <text x={ZW - 2} y={ZH + 12} textAnchor="end" className="fg-zd">{shortDate(hist[hist.length - 1].d)}</text>
               </svg>
-
-              {/* the caption is the text alternative, and carries the dates too so a
-                  screen reader gets what the labels show */}
               <p className="fg-cap">
-                High: <b>{Math.round(spark.hi)}</b> ({shortDate(hist[iHi].d)})
-                {" · "}Low: <b>{Math.round(spark.lo)}</b> ({shortDate(hist[iLo].d)})
+                {(() => {
+                  const a = Math.round(hist[0].v), b = Math.round(hist[hist.length - 1].v);
+                  const from = bandOf(a).label.toLowerCase(), to = bandOf(b).label.toLowerCase();
+                  return a === b
+                    ? <>Unchanged this {range.per} at <b>{b}</b> ({to}).</>
+                    : <>{b < a ? "Down" : "Up"} from <b>{a}</b> ({from}) to <b>{b}</b> ({to}) this {range.per}.</>;
+                })()}
               </p>
             </>
           )}
@@ -281,16 +244,19 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
           <div className="fg-rule" />
 
           <div className="fg-sect">What's driving it</div>
-          <ul className="fg-comps">
+          <div className="fg-dvaxis" aria-hidden="true"><span className="ef">← Fear</span><span>Neutral</span><span className="eg">Greed →</span></div>
+          <ul className="fg-comps dv">
             {fg.components.map((c) => {
               const cb = bandOf(c.score);
+              const plain = PLAIN[c.key];
+              const left = c.score < 50;
+              const w = Math.max(1.5, Math.abs(c.score - 50));
               return (
-                <li key={c.key} className="fg-crow">
-                  <span className="fg-cname">{c.label}</span>
-                  <span className={`fg-cval ${cb.key}`}>{Math.round(c.score)}</span>
-                  <span className={`fg-cband ${cb.key}`}>{cb.short}</span>
-                  <span className="fg-cbar">
-                    <i className={cb.key} style={{ width: `${Math.max(2, c.score)}%` }} />
+                <li key={c.key} className="fg-dvrow" title={plain ? `${plain[1]} (${c.label})` : c.label}>
+                  <span className="fg-cname">{plain?.[0] ?? c.label}</span>
+                  <span className="fg-dvtrack" role="img" aria-label={`${plain?.[0] ?? c.label}: ${Math.round(c.score)}, ${cb.label.toLowerCase()}`}>
+                    <i className="mid" />
+                    <i className={`b ${cb.key}`} style={left ? { right: "50%", width: `${w}%` } : { left: "50%", width: `${w}%` }} />
                   </span>
                 </li>
               );

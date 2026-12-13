@@ -2767,3 +2767,33 @@ th.go{padding:0 !important}
 .fg-means dd{margin:0; font-size:14px; line-height:1.45; color:var(--ink-2, var(--ink))}
 .fg-note{margin:10px 0 0; font-size:12px; color:var(--muted)}
 .fg-note{margin-bottom:12px}
+/* logo lockup: the dotted mark IS the "M" of Market, sitting on the text's baseline */
+.sp-brand{gap:0; align-items:flex-end; height:44px; padding-bottom:6px}
+.sp-mark{height:auto !important; align-self:flex-end}
+.sp-brand .sp-logo{font-size:31px; line-height:.74; font-weight:800; letter-spacing:-.03em;
+  margin-left:calc(-10.5px * var(--lbo)); white-space:nowrap}
+.sp-brand .sp-close{align-self:center}
+.mp-lockup{display:flex; align-items:flex-end; gap:0; font-size:23px; line-height:.74; font-weight:800; letter-spacing:-.03em}
+.mp-lockup .logomark{margin:0 1px 0 0 !important; color:var(--side)}
+@media(max-width:640px){ .sp-brand .sp-logo{margin-left:-10.5px} }
+/* Market mood trend: zones as named bands on a fixed 0–100 axis */
+.fg-zchart{display:block; width:100%; height:auto; overflow:visible}
+.fg-zb.ef{fill:#F6D9D5} .fg-zb.fe{fill:#FBE9E5} .fg-zb.nu{fill:#EEF0EF} .fg-zb.gr{fill:#E3F2EE} .fg-zb.eg{fill:#D3ECE5}
+.fg-zl{font:700 9.5px var(--f-body)} .fg-zl.ef{fill:var(--fg-ef)} .fg-zl.fe{fill:var(--fg-fe)} .fg-zl.nu{fill:var(--muted)}
+.fg-zl.gr{fill:var(--fg-gr)} .fg-zl.eg{fill:var(--fg-eg)}
+.fg-zv{font:700 11px var(--f-num); fill:var(--ink)} .fg-zv.ef{fill:var(--fg-ef)} .fg-zv.fe{fill:var(--fg-fe)}
+.fg-zd{font:500 9.5px var(--f-body); fill:var(--muted)}
+/* drivers: one bar from the middle, left = fear, right = greed */
+.fg-dvaxis{display:flex; justify-content:space-between; margin:0 0 6px 132px; font-size:11px; font-weight:700; color:var(--muted)}
+.fg-dvaxis .ef{color:var(--fg-ef)} .fg-dvaxis .eg{color:var(--fg-gr)}
+.fg-comps.dv{display:grid; gap:9px}
+.fg-dvrow{display:grid; grid-template-columns:122px minmax(0,1fr); gap:10px; align-items:center; cursor:help}
+.fg-dvrow .fg-cname{font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fg-dvtrack{position:relative; height:10px; border-radius:5px; background:var(--panel-2)}
+.fg-dvtrack .mid{position:absolute; left:50%; top:-3px; bottom:-3px; width:1.5px; background:var(--faint, #B9C3C0)}
+.fg-dvtrack .b{position:absolute; top:0; bottom:0; border-radius:5px}
+.fg-dvtrack .b.ef{background:var(--fg-ef)} .fg-dvtrack .b.fe{background:var(--fg-fe)} .fg-dvtrack .b.nu{background:var(--fg-nu)}
+.fg-dvtrack .b.gr{background:var(--fg-gr)} .fg-dvtrack .b.eg{background:var(--fg-eg)}
+.fg-dvrow{grid-template-columns:128px minmax(0,1fr); gap:8px}
+.fg-dvrow .fg-cname{font-size:13px; overflow:visible}
+.fg-dvaxis{margin-left:136px}
