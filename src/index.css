@@ -2897,3 +2897,23 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .mkm-fctitle .mkm-fcsub .mkm-tkchip{display:inline-block; margin-right:6px; vertical-align:middle}
 .mkm-oe1{white-space:nowrap}
 @media(max-width:640px){ .mkm-bbtabs button{white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px} }
+/* localhost-only sign-in preview switch */
+.dev-auth{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:90; display:inline-flex; align-items:center; gap:8px;
+  padding:7px 8px 7px 12px; border-radius:999px; border:1px dashed #C9A227; background:#FFF8E1; color:#5C4A00; font:600 12.5px var(--f-body); cursor:pointer;
+  box-shadow:0 6px 20px -10px rgba(0,0,0,.35)}
+.dev-auth b{background:#5C4A00; color:#FFF8E1; border-radius:999px; padding:3px 10px; font-weight:700}
+.dev-dot{width:8px; height:8px; border-radius:50%; background:#B8B8B8}
+.dev-dot.on{background:#2E9D6B}
+@media(max-width:640px){ .dev-auth{bottom:calc(74px + env(safe-area-inset-bottom, 0px))} }
+.dev-auth{white-space:nowrap}
+/* phone top bar: room for logo, mood, search, bell and the avatar on a 350px screen */
+@media(max-width:400px){
+  .sp-top{gap:4px; padding-left:10px !important; padding-right:10px !important}
+  .sp-top .sp-logo.mp-lockup{font-size:17px}
+  .sp-top .mp-lockup .logomark{height:17px; width:auto}
+  .sp-topbell, .sp-topacct{margin-left:2px}
+  .sp-topmood{margin-right:0}
+  .sp-top .search-ico, .sp-top .nb-bell, .sp-top .acct-top, .mood-chip{height:34px}
+  .sp-top .search-ico, .sp-top .nb-bell, .sp-top .acct-top{width:34px}
+  .mood-chip{padding:0 6px 0 4px}
+}

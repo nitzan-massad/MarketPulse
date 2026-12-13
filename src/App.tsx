@@ -22,7 +22,7 @@ import { WORKER_URL } from "./workerUrl";
 import { LiveCtx } from "./LivePx";
 import { useNotifications, type Notification } from "./useNotifications";
 import { useReviewAlerts } from "./useReviewAlerts";
-import { loadFirebase, noteView, requestTracking, useWatchlist, type Mark } from "./watchlist";
+import { DEV_AUTH, loadFirebase, noteView, requestTracking, useWatchlist, type Mark } from "./watchlist";
 import { useSavedFilters, type SavedFilters } from "./savedFilters";
 import { initAnalytics, track, trackUser } from "./analytics";
 
@@ -505,6 +505,16 @@ export default function App() {
 
   return (
     <div className="wrap">
+      {/* localhost only: flip between signed out and a fake signed-in Google user, to see
+          the app as either. Never on the deployed site (DEV_AUTH is a hostname check). */}
+      {DEV_AUTH && authReady && (
+        <button type="button" className="dev-auth" onClick={() => (user ? signOut() : void signIn("google"))}
+                title="Local only: preview the app signed in or signed out">
+          <span className={`dev-dot${user ? " on" : ""}`} aria-hidden="true" />
+          {user ? "Viewing as signed in" : "Viewing as signed out"}
+          <b>{user ? "Sign out" : "Sign in"}</b>
+        </button>
+      )}
       <SidePanel
         nav={nav}
         onNav={handleNav}
