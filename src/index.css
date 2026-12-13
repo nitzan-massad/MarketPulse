@@ -2840,3 +2840,60 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .wl-table th, .wl-table td{text-align:left}
 .tablewrap th.mk, .tablewrap td.mk, .na-table .mk, .wl-table .mk,
 .tablewrap td.go, .tablewrap th[data-k="_go"]{text-align:center}
+.nw{white-space:nowrap}
+.mkm-oe1 b{font-weight:800; margin-left:3px}
+/* Market mood panel: bigger type, it's a key reading */
+.fg-body .fg-explain{font-size:15px; line-height:1.45; color:var(--ink)}
+.fg-body .fg-sect{font-size:13.5px}
+.fg-body .fg-cap{font-size:14px}
+.fg-body .fg-means dd, .fg-body .fg-means dt{font-size:14px}
+.fg-body .fg-note{font-size:13px}
+.fg-dvrow .fg-cname{font-size:14.5px}
+.fg-dvaxis{font-size:12px}
+.fg-zl{font-size:10.5px} .fg-zd{font-size:10.5px} .fg-zv{font-size:12px}
+/* mood chip in the top bar, beside search */
+.sp-topmood{display:flex; align-items:center; margin-right:8px}
+.mood-chip{position:relative; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 12px 0 8px;
+  border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); font:inherit; cursor:pointer}
+.mood-chip:hover{border-color:var(--muted)}
+.mood-chip .fg-dial.sm{width:30px; height:17px}
+.mood-chip .mood-n{font-family:var(--f-num); font-weight:700; font-size:15px}
+.mood-chip .mood-b{font-size:13px; font-weight:700; white-space:nowrap}
+.mood-chip.ef .mood-b, .mood-chip.fe .mood-b{color:var(--fg-ef)}
+.mood-chip.gr .mood-b, .mood-chip.eg .mood-b{color:var(--fg-gr)}
+.mood-chip.nu .mood-b{color:var(--muted)}
+.mood-tip{display:none; position:absolute; top:calc(100% + 8px); right:0; width:230px; padding:10px 12px; border-radius:10px;
+  background:var(--ink); color:#fff; font-size:13px; font-weight:500; line-height:1.4; text-align:left; z-index:40; box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.mood-tip b{display:block; margin-bottom:2px}
+@media(hover:hover){ .mood-chip:hover .mood-tip, .mood-chip:focus-visible .mood-tip{display:block} }
+@media(max-width:640px){ .mood-chip .mood-b{display:none} .mood-chip{height:36px; padding:0 9px 0 6px} .sp-topmood{margin-right:4px} }
+/* signed in: avatar top right */
+.sp-topacct{display:flex; align-items:center; margin-left:8px}
+.acct-top{width:40px; height:40px}
+@media(max-width:640px){ .acct-top{width:34px; height:34px} .sp-topacct{margin-left:6px} }
+@media(min-width:641px){ .page-head, .bob-masthead{padding-right:300px} }
+/* alerts sign-in: badge, title and list share one left edge */
+.si-modal.si-left{text-align:left}
+.si-modal.si-left .si-badge{margin-left:0}
+.si-modal.si-left h3{text-align:left}
+.si-badge svg{color:var(--side, #0F3D3E)}
+@media(max-width:640px){
+  .sp-top .search-open{left:10px; right:10px; width:auto}
+  .sp-top .mp-lockup, .sp-top .mp-lockup > span{white-space:nowrap}
+  .sp-top .sp-logo.mp-lockup{font-size:20px}
+  .sp-top{gap:6px}
+  .mood-chip{gap:4px; padding:0 8px 0 5px}
+  .mood-chip .fg-dial.sm{width:24px; height:14px}
+  .mood-chip .mood-n{font-size:14px}
+  .mood-tip{display:none !important}
+}
+.sp-topmood{margin-left:auto}
+.sp-topmood + .sp-topsearch{margin-left:0}
+/* analyst ratings sheet: ticker line above the title, never squeezed beside it */
+.mkm-fctitle{display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; flex:1 1 auto; min-width:0}
+.mkm-fctitle .mkm-fcsub{width:100%; min-width:0; align-items:center; gap:6px}
+.mkm-fctitle .mkm-fcbig{white-space:nowrap}
+.mkm-fctitle .mkm-fcsub{display:block !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mkm-fctitle .mkm-fcsub .mkm-tkchip{display:inline-block; margin-right:6px; vertical-align:middle}
+.mkm-oe1{white-space:nowrap}
+@media(max-width:640px){ .mkm-bbtabs button{white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px} }

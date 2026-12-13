@@ -15,7 +15,7 @@ const fg = data as FearGreed;
 // and a chart that measures its container renders at 0x0 while that container is still
 // hidden. Nothing here reads getBoundingClientRect.
 // zone chart: label gutter on the left, then the plot
-const ZW = 300, ZH = 120, ZL = 74;
+const ZW = 310, ZH = 120, ZL = 86;
 const zy = (v: number) => 4 + ((100 - Math.min(100, Math.max(0, v))) / 100) * (ZH - 8);
 /** Plain names for the seven signals, and what each one checks (shown on hover). */
 const PLAIN: Record<string, [string, string]> = {
@@ -172,23 +172,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
 
           <Dial score={fg.score} big />
 
-          <p className="fg-explain">{TIPS.mood}</p>
-          <dl className="fg-means">
-            <div><dt className="fear">Fear</dt><dd>Many investors are selling, so good stocks can trade below their usual price.</dd></div>
-            <div><dt className="greed">Greed</dt><dd>Many investors are buying eagerly, so prices can rise above what the companies earn.</dd></div>
-          </dl>
-          <p className="fg-note">A mood reading, not a signal to buy or sell.</p>
-          <ul className="fg-zones" aria-label="Zones">
-            {BANDS.map(([to, b], i) => (
-              <li key={b.key} className={`${b.key}${b.key === band.key ? " on" : ""}`} aria-current={b.key === band.key ? "true" : undefined}>
-                <i />
-                <span>{b.label.charAt(0) + b.label.slice(1).toLowerCase()}</span>
-                <small>{i ? BANDS[i - 1][0] + 1 : 0}–{to}</small>
-              </li>
-            ))}
-          </ul>
-
-          <div className="fg-rule" />
+          <p className="fg-explain">How fearful or greedy investors are right now, from 0 to 100.</p>
 
           <div className="mkm-ranges fg-ranges" role="group" aria-label="Trend range">
             {RANGES.map((r) => (
@@ -241,6 +225,12 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
             </>
           )}
 
+          <dl className="fg-means">
+            <div><dt className="fear">Fear</dt><dd>Investors are selling. Good stocks can get cheap.</dd></div>
+            <div><dt className="greed">Greed</dt><dd>Investors are buying eagerly. Prices can run too high.</dd></div>
+          </dl>
+          <p className="fg-note">A mood reading, not a signal to buy or sell.</p>
+
           <div className="fg-rule" />
 
           <div className="fg-sect">What's driving it</div>
@@ -269,5 +259,24 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The mood in the top bar, beside search: always in view because it matters. Hover shows
+ *  what it means in a line; click opens the full panel. */
+export function MoodChip({ onOpen }: { onOpen: () => void }) {
+  const band = bandOf(fg.score);
+  const mean = fg.score < 45 ? "Investors are nervous and selling." : fg.score > 55 ? "Investors are eager and buying." : "Investors are calm.";
+  return (
+    <button type="button" className={`mood-chip ${band.key}`} onClick={onOpen}
+            aria-label={`Market mood ${Math.round(fg.score)}, ${band.label}. Show details`}>
+      <Dial score={fg.score} />
+      <span className="mood-n">{Math.round(fg.score)}</span>
+      <span className="mood-b">{band.label}</span>
+      <span className="mood-tip" role="tooltip">
+        <b>Market mood: {band.label}</b>
+        {mean} Click for the details.
+      </span>
+    </button>
   );
 }

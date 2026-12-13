@@ -84,9 +84,19 @@ export default function SignInModal({ user, ticker, why, signIn, signOut, onClos
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="si-modal" role="dialog" aria-modal="true" aria-label="Sign in">
+      <div className={`si-modal${why === "alerts" && !user && !ticker ? " si-left" : ""}`} role="dialog" aria-modal="true" aria-label="Sign in">
         <CloseButton onClose={onClose} />
-        <div className="si-badge" aria-hidden="true">{why === "alerts" && !user ? "🔔" : "★"}</div>
+        <div className="si-badge" aria-hidden="true">
+          {why === "alerts" && !user ? (
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+            </svg>
+          )}
+        </div>
 
         {user ? (
           <>
@@ -105,15 +115,14 @@ export default function SignInModal({ user, ticker, why, signIn, signOut, onClos
             <h3>{ticker ? `Save ${ticker} to your watchlist` : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
             {why === "alerts" && !ticker ? (
               <ul className="si-why">
-                <li><b>±5%</b> move on your watchlist</li>
                 <li><b>New</b> analyst rating</li>
                 <li><b>Tracked</b> stock is ready</li>
               </ul>
             ) : (
             <p>
               {ticker
-                ? "Sign in free to keep your picks and get alerts when the price moves 5%."
-                : "Keep your watchlist and likes on every device, and get alerts when a stock moves 5%."}
+                ? "Sign in free to keep your picks on every device."
+                : "Keep your watchlist and likes on every device."}
             </p>
             )}
             <div className="si-provs">

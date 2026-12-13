@@ -4,7 +4,7 @@ import BestOfBest from "./components/BestOfBest";
 import NewArrivals from "./components/NewArrivals";
 import Masthead from "./components/Masthead";
 import SidePanel from "./components/SidePanel";
-import FearGreedGauge from "./components/FearGreedGauge";
+import FearGreedGauge, { MoodChip } from "./components/FearGreedGauge";
 import NotificationBell from "./components/NotificationBell";
 import Search from "./components/Search";
 import StockTable from "./components/StockTable";
@@ -511,6 +511,17 @@ export default function App() {
         closeKey={openStock?.t ?? ""}
         search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
         mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
+        topMood={<MoodChip onOpen={() => setPanelOpen(true)} />}
+        topAccount={authReady && user ? (
+          <button className="acctchip acct-top" type="button" title={`Signed in as ${user.email ?? user.displayName ?? "you"}`}
+                  aria-label="Account" onClick={() => setSignInOpen(true)}>
+            {user.photoURL ? (
+              <img src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="acctini">{(user.email || user.displayName || "?").slice(0, 1).toUpperCase()}</span>
+            )}
+          </button>
+        ) : null}
         bell={authReady && !user && syncReady ? (
             // signed out: the same bell, empty; it explains alerts and offers sign-in
             <div className="nb-root">

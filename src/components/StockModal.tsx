@@ -39,7 +39,7 @@ const FMP_KEY = import.meta.env.VITE_FMP_KEY ?? "";
 // Where "open elsewhere" goes. Each click asks first: leaving the app should never be a surprise.
 const EXTERNAL: { name: string; hint: string; url: (t: string) => string }[] = [
   { name: "Apple Stocks", hint: "Open in Apple's Stocks app", url: (t) => `https://stocks.apple.com/symbol/${encodeURIComponent(t)}` },
-  { name: "TradingView", hint: "Advanced charts and indicators", url: (t) => `https://www.tradingview.com/symbols/${encodeURIComponent(t)}/` },
+  { name: "Google Finance", hint: "Open in Google Finance", url: (t) => `https://www.google.com/finance?q=${encodeURIComponent(t)}` },
   { name: "Yahoo Finance", hint: "News, financials and statistics", url: (t) => `https://finance.yahoo.com/quote/${encodeURIComponent(t)}` },
 ];
 
@@ -1642,7 +1642,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               </div>
               {/* row 1 ends on Avg Vol 3M so it sits beside Volume, the number it's read against */}
               <div className="row">
-                <div className="k">Avg. shares traded (3 mo)<Info tip={TIPS.avgVol} label="average shares traded" /></div>
+                <div className="k">Avg. shares traded <span className="nw">(3 mo)<Info tip={TIPS.avgVol} label="average shares traded" /></span></div>
                 <div className={`v ${qmLoading && metric?.avgVol3M == null ? "skel" : ""}`}>
                   {fmtVol(metric?.avgVol3M != null ? metric.avgVol3M * 1e6 : null)}
                 </div>
@@ -1744,14 +1744,14 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                     className={bbTab === "bull" ? "on bull" : ""}
                     onClick={() => { setBbTab("bull"); setBbOpen(new Set()); }}
                   >
-                    Why it could go up · {bb.bull.length}
+                    Why it could go up<span className="nw">&nbsp;·&nbsp;{bb.bull.length}</span>
                   </button>
                   <button
                     type="button"
                     className={bbTab === "bear" ? "on bear" : ""}
                     onClick={() => { setBbTab("bear"); setBbOpen(new Set()); }}
                   >
-                    What could go wrong · {bb.bear.length}
+                    What could go wrong<span className="nw">&nbsp;·&nbsp;{bb.bear.length}</span>
                   </button>
                 </div>
                 <div className="mkm-bblist">
@@ -2184,38 +2184,24 @@ export default function StockModal({
   );
 }
 
-// One "Open in…" button for the outside sites; the list opens above it. Picking one still
-// goes through the "You'll leave Market Pulse" confirm.
+// One button, like prod's: it picks the app that fits the device and says which.
+// iPhone/iPad/Mac -> Apple Stocks (the universal link opens the app), Android -> Google
+// Finance, anything else -> Yahoo Finance. Still goes through the "You'll leave" confirm.
+function pickExternal(): (typeof EXTERNAL)[number] {
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  if (/Android/i.test(ua)) return EXTERNAL.find((x) => x.name === "Google Finance")!;
+  if (/iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua)) return EXTERNAL[0];
+  return EXTERNAL.find((x) => x.name === "Yahoo Finance")!;
+}
 function OpenElsewhere({ ticker, onPick }: { ticker: string; onPick: (x: (typeof EXTERNAL)[number]) => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc, true);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc, true); };
-  }, [open]);
+  const x = pickExternal();
   return (
-    <div className="mkm-oe" ref={ref}>
-      <button type="button" className="mkm-yh" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        Open {ticker} in…
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-        </svg>
-      </button>
-      {open && (
-        <div className="mkm-oe-menu" role="menu">
-          {EXTERNAL.map((x) => (
-            <button key={x.name} type="button" role="menuitem" onClick={() => { setOpen(false); onPick(x); }}>
-              <b>{x.name}</b>
-              <small>{x.hint}</small>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <button type="button" className="mkm-yh mkm-oe1" onClick={() => onPick(x)} title={x.hint}>
+      Open {ticker} in <b>{x.name}</b>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </svg>
+    </button>
   );
 }
 

@@ -1,14 +1,8 @@
-import { useEffect, useState } from "react";
 import meta from "../data/meta.json";
-import { TIPS } from "../lib";
-import Info from "./Info";
 
 interface MastheadProps {
   poolN: number;
 }
-
-const AT = new Date(meta.generatedAt);
-const EXACT = AT.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** "just now" / "12 minutes ago" / "3 hours ago" / "2 days ago" */
 export function ago(ms: number): string {
@@ -22,18 +16,9 @@ export function ago(ms: number): string {
 }
 
 export default function Masthead({ poolN }: MastheadProps) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(id);
-  }, []);
   return (
     <div className="metaline">
       <span>Tracking <b id="poolN">{poolN}</b> of <b>{meta.universe.toLocaleString("en-US")}</b> US stocks</span>
-      <span className="live" title={`Updated ${EXACT}`}>
-        Updated {ago(now - AT.getTime())}
-        <Info tip={`${TIPS.updated} Last update: ${EXACT}.`} label="the update time" />
-      </span>
     </div>
   );
 }

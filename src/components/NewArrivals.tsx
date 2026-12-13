@@ -154,6 +154,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
           <table className="na-table">
             <thead>
               <tr>
+                <th className="l na-whath">What happened<Info tip={TIPS.changes} label="What happened" /></th>
                 <th className="l">Stock</th>
                 <th>Price<Info tip={TIPS.price} label="Price" /></th>
                 <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
@@ -162,7 +163,6 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                 <th className="l">AI score<Info tip={TIPS.ai} label="AI score" /></th>
                 <th className="l">Sector<Info tip={TIPS.sector} label="Sector" /></th>
                 <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
-                <th className="l na-whath">What happened<Info tip={TIPS.changes} label="What happened" /></th>
                 <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
               </tr>
             </thead>
@@ -178,34 +178,6 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     {...warmChart(s.t)}
                     onClick={() => (review ? onOpenReview(s, listStocks, reviewKey(review)) : onOpen(s, listStocks))}
                   >
-                    <td className="tk">
-                      <div className="tk-inner">
-                        <div className="tk-main">
-                          <span className="tk-top">
-                            <button className={`sym ${symMark(marks[s.t]?.v)}`} type="button">
-                              {s.t}
-                            </button>
-                          </span>
-                          <div className="co" title={s.n || undefined}>{s.n || ""}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="num"><LivePx t={s.t} px={s.px} track /></td>
-                    <td className="con-cell">
-                      <ConsPill con={s.con} />
-                      <MiniSplit b={s.b} h={s.h} s={s.s} />
-                    </td>
-                    <td className="na-up">
-                      <UpBar up={s.up} />
-                    </td>
-                    <td>
-                      <Chip v={s.ss} />
-                    </td>
-                    <td className="l">
-                      <AiScore ai={s.ai} air={s.air} />
-                    </td>
-                    <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
-                    <td className="num">{fmtMc(s.mc)}</td>
                     <td className="na-what l">
                       {review ? (
                         <>
@@ -240,6 +212,34 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                         </>
                       ) : null}
                     </td>
+                    <td className="tk">
+                      <div className="tk-inner">
+                        <div className="tk-main">
+                          <span className="tk-top">
+                            <button className={`sym ${symMark(marks[s.t]?.v)}`} type="button">
+                              {s.t}
+                            </button>
+                          </span>
+                          <div className="co" title={s.n || undefined}>{s.n || ""}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="num"><LivePx t={s.t} px={s.px} track /></td>
+                    <td className="con-cell">
+                      <ConsPill con={s.con} />
+                      <MiniSplit b={s.b} h={s.h} s={s.s} />
+                    </td>
+                    <td className="na-up">
+                      <UpBar up={s.up} />
+                    </td>
+                    <td>
+                      <Chip v={s.ss} />
+                    </td>
+                    <td className="l">
+                      <AiScore ai={s.ai} air={s.air} />
+                    </td>
+                    <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
+                    <td className="num">{fmtMc(s.mc)}</td>
                     <td className="mk c">
                       <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </td>

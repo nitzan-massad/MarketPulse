@@ -146,7 +146,7 @@ export default function Watchlist({
       <header className="bob-masthead">
         <h2 className="bob-title">Watchlist</h2>
         <p className="bob-dek">
-          {watchlist.length === 1 ? "1 stock" : `${watchlist.length} stocks`} you follow. We alert you when a price moves 5% or more.
+          {watchlist.length === 1 ? "1 stock" : `${watchlist.length} stocks`} you follow.
         </p>
         {/* Signed out with an empty list: the card below makes the case, so no second sign-in row */}
         {(user || !syncReady || watchlist.length > 0) && (
@@ -176,7 +176,7 @@ export default function Watchlist({
           <svg className="wl-bell" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
           </svg>
-          <div className="wl-empty-h">Never miss a big move</div>
+          <div className="wl-empty-h">Follow the stocks you care about</div>
           <ul className="wl-how">
             <li>
               <b>Star</b> any stock with{" "}
@@ -184,8 +184,9 @@ export default function Watchlist({
                 <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
               </svg>
             </li>
-            <li>We watch its price <b>all day</b></li>
-            <li>You get an alert when it moves <b>5% or more</b></li>
+            <li>See them all <b>in one list</b>, on every device</li>
+            <li>Get an alert on a <b>new analyst rating</b></li>
+            <li><b>Not in our lists?</b> Search any US ticker and track it</li>
           </ul>
           <div className="wl-cta">
             {syncReady && !user ? (

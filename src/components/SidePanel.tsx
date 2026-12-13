@@ -52,14 +52,18 @@ interface SidePanelProps {
   onNav: (id: NavId) => void;
   search: ReactNode;
   mood: ReactNode;
+  /** The mood again, in the top bar beside search. */
+  topMood?: ReactNode;
   bell?: ReactNode;
   account: ReactNode;
+  /** Signed in: the person's avatar, top right, so it's clear they're in. */
+  topAccount?: ReactNode;
   meta?: ReactNode;
   // any change (a stock window opening, say) closes the phone drawer
   closeKey?: string;
 }
 
-export default function SidePanel({ nav, onNav, search, mood, bell, account, meta, closeKey }: SidePanelProps) {
+export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [closeKey]);
   useEffect(() => {
@@ -95,8 +99,10 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
           </svg>
         </button>
         <span className="sp-logo mp-lockup" id="title" aria-label="Market Pulse"><LogoMark size={20} /><span aria-hidden="true">arket <span className="em">Pulse</span></span></span>
+        {topMood && <div className="sp-topmood">{topMood}</div>}
         <div className="sp-topsearch">{search}</div>
         {bell && <div className="sp-topbell">{bell}</div>}
+        {topAccount && <div className="sp-topacct">{topAccount}</div>}
       </div>
       {open && <div className="sp-dim" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`sp${open ? " open" : ""}`} aria-label="Menu">

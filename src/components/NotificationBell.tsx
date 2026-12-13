@@ -294,7 +294,7 @@ export default function NotificationBell({
             <div className="nb-empty">
               <div className="nb-medallion">{BellIcon}</div>
               <div className="nb-empty-h">No alerts yet</div>
-              <div className="nb-empty-s">We'll let you know when a watchlist stock moves 5% or more, or a new analyst rating comes in.</div>
+              <div className="nb-empty-s">We'll let you know when a new analyst rating comes in for a stock you follow.</div>
             </div>
           ) : (
             <>
