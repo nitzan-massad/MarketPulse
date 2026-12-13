@@ -2196,8 +2196,14 @@ function pickExternal(): (typeof EXTERNAL)[number] {
 function OpenElsewhere({ ticker, onPick }: { ticker: string; onPick: (x: (typeof EXTERNAL)[number]) => void }) {
   const x = pickExternal();
   return (
-    <button type="button" className="mkm-yh mkm-oe1" onClick={() => onPick(x)} title={x.hint}>
-      Open {ticker} in <b>{x.name}</b>
+    <button type="button" className="mkm-yh mkm-oe1" onClick={() => onPick(x)} title={`Open ${ticker} in ${x.name}`}
+            aria-label={`Open ${ticker} in ${x.name}`}>
+      <i className="mkm-oe-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 17l5-5 4 4 8-8M15 8h5v5" />
+        </svg>
+      </i>
+      {x.name}
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
       </svg>
