@@ -18,7 +18,7 @@ import ShareBurst from "./ShareBurst";
 import CloseButton from "./CloseButton";
 import ShareButton, { ShareFail } from "./ShareButton";
 import ThumbMark from "./ThumbMark";
-import { aiTone } from "./StockTable";
+import { aiTone, Chip, ConsPill } from "./StockTable";
 import PeHistory from "./PeHistory";
 import { parseEps, type EpsPoint } from "../peHistory";
 import { earningsParts, fromEntry, todayYmd, type Earnings } from "../earnings";
@@ -1059,6 +1059,16 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const dir = rangePct == null ? "flat" : rangePct > 0 ? "up" : rangePct < 0 ? "dn" : "flat";
   const arrow = rangePct == null ? "" : rangePct > 0 ? "▲ " : rangePct < 0 ? "▼ " : "• ";
 
+  // today's low/high: the quote's, or (quote missing, or off-hours zeros) the 1D chart's
+  // closes for the latest session day — a close-only approximation, only as a fallback
+  const [dayLo, dayHi] = useMemo((): [number | null, number | null] => {
+    if (quote?.l && quote?.h && quote.h > quote.l) return [quote.l, quote.h];
+    if (range !== "1D" || !view || !view.closes.length) return [null, null];
+    const lastDay = (view.stamps[view.stamps.length - 1] || "").slice(0, 10);
+    const day = view.closes.filter((_, i) => (view.stamps[i] || "").slice(0, 10) === lastDay);
+    return day.length > 1 ? [Math.min(...day), Math.max(...day)] : [null, null];
+  }, [quote, range, view]);
+
   const upside =
     stock.up != null ? stock.up : price != null && stock.pt != null && price > 0
       ? ((stock.pt - price) / price) * 100
@@ -1327,6 +1337,28 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 </span>
               </div>
             )}
+            {/* at a glance: the verdict in one line, then where the price sits in its ranges */}
+            {(stock.con || upside != null || stock.ss != null || stock.ai != null) && (
+              <div className="mkm-sum">
+                {stock.con && (
+                  <span className="mkm-sum-it">Analysts <ConsPill con={stock.con} /></span>
+                )}
+                {upside != null && (
+                  <span className="mkm-sum-it">
+                    Upside <b className={upside >= 0 ? "up" : "dn"}>{upside >= 0 ? "+" : ""}{upside.toFixed(1)}%</b>
+                    {stock.pt != null && <> to <b>{usd(stock.pt)}</b></>}
+                  </span>
+                )}
+                {stock.ss != null && <span className="mkm-sum-it">Pulse Score <Chip v={stock.ss} /></span>}
+                {stock.ai != null && (
+                  <span className="mkm-sum-it">AI score <span className={`pk-ai ${aiTone(stock.air)}`}>{stock.ai}</span></span>
+                )}
+              </div>
+            )}
+            <div className="mkm-ranges2">
+              <RangeBar label="Today's range" lo={dayLo} hi={dayHi} px={price} />
+              <RangeBar label="52-week range" tip={TIPS.range52} lo={metric?.lo52} hi={metric?.hi52} px={price} />
+            </div>
           </div>
 
           {/* CHART pane */}
@@ -2183,6 +2215,20 @@ function OpenElsewhere({ ticker, onPick }: { ticker: string; onPick: (x: (typeof
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// Where the price sits between a low and a high (today's, or the past year's). Shows a
+// quiet placeholder until both ends are known; off-hours zeros count as unknown.
+function RangeBar({ label, tip, lo, hi, px }: { label: string; tip?: string; lo?: number | null; hi?: number | null; px: number | null }) {
+  const ok = lo != null && hi != null && lo > 0 && hi > lo;
+  const at = ok && px != null ? Math.max(0, Math.min(1, (px - lo!) / (hi! - lo!))) : null;
+  return (
+    <div className={`mkm-rg${ok ? "" : " na"}`}>
+      <div className="mkm-rg-l">{label}{tip && <Info tip={tip} label={label.toLowerCase()} />}</div>
+      <div className="mkm-rg-bar">{at != null && <i style={{ left: `${at * 100}%` }} />}</div>
+      <div className="mkm-rg-e"><span>{ok ? usd(lo) : "—"}</span><span>{ok ? usd(hi) : "—"}</span></div>
     </div>
   );
 }
