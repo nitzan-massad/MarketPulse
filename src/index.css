@@ -2797,3 +2797,5 @@ th.go{padding:0 !important}
 .fg-dvrow{grid-template-columns:128px minmax(0,1fr); gap:8px}
 .fg-dvrow .fg-cname{font-size:13px; overflow:visible}
 .fg-dvaxis{margin-left:136px}
+.sp-top .sp-logo.mp-lockup{gap:0; align-items:flex-end; font-size:23px; line-height:.74}
+.sp-top .mp-lockup .logomark{color:var(--side); margin-right:1px !important}
