@@ -14,15 +14,10 @@ import { DEV_AUTH, useFb } from "./watchlist";
 export interface SavedFilters {
   q: string;
   sectors?: string[];
-  sectorsExc?: string[];
-  /** legacy: true meant "exclude the selected sectors"; migrated to sectorsExc on load */
-  sectorNot?: boolean;
+  sectorNot: boolean;
   consensuses?: string[];
-  consensusesExc?: string[];
   cap: number;
-  /** subset of "up" | "down" | "none"; empty = all. */
-  marks?: string[];
-  /** legacy single choice: "all" | "up" | "down" | "reviewed" | "unseen"; migrated to marks */
+  /** "all" | "up" | "down" | "reviewed" | "unseen" — optional so older records still load. */
   markFilter?: string;
   sector?: string; // legacy
   consensus?: string; // legacy

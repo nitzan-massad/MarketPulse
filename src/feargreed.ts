@@ -34,7 +34,7 @@ export interface Band {
 }
 
 // Upper bound of each band, inclusive. 50 is a true midpoint: Neutral straddles it.
-export const BANDS: [number, Band][] = [
+const BANDS: [number, Band][] = [
   [25, { key: "ef", label: "Extreme Fear", short: "EXT FEAR" }],
   [45, { key: "fe", label: "Fear", short: "FEAR" }],
   [55, { key: "nu", label: "Neutral", short: "NEUTRAL" }],
@@ -138,7 +138,7 @@ export function extremes(history: HistoryPoint[], count = 2, minGap = 6): Extrem
 export function shortDate(iso: string): string {
   const [y, m, day] = iso.split("-").map(Number);
   if (!y || !m || !day) return "";
-  // en-US on purpose ("Oct 28"): this widget's labels read in English, like the app-wide DATE_LOCALE.
+  // en-US on purpose ("Oct 28"): this widget's labels read in English, unlike the app-wide he-IL DATE_LOCALE.
   return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

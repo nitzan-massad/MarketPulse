@@ -32,10 +32,6 @@ assert.ok(html.includes(`<meta property="og:url" content="${SITE}/s/AAPL">`));
 assert.ok(html.includes('content="summary_large_image"'));
 assert.ok(html.includes('<div id="root"></div>'), "the app shell must survive");
 assert.equal((html.match(/<title>/g) || []).length, 1);
-// the homepage's own preview block is replaced, never doubled (the real index.html has one)
-const real = renderPage(fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), row, "/post-images/a.jpg");
-assert.equal((real.match(/og:image"/g) || []).length, 1, "one og:image per stock page");
-assert.ok(real.includes(`${SITE}/post-images/a.jpg`));
 assert.ok(renderPage(index, row, null).includes(`${SITE}/icon-512.png`), "no post image -> app icon");
 // markup in a company name is escaped, not injected
 assert.ok(renderPage(index, { t: "E", n: 'Evil "<script>" & Co' }, null).includes("Evil &quot;&lt;script&gt;&quot; &amp; Co"));

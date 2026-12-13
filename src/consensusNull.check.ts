@@ -30,7 +30,7 @@ const row = (t: string, con: string | null, b = 0, h = 0, s = 0): Stock => ({
   ss: null, ai: null, air: null, aipt: null, mc: 5000,
 });
 const filter = (over: Partial<FilterState> = {}): FilterState => ({
-  q: "", sectors: [], sectorsExc: [], consensuses: [], consensusesExc: [], cap: 0, ...over,
+  q: "", sectors: [], sectorNot: false, consensuses: [], cap: 0, ...over,
 });
 
 // ---- 1. an unknown consensus must not masquerade as Hold ------------------

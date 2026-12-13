@@ -28,7 +28,7 @@ ok(nameMatches(aapl, "appl"), "ln null: ticker/display name as before");
 ok(nameMatches(old, "old row"), "a row with no ln key still matches on n");
 ok(!nameMatches(old, "taiwan"), "and nothing else");
 
-const base = { sectors: [], sectorsExc: [], consensuses: [], consensusesExc: [], cap: 0 };
+const base = { sectors: [], sectorNot: false, consensuses: [], cap: 0 };
 ok(passes(tsm, { ...base, q: "Taiwan" } as never), "the table filter finds TSM by legal name (case-insensitive)");
 ok(!passes(aapl, { ...base, q: "taiwan" } as never), "the table filter drops a non-match");
 

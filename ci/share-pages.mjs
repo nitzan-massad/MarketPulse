@@ -68,7 +68,6 @@ export function renderPage(indexHtml, row, image) {
   if (!/<title>[^<]*<\/title>/.test(indexHtml)) throw new Error("index.html has no <title> to replace");
   return indexHtml
     .replace(/\s*<link rel="canonical"[^>]*>/, "") // the homepage's own canonical; ours goes in below
-    .replace(/\s*<!-- og -->[\s\S]*?<!-- \/og -->/, "") // the homepage's own preview tags
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${tags}`);
 }
 

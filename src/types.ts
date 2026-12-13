@@ -56,5 +56,4 @@ export interface Col {
   l: string;
   cls?: string;
   sortable: boolean;
-  tip?: string; // ⓘ text: plain words for someone who has never read a stock screen
 }

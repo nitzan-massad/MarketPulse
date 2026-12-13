@@ -5,8 +5,7 @@ import { easternNow, type EasternNow, fmtMin, marketOpen, nearestIndex, sessionS
 import { fetchForecasts, type Forecast } from "../forecasts";
 import { trackedPayload, useTrackedRev } from "../stocks";
 import sectorPe from "../data/sectors.json";
-import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
-import Info from "./Info";
+import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp } from "../lib";
 import { reviewKey, unmark } from "../reviewAlerts";
 import type { Stock } from "../types";
 import { tickerTarget, type TickerView } from "../share";
@@ -36,37 +35,8 @@ const FMP_KEY = import.meta.env.VITE_FMP_KEY ?? "";
 
 
 // Apple Stocks universal link — opens the Stocks app on iOS/macOS, web elsewhere.
-// Where "open elsewhere" goes. Each click asks first: leaving the app should never be a surprise.
-const EXTERNAL: { name: string; hint: string; url: (t: string) => string }[] = [
-  { name: "Apple Stocks", hint: "Open in Apple's Stocks app", url: (t) => `https://stocks.apple.com/symbol/${encodeURIComponent(t)}` },
-  { name: "TradingView", hint: "Advanced charts and indicators", url: (t) => `https://www.tradingview.com/symbols/${encodeURIComponent(t)}/` },
-  { name: "Yahoo Finance", hint: "News, financials and statistics", url: (t) => `https://finance.yahoo.com/quote/${encodeURIComponent(t)}` },
-];
-
-// 9:30 AM New York, in the viewer's own clock ("4:30 PM").
-function openLocal(): string {
-  const now = new Date();
-  const et = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
-  const o = new Date(et);
-  o.setHours(9, 30, 0, 0);
-  return new Date(o.getTime() + (now.getTime() - et.getTime())).toLocaleTimeString(DATE_LOCALE, { hour: "numeric", minute: "2-digit" });
-}
-
-// The stock window's sections, in page order, for the sticky menu.
-const SECTIONS = [
-  { id: "chart", l: "Chart" },
-  { id: "scores", l: "Scores" },
-  { id: "analysts", l: "Analysts" },
-  { id: "fund", l: "Fundamentals" },
-  { id: "about", l: "About" },
-  { id: "bb", l: "Upside and risks" },
-] as const;
-
-// "Revenue grew 24% to $1.2B." -> number-ish runs in bold
-function boldNums(text: string) {
-  return text.split(/((?<![\w-])[$€£]?\d[\d,.]*\s?(?:%|[BMK]\b|billion|million)?)/g).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x));
-}
-const firstSentence = (t: string) => t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t;
+const stocksUrl = (ticker: string) =>
+  `https://stocks.apple.com/symbol/${encodeURIComponent(ticker)}`;
 
 type RangeId = "1D" | "1W" | "1M" | "3M" | "6M" | "YTD" | "1Y" | "2Y" | "5Y" | "ALL";
 
@@ -147,10 +117,10 @@ const loadEarnings = (): Promise<EarningsIndex | null> =>
     .catch(() => null));
 
 const GHOST_LABEL: Record<Session, string> = {
-  regular: "Market open",
-  pre: "No pre-market trades",
-  post: "No after-hours trades",
-  closed: "Market closed",
+  regular: "MARKET OPEN",
+  pre: "NO PRE-MARKET TRADES",
+  post: "NO AFTER-HOURS TRADES",
+  closed: "MARKET CLOSED",
 };
 
 const NO_EPS: EpsPoint[] = []; // stable empty list, so PeHistory's effect doesn't refire every render
@@ -482,16 +452,16 @@ function niceTicks(lo: number, hi: number, count = 4): number[] {
   return out;
 }
 
-// daily -> "Sep 16"; intraday -> "HH:MM".
+// daily -> locale numeric day/month (device order, digits only); intraday -> "HH:MM".
 // Date built from local parts so there's no timezone day-shift.
 function fmtStamp(s: string, intraday: boolean): string {
   const [d, t] = s.split(" ");
   if (intraday && t) return t.slice(0, 5);
   const [y, mo, da] = d.split("-").map(Number);
-  return new Date(y, mo - 1, da).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
+  return new Date(y, mo - 1, da).toLocaleDateString(DATE_LOCALE, { month: "numeric", day: "numeric" });
 }
 
-// scrubber label: intraday -> "Jul 24, 20:35"; daily -> "Jul 24, 2026"
+// scrubber label: intraday -> "24 Jul, 20:35"; daily -> "24 Jul 2026"
 function fmtScrub(s: string, intraday: boolean): string {
   const [d, t] = (s || "").split(" ");
   const [y, mo, da] = (d || "").split("-").map(Number);
@@ -694,10 +664,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const [bb, setBb] = useState<BullBear | null>(null);
   const [bbTab, setBbTab] = useState<"bull" | "bear">("bull");
   const [descOpen, setDescOpen] = useState(false);
-  const [leaving, setLeaving] = useState<(typeof EXTERNAL)[number] | null>(null);
-  const [sec, setSec] = useState<string>("chart");
-  const [moreBelow, setMoreBelow] = useState(true);
-  const [fcSort, setFcSort] = useState<{ k: "d" | "n" | "st" | "r" | "pt" | "up"; dir: 1 | -1 } | null>(null);
   const [bbOpen, setBbOpen] = useState<Set<number>>(() => new Set()); // per-topic expanded indices
   const [forecasts, setForecasts] = useState<Forecast[] | null>(null);
   // which ticker `forecasts` was loaded for: null means loading OR none, and keying on the
@@ -739,23 +705,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
   // paging to another ticker starts that stock at the top, not wherever the last one was scrolled
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [stock.t]);
-  const onBodyScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 24);
-    const top = el.getBoundingClientRect().top + 60;
-    let cur: string = SECTIONS[0].id;
-    for (const x of SECTIONS) {
-      const n = el.querySelector(`[data-sec="${x.id}"]`);
-      if (n && n.getBoundingClientRect().top <= top) cur = x.id;
-    }
-    setSec(el.scrollTop + el.clientHeight >= el.scrollHeight - 4 ? SECTIONS[SECTIONS.length - 1].id : cur);
-  };
-  const jump = (id: string) => {
-    const el = scrollRef.current;
-    const n = el?.querySelector<HTMLElement>(`[data-sec="${id}"]`);
-    if (el && n) el.scrollTo({ top: n.offsetTop - 48, behavior: "smooth" });
-  };
 
   // chart scrubber: hover (mouse) or drag (touch) snaps to the nearest plotted point
   const [scrub, setScrub] = useState<number | null>(null);
@@ -905,24 +854,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     return out;
   }, [forecasts, pinKeys]);
-  // a header click re-sorts; until then the list keeps its date order with today's news pinned
-  const fcRows = useMemo(() => {
-    if (!fcSort) return fcOrdered;
-    const val = (f: Forecast): number | string => {
-      switch (fcSort.k) {
-        case "d": return f.d;
-        case "n": return (f.n || "").toLowerCase();
-        case "st": return f.st ?? -1;
-        case "r": return (f.r || "").toLowerCase();
-        case "pt": return f.pt;
-        case "up": return f.pt;
-      }
-    };
-    return [...fcOrdered].sort((a, b) => {
-      const x = val(a), y = val(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * fcSort.dir;
-    });
-  }, [fcOrdered, fcSort]);
 
   // closing that notification-opened forecasts view hands control back to the opener
   useEffect(() => {
@@ -1074,7 +1005,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     r === "Buy" ? "buy" : r === "Sell" ? "sell" : "hold";
   const fmtFcDate = (d: string): string => {
     const [y, m, dd] = d.split("-").map(Number);
-    return new Date(y, m - 1, dd).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric", year: "numeric" });
+    return new Date(y, m - 1, dd).toLocaleDateString(DATE_LOCALE, { day: "2-digit", month: "2-digit", year: "2-digit" });
   };
   // Potential is against the LIVE price: until it arrives show a placeholder, not a snapshot
   // figure that visibly rewrites itself half a second later.
@@ -1176,7 +1107,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
         {share.copyFailed && <ShareFail url={share.url} />}
 
-        <div className="mkm-scroll" ref={scrollRef} onScroll={onBodyScroll}>
+        <div className="mkm-scroll" ref={scrollRef}>
           {loadingUncovered ? (
             <div className="mkm-loading" role="status" aria-label="Loading">
               <span className="mkm-spinner" />
@@ -1248,28 +1179,20 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               </div>
             </div>
           )}
-          <nav className="mkm-secnav" aria-label="Sections">
-            {SECTIONS.map((x) => (
-              <button key={x.id} type="button" className={sec === x.id ? "on" : ""} aria-current={sec === x.id ? "true" : undefined} onClick={() => jump(x.id)}>
-                {x.l}
-              </button>
-            ))}
-          </nav>
           {/* head line — ticker now lives in the title bar; company + price here */}
           <div className="mkm-head">
             <div className="mkm-cocol">
               <div className="mkm-co">
                 {name}
-                {sector ? " · " + secLabel(sector) : ""}
+                {sector ? " · " + consLabel(sector) : ""}
               </div>
               {earnings && (
-                <div className="mkm-earn">
+                <div className="mkm-earn" title={`Next earnings report: ${nextReport?.date}`}>
                   <span className="mkm-earn-cal" aria-hidden="true">
                     <span>{earnings.mon}</span>
                     {earnings.day}
                   </span>
-                  <b>Next earnings report</b> · {earnings.text.split(" · ").pop()}
-                  <Info tip={`${TIPS.earnings} ${earnings.text.split(" · ").slice(0, -1).join(", ")}.`} label="next earnings report" />
+                  <b>Earnings</b> {earnings.text}
                 </div>
               )}
               {/* no date: a dashed placeholder keeps row 2 balanced against the session pill */}
@@ -1318,11 +1241,8 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             {!extShown && qmSession && sessionOf(etClock()) === qmSession && (
               // mkm-ext-open: hidden on phones, where the top bar's LIVE / the 1D chart's CLOSED says it
               <div className={`mkm-ext${(qmSession === "regular" && !chromeOff) || (qmSession === "closed" && range === "1D") ? " mkm-ext-open" : ""}`}>
-                <span
-                  className={`mkm-pill mkm-ghost mkm-mkt ${qmSession === "regular" ? "open" : ""}`}
-                  title={qmSession === "regular" ? undefined : `The market opens at ${openLocal()} your time`}
-                >
-                  <i className="mkm-dot" aria-hidden="true" />
+                <span className="mkm-pill mkm-ghost">
+                  {qmSession === "regular" && <i className="mkm-dot" aria-hidden="true" />}
                   <span className="mkm-ext-k">{GHOST_LABEL[qmSession]}</span>
                 </span>
               </div>
@@ -1330,7 +1250,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           </div>
 
           {/* CHART pane */}
-          <div className="mkm-chartpane" data-sec="chart">
+          <div className="mkm-chartpane">
             <div className="mkm-cmdline">
               <div className={`mkm-rangewrap${rangeFade.l ? " fl" : ""}${rangeFade.r ? " fr" : ""}`}>
                 <div className="mkm-ranges" ref={rangesRef} onScroll={updateRangeFade}>
@@ -1470,57 +1390,57 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           </div>
 
           {/* metric matrix */}
-          <div data-sec="scores" className={`mkm-matrix ${covered ? "" : trackReq === "pending" ? "uncovered pending" : "uncovered"}`}>
+          <div className={`mkm-matrix ${covered ? "" : trackReq === "pending" ? "uncovered pending" : "uncovered"}`}>
             <div className="mkm-cell">
-              <div className="k">Price target<Info tip={TIPS.target} label="price target" /></div>
+              <div className="k">Prc Target</div>
               <div className="v">{usd(stock.pt)}</div>
             </div>
             <div className="mkm-cell">
-              <div className="k">Upside<Info tip={TIPS.upside} label="upside" /></div>
+              <div className="k">Upside</div>
               <div className="v big">
                 {upside == null ? "—" : (upside > 0 ? "+" : "") + upside.toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%"}
               </div>
             </div>
             <div className="mkm-cell">
-              <div className="k">Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></div>
+              <div className="k">Pulse Score</div>
               <div className={`v${stock.ss == null ? " nr" : ""}`}>
                 {stock.ss == null ? "Not rated" : stock.ss}
                 {stock.ss != null && <small>/10</small>}
               </div>
             </div>
             <div className="mkm-cell">
-              <div className="k">AI score<Info tip={TIPS.ai} label="AI score" /></div>
+              <div className="k">AI Score</div>
               <div className={`v${stock.ai == null ? " nr" : ""}`}>
                 {stock.ai == null ? "Not rated" : stock.ai}
                 {stock.ai != null && <small>/100</small>}
               </div>
             </div>
             <div className="mkm-cell">
-              <div className="k">Analyst rating<Info tip={TIPS.rating} label="analyst rating" /></div>
+              <div className="k">Consensus</div>
               <div className="v">
                 {stock.con ? <span className={`pill ${consClass(stock.con)}`}>{consLabel(stock.con)}</span> : "—"}
               </div>
             </div>
             <div className="mkm-cell">
-              <div className="k">AI recommendation<Info tip={TIPS.aiVerdict} label="AI recommendation" /></div>
+              <div className="k">AI Rating</div>
               <div className="v">
                 {stock.air ? <span className={`tag ${aiTone(stock.air)}`}>{stock.air}</span> : "—"}
               </div>
             </div>
             <div className="mkm-cell">
-              <div className="k">AI price target<Info tip={TIPS.aiTarget} label="AI price target" /></div>
+              <div className="k">AI Target</div>
               <div className="v">{usd(stock.aipt)}</div>
             </div>
             <div className="mkm-cell mkm-cell-live">
-              <div className="k">Company value<Info tip={TIPS.mc} label="company value" /></div>
+              <div className="k">Mkt Cap</div>
               <div className="v">{fmtMc(mktCap)}</div>
             </div>
           </div>
 
           {/* readout */}
-          <div className="mkm-readout" data-sec="analysts">
+          <div className="mkm-readout">
             <div className="mkm-rp">
-              <div className="mkm-rphdr">What analysts say · {totalAnalysts} analyst{totalAnalysts === 1 ? "" : "s"}<Info tip={TIPS.split} label="what analysts say" /></div>
+              <div className="mkm-rphdr">Analyst Distribution · n={totalAnalysts}</div>
               <div className="mkm-bhs">
                 <span className="b" style={{ flex: Math.max(stock.b, 0.001) }}>
                   {stock.b || ""}
@@ -1547,13 +1467,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 ? {
                     type: "button" as const,
                     "aria-haspopup": "dialog" as const,
-                    "aria-label": `See all ${forecasts.length} analyst ratings`,
+                    "aria-label": `See all ${forecasts.length} analyst forecasts`,
                     onClick: () => setFcOpen(true),
                   }
                 : {})}
             >
               <div className="mkm-fchdr">
-                <span className="mkm-rphdr" style={{ marginBottom: 0 }}>Latest analyst ratings</span>
+                <span className="mkm-rphdr" style={{ marginBottom: 0 }}>Analyst Forecasts</span>
                 {forecasts && <span className="mkm-fcpill">See all {forecasts.length} →</span>}
               </div>
               {forecasts ? (
@@ -1579,38 +1499,38 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                   })}
                 </div>
               ) : (
-                <div className="mkm-bbna">No analyst ratings for this stock.</div>
+                <div className="mkm-bbna">No analyst forecasts for this stock.</div>
               )}
             </CardTag>
           </div>
 
           {/* stats block */}
-          <div className="mkm-statblock" data-sec="fund">
-            <div className="mkm-rphdr">Today's trading and key numbers</div>
+          <div className="mkm-statblock">
+            <div className="mkm-rphdr">Session &amp; Fundamentals</div>
             <div className="mkm-kv">
               <div className="row">
                 <div className="k">Open</div>
                 <div className={`v ${qmLoading && quote?.o == null ? "skel" : ""}`}>{usd(quote?.o)}</div>
               </div>
               <div className="row">
-                <div className="k">Day high</div>
+                <div className="k">High</div>
                 <div className={`v up ${qmLoading && quote?.h == null ? "skel" : ""}`}>{usd(quote?.h)}</div>
               </div>
               <div className="row">
-                <div className="k">Day low</div>
+                <div className="k">Low</div>
                 <div className={`v dn ${qmLoading && quote?.l == null ? "skel" : ""}`}>{usd(quote?.l)}</div>
               </div>
               <div className="row">
-                <div className="k">Previous close<Info tip={TIPS.prevClose} label="previous close" /></div>
+                <div className="k">Prev Close</div>
                 <div className={`v ${qmLoading && !quote ? "skel" : ""}`}>{usd(quote?.pc)}</div>
               </div>
               <div className="row">
-                <div className="k">Shares traded today</div>
+                <div className="k">Volume</div>
                 <div className={`v ${qmLoading && !quote ? "skel" : ""}`}>{fmtVol(todayVol)}</div>
               </div>
               {/* row 1 ends on Avg Vol 3M so it sits beside Volume, the number it's read against */}
               <div className="row">
-                <div className="k">Avg. shares traded (3 mo)<Info tip={TIPS.avgVol} label="average shares traded" /></div>
+                <div className="k">Avg Vol 3M</div>
                 <div className={`v ${qmLoading && metric?.avgVol3M == null ? "skel" : ""}`}>
                   {fmtVol(metric?.avgVol3M != null ? metric.avgVol3M * 1e6 : null)}
                 </div>
@@ -1618,15 +1538,15 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               {/* row 2: range, risk, then the three valuation cells. Skeletons are per field: a
                   seeded CNBC quote fills most at once; a gap waits for Finnhub, not "—" first. */}
               <div className="row">
-                <div className="k">52-week high<Info tip={TIPS.range52} label="52-week high" /></div>
+                <div className="k">52W High</div>
                 <div className={`v ${qmLoading && metric?.hi52 == null ? "skel" : ""}`}>{usd(metric?.hi52)}</div>
               </div>
               <div className="row">
-                <div className="k">52-week low</div>
+                <div className="k">52W Low</div>
                 <div className={`v ${qmLoading && metric?.lo52 == null ? "skel" : ""}`}>{usd(metric?.lo52)}</div>
               </div>
               <div className="row">
-                <div className="k">Volatility (beta)<Info tip={TIPS.beta} label="volatility" /></div>
+                <div className="k">Beta</div>
                 <div className={`v ${qmLoading && metric?.beta == null ? "skel" : ""}`}>
                   {metric?.beta == null ? "—" : metric.beta.toFixed(2)}
                 </div>
@@ -1639,13 +1559,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 {...(canPe ? { type: "button", onClick: () => setPeOpen(true), "aria-haspopup": "dialog", "aria-label": `P/E ${peLive == null || peLive <= 0 ? "not available" : peLive.toFixed(2)}. Open ${stock.t} 5-year P/E history` } : {})}
               >
                 <div className="row">
-                  <div className="k">P/E ratio</div>
+                  <div className="k">P/E</div>
                   <div className={`v ${qmLoading && peLive == null ? "skel" : ""}`}>
                     {peLive == null || peLive <= 0 ? "—" : peLive.toFixed(2)}
                   </div>
                 </div>
                 <div className="row">
-                  <div className="k">Forward P/E</div>
+                  <div className="k">Fwd P/E</div>
                   {/* green/red vs the sector's FORWARD average — comparing it to the
                       trailing half would flatter every stock */}
                   <div
@@ -1655,7 +1575,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                   </div>
                 </div>
                 <div className="row">
-                  <div className="k">Sector average P/E</div>
+                  <div className="k">Sector Avg P/E</div>
                   <div className="split">
                     <div>
                       <div className="n">{secAvg?.pe == null ? "—" : secAvg.pe.toFixed(2)}</div>
@@ -1674,7 +1594,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
           {/* company description — first line shown, rest collapsed */}
           {desc && (
-            <div className="mkm-about" data-sec="about">
+            <div className="mkm-about">
               <div className="mkm-abouthdr">About {name}</div>
               <p
                 className={`mkm-desc ${descOpen ? "" : "mkm-clamp2"}`}
@@ -1695,9 +1615,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           )}
 
           {/* Upside / Risks */}
-          <div className="mkm-bb" data-sec="bb">
+          <div className="mkm-bb">
             <div className="mkm-bbhdr">
-              Upside and risks
+              Upside, Risks
               {bb?.asOf && (
                 <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400, opacity: 0.7, marginLeft: 8 }}>
                   · updated {bb.asOf}
@@ -1712,14 +1632,14 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                     className={bbTab === "bull" ? "on bull" : ""}
                     onClick={() => { setBbTab("bull"); setBbOpen(new Set()); }}
                   >
-                    Why it could go up · {bb.bull.length}
+                    ▲ Upside
                   </button>
                   <button
                     type="button"
                     className={bbTab === "bear" ? "on bear" : ""}
                     onClick={() => { setBbTab("bear"); setBbOpen(new Set()); }}
                   >
-                    What could go wrong · {bb.bear.length}
+                    ▼ Risks
                   </button>
                 </div>
                 <div className="mkm-bblist">
@@ -1741,58 +1661,34 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                         }
                       >
                         <span className={`t ${bbTab}`}>{p.t}</span>
-                        <span className="b">{boldNums(open ? p.b : firstSentence(p.b))}</span>
-                        {firstSentence(p.b) !== p.b && <span className="mkm-bbtog">{open ? "Show less" : "Read more"}</span>}
+                        <span className={`b ${open ? "" : "mkm-clamp2"}`}>{p.b}</span>
+                        <span className="mkm-bbtog">{open ? "Show less" : "Show more"}</span>
                       </button>
                     );
                   })}
                 </div>
               </>
             ) : (
-              <div className="mkm-bbna">No upside and risk summary for this stock yet.</div>
+              <div className="mkm-bbna">Bull / bear analysis not available for this stock.</div>
             )}
           </div>
 
           {/* footer */}
           <div className="mkm-foot">
-            <span className="mkm-foot-l">See {stock.t} on</span>
-            {EXTERNAL.map((x) => (
-              <button key={x.name} type="button" className="mkm-yh" title={x.hint} onClick={() => setLeaving(x)}>
-                {x.name}
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                </svg>
-              </button>
-            ))}
+            <a
+              className="mkm-yh"
+              href={stocksUrl(stock.t)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              STOCKS ↗
+            </a>
           </div>
-          {moreBelow && <div className="mkm-morebelow" aria-hidden="true">More below ↓</div>}
           </>
           )}
         </div>
 
         {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}
-
-        {leaving && (
-          <div className="mkm-sheet-bg" onClick={() => setLeaving(null)}>
-            <div className="mkm-sheet" role="alertdialog" aria-labelledby="mkm-leave-t" onClick={(e) => e.stopPropagation()}>
-              <div className="mkm-sheet-t" id="mkm-leave-t">Open {stock.t} in {leaving.name}?</div>
-              <div className="mkm-sheet-s">You'll leave Market Pulse.</div>
-              <div className="mkm-sheet-row">
-                <button type="button" className="mkm-sheet-btn ghost" autoFocus onClick={() => setLeaving(null)}>Stay</button>
-                <button
-                  type="button"
-                  className="mkm-sheet-btn"
-                  onClick={() => {
-                    window.open(leaving.url(stock.t), "_blank", "noopener,noreferrer");
-                    setLeaving(null);
-                  }}
-                >
-                  Open
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {confirming && (
           <div className="mkm-sheet-bg" onClick={onConfirmDone}>
@@ -1849,7 +1745,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           data-burst={fcShare.burst ?? undefined}
           role="dialog"
           aria-modal="true"
-          aria-label={`${stock.t} analyst ratings`}
+          aria-label={`${stock.t} analyst forecasts`}
         >
           <div className="mkm-titlebar">
             {/* opened from a notification there is no stock card under the list (bare), so the
@@ -1861,12 +1757,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               onClick={() => setCardUp(true)}
               aria-label={fcFromHighlight.current ? `Open ${stock.t} stock details` : undefined}
             >
-              <div className="mkm-fcsub">
-                <span className="mkm-tkchip">{stock.t}</span>
-                {stock.n || name}
-                {(stock.sec || sector) ? " · " + secLabel(stock.sec || sector) : ""}
-              </div>
-              <div className="mkm-fcbig">Analyst ratings <span>{forecasts.length}</span></div>
+              <div className="mkm-path"><b>{stock.t}</b> · Analyst Forecasts</div>
+              {(stock.n || name) && (
+                <div className="mkm-fcsub">
+                  {stock.n || name}
+                  {(stock.sec || sector) ? " · " + consLabel(stock.sec || sector) : ""}
+                </div>
+              )}
               {fcFromHighlight.current && <span className="mkm-fcgo" aria-hidden="true">›</span>}
             </button>
             <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} />
@@ -1877,39 +1774,23 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             <div className="mkm-fcfull mkm-fcfull-modal">
               <div className="mkm-fctable">
                 <div className="mkm-fchead">
-                  {([
-                    ["d", "Date", ""],
-                    ["n", "Analyst", ""],
-                    ["st", "Track record", ""],
-                    ["r", "Rating", ""],
-                    ["pt", "Price target", "ar"],
-                    ["up", "Upside", "ar"],
-                  ] as const).map(([k, l, cls]) => (
-                    <span key={k} className={cls}>
-                      <button
-                        type="button"
-                        className={`mkm-fcsort${fcSort?.k === k ? " on" : ""}`}
-                        aria-sort={fcSort?.k === k ? (fcSort.dir === 1 ? "ascending" : "descending") : undefined}
-                        onClick={() => setFcSort((o) => ({ k, dir: o?.k === k ? (o.dir === 1 ? -1 : 1) : k === "n" || k === "r" ? 1 : -1 }))}
-                      >
-                        {l}
-                        {fcSort?.k === k && <span aria-hidden="true">{fcSort.dir === 1 ? " ↑" : " ↓"}</span>}
-                      </button>
-                      {k === "st" && <Info tip={TIPS.track} label="track record" />}
-                    </span>
-                  ))}
+                  <span title="Analyst star rating">Analyst Rank</span>
+                  <span>Analyst · Firm</span>
+                  <span className="ar">Recommendation</span>
+                  <span className="ar">12-mo Target</span>
+                  <span className="ar">Potential</span>
+                  <span className="ar">Rating Date</span>
                 </div>
-                {fcRows.map((f, i) => {
+                {fcOrdered.map((f, i) => {
                   const up = fcUpside(f.pt);
                   const hot = hotKeys.has(reviewKey(f));
                   return (
                     <div className={`mkm-fcfrow${hot ? " mkm-fchot" : ""}`} key={i}>
-                      <span className="mkm-fcdate">{fmtFcDate(f.d)}</span>
+                      {starRow(f.st)}
                       <span className="mkm-fcan">
                         <b>{f.n || "—"}</b>
                         <small>{f.f || ""}</small>
                       </span>
-                      {starRow(f.st)}
                       <span className={`mkm-fcpos ${posClass(f.r)}`}>{(f.r || "—").toUpperCase()}</span>
                       <span className="mkm-fctgt">
                         {f.opt != null ? (
@@ -1921,6 +1802,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                       <span className={`mkm-fcup ${livePending ? "skel" : up != null && up < 0 ? "dn" : ""}`}>
                         {livePending ? "—" : up == null ? "" : pct(up)}
                       </span>
+                      <span className="mkm-fcdate">{fmtFcDate(f.d)}</span>
                     </div>
                   );
                 })}
