@@ -2668,3 +2668,26 @@ body{background:var(--bg)}
 .sp .acctbtn:hover{background:#FFFFFF; box-shadow:0 0 0 3px color-mix(in srgb, var(--mint) 55%, transparent)}
 .sp .acctbtn:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
 .sp .acct-lb{max-width:calc(var(--lbo) * 120px); overflow:hidden}
+
+/* rail: the dotted-M logo, and no tall empty bands where hidden labels sit */
+.logomark{display:block; flex:none}
+.sp-mark{display:grid !important; place-items:center; width:48px; height:40px; color:var(--mint)}
+.sp-brand{margin-bottom:calc(2px + 6px * var(--lbo)); gap:8px}
+.sp-meta{max-height:calc(var(--lbo) * 120px); overflow:hidden; padding-top:calc(8px * var(--lbo)); padding-bottom:calc(4px * var(--lbo))}
+.sp-sec{height:calc(9px + 17px * var(--lbo)); margin-top:calc(4px + 4px * var(--lbo)); padding-bottom:calc(4px * var(--lbo))}
+.sp-top .sp-logo:not(:empty){align-items:center; gap:8px}
+@media(max-width:640px){ .sp-top .sp-logo{display:flex} }
+.sp-top .logomark{color:var(--gold)}
+
+/* stock card footer: one "Open in…" button, its three sites in a small menu above it */
+.mkm-foot{justify-content:flex-start}
+.mkm-oe{position:relative}
+.mkm-oe .mkm-yh{display:inline-flex; align-items:center; gap:8px}
+.mkm-oe-menu{position:absolute; bottom:calc(100% + 8px); left:0; z-index:6; min-width:250px; padding:6px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 36px -14px rgba(15,40,35,.45);
+  display:flex; flex-direction:column; gap:2px}
+.mkm-oe-menu button{appearance:none; border:0; background:none; cursor:pointer; text-align:left; padding:9px 12px; border-radius:8px;
+  display:flex; flex-direction:column; gap:1px; font:inherit; color:var(--ink)}
+.mkm-oe-menu button:hover, .mkm-oe-menu button:focus-visible{background:var(--panel-2); outline:none}
+.mkm-oe-menu b{font-size:14px; font-weight:700}
+.mkm-oe-menu small{font-size:12px; color:var(--muted)}

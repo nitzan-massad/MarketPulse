@@ -1755,15 +1755,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
           {/* footer */}
           <div className="mkm-foot">
-            <span className="mkm-foot-l">See {stock.t} on</span>
-            {EXTERNAL.map((x) => (
-              <button key={x.name} type="button" className="mkm-yh" title={x.hint} onClick={() => setLeaving(x)}>
-                {x.name}
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                </svg>
-              </button>
-            ))}
+            <OpenElsewhere ticker={stock.t} onPick={setLeaving} />
           </div>
           {moreBelow && <div className="mkm-morebelow" aria-hidden="true">More below ↓</div>}
           </>
@@ -2156,6 +2148,41 @@ export default function StockModal({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+// One "Open in…" button for the outside sites; the list opens above it. Picking one still
+// goes through the "You'll leave Market Pulse" confirm.
+function OpenElsewhere({ ticker, onPick }: { ticker: string; onPick: (x: (typeof EXTERNAL)[number]) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc, true);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc, true); };
+  }, [open]);
+  return (
+    <div className="mkm-oe" ref={ref}>
+      <button type="button" className="mkm-yh" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Open {ticker} in…
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+        </svg>
+      </button>
+      {open && (
+        <div className="mkm-oe-menu" role="menu">
+          {EXTERNAL.map((x) => (
+            <button key={x.name} type="button" role="menuitem" onClick={() => { setOpen(false); onPick(x); }}>
+              <b>{x.name}</b>
+              <small>{x.hint}</small>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

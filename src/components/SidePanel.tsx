@@ -1,3 +1,4 @@
+import LogoMark from "./LogoMark";
 import { useEffect, useState, type ReactNode } from "react";
 import type { NavId } from "../route";
 import { flagOn } from "../featureFlags";
@@ -93,13 +94,13 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <span className="sp-logo" id="title">Market <span className="em">Pulse</span></span>
+        <span className="sp-logo" id="title"><LogoMark size={22} />Market <span className="em">Pulse</span></span>
         <div className="sp-topsearch">{search}</div>
       </div>
       {open && <div className="sp-dim" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`sp${open ? " open" : ""}`} aria-label="Menu">
         <div className="sp-brand">
-          <span className="sp-mark" aria-hidden="true">M<span className="em">P</span></span>
+          <span className="sp-mark"><LogoMark size={30} /></span>
           <span className="sp-logo sp-lb">Market <span className="em">Pulse</span></span>
           <button type="button" className="sp-close" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
         </div>
