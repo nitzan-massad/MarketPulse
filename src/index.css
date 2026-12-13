@@ -2752,3 +2752,10 @@ th.mk, td.mk{text-align:center}
 @media(max-width:640px){ .na-table th.mk, .na-table td.mk, .wl-table th.mk, .wl-table td.mk{width:86px; min-width:86px} }
 .na-table td.tk{min-width:150px}
 .na-table td.tk .tk-inner, .na-table td.tk .tk-main{min-width:0; width:100%}
+/* "Details" is just a chevron in a slim last column; tighter cell padding overall */
+td.go{padding:0 8px 0 0 !important; text-align:center; color:var(--muted)}
+td.go svg{display:block; margin:0 auto; opacity:.35; transition:opacity .12s, color .12s, transform .12s}
+tbody tr:hover td.go svg, tbody tr:focus-within td.go svg{opacity:1; color:var(--gold); transform:translateX(2px)}
+th.go{padding:0 !important}
+.tablewrap thead th, .tablewrap tbody td{padding-left:10px; padding-right:10px}
+.si-why li b{color:var(--ink); font-weight:700}

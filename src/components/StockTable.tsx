@@ -12,8 +12,8 @@ import { warmChart } from "../warmChart";
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _mk: 92, _tk: 168, sec: 128, px: 88, chg: 106, con: 136,
-  pt: 124, up: 112, ss: 130, ai: 150, mc: 148, _go: 80,
+  _mk: 88, _tk: 164, sec: 120, px: 84, chg: 96, con: 128,
+  pt: 120, up: 96, ss: 122, ai: 140, mc: 140, _go: 30,
 };
 
 interface StockTableProps {
@@ -271,7 +271,9 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   <td className="mk">
                     <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                   </td>
-                  <td className="go" aria-hidden="true"><span>Details ›</span></td>
+                  <td className="go" aria-hidden="true" title="Details">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                  </td>
                 </tr>
               );
             })

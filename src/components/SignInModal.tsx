@@ -102,12 +102,12 @@ export default function SignInModal({ user, ticker, why, signIn, signOut, onClos
           </>
         ) : (
           <>
-            <h3>{ticker ? `Save ${ticker} to your watchlist` : why === "alerts" ? "Get alerts on your stocks" : "Sign in free"}</h3>
+            <h3>{ticker ? `Save ${ticker} to your watchlist` : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
             {why === "alerts" && !ticker ? (
               <ul className="si-why">
-                <li>A stock on your watchlist moves 5% up or down</li>
-                <li>Analysts post a new rating on one of your stocks</li>
-                <li>A stock you asked us to track is ready to view</li>
+                <li><b>±5%</b> move on your watchlist</li>
+                <li><b>New</b> analyst rating</li>
+                <li><b>Tracked</b> stock is ready</li>
               </ul>
             ) : (
             <p>
