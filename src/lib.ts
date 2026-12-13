@@ -54,7 +54,6 @@ export const TIPS = {
 } as const;
 
 export const COLS: Col[] = [
-  { k: "_mk", l: "", cls: "mk c", sortable: false }, // your 👍/👎, outside the data columns
   { k: "_tk", l: "Stock", cls: "l", sortable: false },
   { k: "px", l: "Price", sortable: true, tip: TIPS.price },
   { k: "chg", l: "Today", sortable: true, tip: TIPS.today },
@@ -65,6 +64,7 @@ export const COLS: Col[] = [
   { k: "ai", l: "AI score", cls: "l", sortable: true, tip: TIPS.ai },
   { k: "sec", l: "Sector", cls: "sec l", sortable: true, tip: TIPS.sector },
   { k: "mc", l: "Company value", sortable: true, tip: TIPS.mc },
+  { k: "_mk", l: "Yours", cls: "mk c", sortable: false }, // your 👍/👎, last data column
   { k: "_go", l: "", cls: "go", sortable: false }, // "Details ›" on row hover
 ];
 

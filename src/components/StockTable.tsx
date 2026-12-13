@@ -11,7 +11,7 @@ import { warmChart } from "../warmChart";
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _mk: 46, _tk: 168, sec: 128, px: 88, chg: 106, con: 136,
+  _mk: 64, _tk: 168, sec: 128, px: 88, chg: 106, con: 136,
   pt: 124, up: 112, ss: 130, ai: 150, mc: 148, _go: 80,
 };
 
@@ -163,7 +163,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   style={{ width: widths[c.k] ?? DEFAULT_W[c.k] }}
                   onClick={c.sortable ? () => onSort(c.k) : undefined}
                 >
-                  {c.k === "_mk" ? <span className="sr-only">Your rating</span> : c.l}
+                  {c.l}
                   {c.tip && <Info tip={c.tip} label={c.l} />}
                   {c.sortable && (
                     <span className="ar">{sorted ? (dir < 0 ? "↓" : "↑") : "▾"}</span>
@@ -197,9 +197,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   {...warmChart(s.t)}
                   onClick={() => onOpen(s)}
                 >
-                  <td className="mk">
-                    <ThumbMark compact ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
-                  </td>
                   <td className="tk">
                     <div className="tk-inner">
                       <div className="tk-main">
@@ -269,6 +266,9 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   </td>
                   <td className="sec" data-label="Sector">{secLabel(s.sec) || "—"}</td>
                   <td className="num" data-label="Market Cap">{fmtMc(s.mc)}</td>
+                  <td className="mk">
+                    <ThumbMark compact ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                  </td>
                   <td className="go" aria-hidden="true"><span>Details ›</span></td>
                 </tr>
               );

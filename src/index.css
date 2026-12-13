@@ -2392,3 +2392,94 @@ td.mk, th.mk{text-overflow:clip}
     font-size:13px; padding:9px 4px 8px}
   .table-count{display:none}
 }
+
+/* ============================================================
+   SIDE PANEL (replaces the bottom tab bar + masthead header)
+   Desktop: 72px icon rail, widens to 248px on hover / while a popover is open.
+   Phone: off-canvas drawer opened from the ☰ top bar.
+   ============================================================ */
+.sp{position:fixed; top:0; left:0; bottom:0; z-index:35; width:72px; --lbo:0;
+  display:flex; flex-direction:column; gap:4px; padding:16px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  background:var(--panel-2); border-right:1px solid var(--line); overflow:hidden;
+  transition:width .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s}
+.sp-lb{opacity:var(--lbo); transition:opacity .12s; white-space:nowrap}
+.sp-brand{display:flex; align-items:center; gap:10px; height:40px; margin-bottom:8px; flex:none}
+.sp-mark{flex:none; width:48px; text-align:center; font:700 21px var(--f-logo); color:var(--ink); letter-spacing:-.02em}
+.sp-mark .em, .sp-logo .em{color:var(--gold); font-style:italic}
+.sp-logo{font:700 21px var(--f-logo); color:var(--ink); margin:0}
+.sp-close{display:none}
+.sp-row{display:flex; align-items:center; gap:8px; flex:none}
+.sp-search{margin-bottom:6px}
+.sp-search .hdr-search{width:48px}
+.sp-search .search-ico{width:48px; height:40px; background:var(--panel)}
+.sp-sec{height:26px; display:flex; align-items:flex-end; padding:0 0 4px 12px; margin-top:8px; flex:none;
+  font-size:11px; font-weight:700; color:var(--faint); letter-spacing:.06em; text-transform:uppercase;
+  border-top:1px solid var(--line)}
+.sp-nav{display:flex; flex-direction:column; gap:2px}
+.sp-item{appearance:none; border:0; background:none; cursor:pointer; display:flex; align-items:center; gap:12px;
+  height:42px; padding:0 14px; border-radius:8px; color:var(--muted); font:600 15px var(--f-body); text-align:left; width:100%}
+.sp-ic{flex:none; width:20px; height:20px; display:flex}
+.sp-item:hover{background:var(--panel); color:var(--ink)}
+.sp-item.on{background:var(--panel); color:var(--gold); box-shadow:0 1px 0 var(--line)}
+.sp-item:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
+.sp-spacer{flex:1; min-height:12px}
+.sp-mood .fg-trigger{padding:5px 8px 5px 4px; gap:8px; background:var(--panel)}
+.sp-mood .fg-dial.sm{width:38px; height:22px}
+.sp-mood .fg-txt{opacity:var(--lbo); white-space:nowrap}
+.sp-mood .fg-chev{opacity:var(--lbo)}
+.sp-meta{font-size:12px; color:var(--muted); padding:8px 2px 4px; flex:none}
+.sp-meta .metaline{display:flex; flex-direction:column; gap:2px; padding:0; font-size:12px; border:0; margin:0}
+.sp-acct{margin-top:6px; gap:6px}
+.sp-acct .acctslot{min-width:48px; justify-content:flex-start}
+.acct-ic{display:none}
+.sp .acctbtn{display:flex; align-items:center; gap:10px; height:40px; padding:0 14px; white-space:nowrap}
+.sp .acct-ic{display:block; flex:none}
+.sp .acct-lb{opacity:var(--lbo)}
+/* popovers open beside the panel, not off its right edge */
+.sp .nb-pop{position:fixed; left:262px; right:auto; top:auto; bottom:16px; max-height:calc(100dvh - 32px); overflow:auto; transform-origin:bottom left}
+.sp .search-open{left:0; right:auto; transform-origin:top left}
+.sp-top, .sp-dim{display:none}
+
+@media(min-width:641px){
+  body{padding-left:72px}
+  .wrap{padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px))}
+  .sp:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop), :has(.search-open)){
+    width:248px; --lbo:1; overflow:visible; box-shadow:14px 0 40px -22px rgba(15,27,45,.45)}
+}
+
+@media(max-width:640px){
+  .wrap{padding-top:calc(64px + env(safe-area-inset-top, 0px)); padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
+  .sp-top{display:flex; align-items:center; gap:10px; position:fixed; top:0; left:0; right:0; z-index:30;
+    padding:calc(8px + env(safe-area-inset-top, 0px)) 14px 8px; background:var(--panel); border-bottom:1px solid var(--line)}
+  .sp-burger{appearance:none; border:0; background:none; color:var(--ink); width:40px; height:40px; margin-left:-8px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px}
+  .sp-top .sp-logo{font-size:19px}
+  .sp-dim{display:block; position:fixed; inset:0; z-index:34; background:rgba(15,27,45,.42)}
+  .sp{width:min(290px, 84vw); --lbo:1; overflow-y:auto; overflow-x:hidden; transform:translateX(-105%);
+    padding-top:calc(14px + env(safe-area-inset-top, 0px)); transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+  .sp.open{transform:none; box-shadow:14px 0 40px -18px rgba(15,27,45,.5)}
+  .sp-mark{display:none}
+  .sp-close{display:flex; margin-left:auto; appearance:none; border:0; background:none; font-size:18px; color:var(--muted);
+    width:40px; height:40px; align-items:center; justify-content:center; cursor:pointer}
+  .sp-search .hdr-search, .sp-search .search-ico{width:100%}
+  .sp-search .search-ico{justify-content:flex-start; padding:0 14px}
+  .sp .search-open{width:calc(100% + 0px)}
+  .sp .nb-pop{position:fixed; left:12px; right:12px; bottom:12px; top:auto; width:auto; max-height:80dvh; overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.sp{transition:none}}
+/* 👍 back inside the table, as its last data column ("Yours") */
+.tablebox th.mk{background:var(--panel-2); border-bottom-color:var(--line)}
+.tablebox td.mk{background:var(--panel); border-bottom:1px solid var(--line)}
+.tablebox tbody tr:hover td.mk{background:var(--panel-2)}
+.tablebox tbody tr:last-child td.mk{border-bottom:1px solid var(--line)}
+.tablebox th:nth-child(2), .tablebox td:nth-child(2){border-left:0}
+.tablebox th:first-child, .tablebox td:first-child{border-left:1px solid var(--line)}
+.tablebox tbody tr:last-child td:nth-child(2){border-bottom-left-radius:0}
+.tablebox tbody tr:last-child td:first-child{border-bottom-left-radius:var(--r-card)}
+th.mk, td.mk{padding-left:6px; padding-right:6px}
+@media(max-width:640px){
+  th.mk{width:56px !important}
+  .sp .fg-root, .sp .fg-trigger{width:100%}
+  .sp-meta .metaline{align-items:flex-start}
+}
+.tablebox th.mk{text-align:center}

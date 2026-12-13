@@ -3,7 +3,7 @@ import { haptic } from "./haptics";
 import BestOfBest from "./components/BestOfBest";
 import NewArrivals from "./components/NewArrivals";
 import Masthead from "./components/Masthead";
-import NavMenu from "./components/NavMenu";
+import SidePanel from "./components/SidePanel";
 import FearGreedGauge from "./components/FearGreedGauge";
 import NotificationBell from "./components/NotificationBell";
 import Search from "./components/Search";
@@ -503,12 +503,13 @@ export default function App() {
 
   return (
     <div className="wrap">
-      <header className={`sitehead${nav === "feed" ? " sitehead--stuck" : ""}`}>
-        <h1 id="title">Market <span className="em">Pulse</span></h1>
-        <div className="site-right">
-          <FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />
-          <Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />
-          {authReady && user && (
+      <SidePanel
+        nav={nav}
+        onNav={handleNav}
+        closeKey={openStock?.t ?? ""}
+        search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
+        mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
+        bell={authReady && user && (
             <NotificationBell
               notifications={notif.notifications}
               unreadCount={notif.unreadCount}
@@ -518,6 +519,9 @@ export default function App() {
               reopenKey={bellReopen}
             />
           )}
+        meta={<Masthead poolN={STOCKS.length} />}
+        account={
+          <>
           {syncReady && (
             // fixed-width slot reserved up-front so the account control fades in
             // without reflowing the header once auth resolves (~1–2s)
@@ -541,24 +545,24 @@ export default function App() {
                     )}
                   </button>
                 ) : (
-                  <button className="acctbtn" type="button" onClick={() => promptSignIn("header")}>
-                    Sign in
+                  <button className="acctbtn" type="button" title="Sign in" onClick={() => promptSignIn("header")}>
+                    <svg className="acct-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                    </svg>
+                    <span className="acct-lb">Sign in</span>
                   </button>
                 ))}
             </div>
           )}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <LiveCtx.Provider value={liveCtx}>
       {!STOCKS.length ? (
         <p className="empty" role="status">Loading stocks…</p>
       ) : nav === "table" ? (
         <>
-          <Masthead
-            poolN={STOCKS.length}
-          />
-
           <Toolbar
             sectors={sectors}
             sectorsExc={sectorsExc}
@@ -694,7 +698,6 @@ export default function App() {
 
       {likedToast && <LikeToast ticker={likedToast} onDone={hideLikedToast} />}
 
-      <NavMenu nav={nav} onNav={handleNav} />
     </div>
   );
 }
