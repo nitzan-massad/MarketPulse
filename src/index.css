@@ -2744,3 +2744,11 @@ body{background:var(--bg)}
 .tmk-tip.below{transform:translate(-50%, 0)}
 @media(max-width:640px){ th.mk{width:86px !important} }
 th.mk, td.mk{text-align:center}
+/* New + Watchlist: 👍/👎 in their own framed last column, like Stocks */
+.na-table th.mk, .na-table td.mk, .wl-table th.mk, .wl-table td.mk{width:92px; min-width:92px; text-align:center;
+  border-left:1px solid var(--line); padding-left:6px; padding-right:6px}
+.na-table td.mk, .wl-table td.mk{background:var(--panel)}
+.na-table tbody tr:hover td.mk, .wl-table tbody tr:hover td.mk{background:var(--panel-2)}
+@media(max-width:640px){ .na-table th.mk, .na-table td.mk, .wl-table th.mk, .wl-table td.mk{width:86px; min-width:86px} }
+.na-table td.tk{min-width:150px}
+.na-table td.tk .tk-inner, .na-table td.tk .tk-main{min-width:0; width:100%}

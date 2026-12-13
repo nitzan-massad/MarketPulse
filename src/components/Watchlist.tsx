@@ -195,6 +195,7 @@ export default function Watchlist({
                 <th>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></th>
                 <th>AI score<Info tip={TIPS.ai} label="AI score" /></th>
                 <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
+                <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
               </tr>
             </thead>
             <tbody>
@@ -249,7 +250,6 @@ export default function Watchlist({
                         </span>
                         <div className="co">{s.n || ""}</div>
                       </div>
-                      <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </div>
                   </td>
                   <td className="num"><LivePx t={s.t} px={s.px} /></td>
@@ -273,6 +273,9 @@ export default function Watchlist({
                     )}
                   </td>
                   <td className="num">{fmtMc(s.mc)}</td>
+                  <td className="mk c">
+                    <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                  </td>
                 </tr>
               ))}
             </tbody>

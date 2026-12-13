@@ -149,6 +149,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                 <th className="l">AI score<Info tip={TIPS.ai} label="AI score" /></th>
                 <th className="l">Sector<Info tip={TIPS.sector} label="Sector" /></th>
                 <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
+                <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
               </tr>
             </thead>
             <tbody>
@@ -234,7 +235,6 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                           </span>
                           <div className="co" title={s.n || undefined}>{s.n || ""}</div>
                         </div>
-                        <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                       </div>
                     </td>
                     <td className="num"><LivePx t={s.t} px={s.px} track /></td>
@@ -253,6 +253,9 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     </td>
                     <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
                     <td className="num">{fmtMc(s.mc)}</td>
+                    <td className="mk c">
+                      <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                    </td>
                   </tr>
                 );
               })}
