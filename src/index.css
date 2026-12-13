@@ -2658,3 +2658,13 @@ body{background:var(--bg)}
   .sp-mood .fg-lbl{white-space:nowrap}
 }
 @media(max-width:640px){ .sp-mood .fg-valrow{flex-direction:row} }
+
+/* sign-in (design 1): a white button across the full width of the panel; on the closed
+   rail it is the same white button holding just the person icon, centred */
+.sp-acct .acctslot:has(> .acctbtn){flex:1; min-width:0}
+.sp .acctbtn{width:100%; height:44px; padding:0 12px; border-radius:12px; justify-content:center;
+  gap:calc(9px * var(--lbo)); font-size:15px; font-weight:700; background:#FFFFFF; color:var(--side);
+  box-shadow:0 1px 0 rgba(0,0,0,.08), 0 6px 16px -10px rgba(0,0,0,.5); transition:background .15s, box-shadow .15s}
+.sp .acctbtn:hover{background:#FFFFFF; box-shadow:0 0 0 3px color-mix(in srgb, var(--mint) 55%, transparent)}
+.sp .acctbtn:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
+.sp .acct-lb{max-width:calc(var(--lbo) * 120px); overflow:hidden}
