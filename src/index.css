@@ -2378,3 +2378,17 @@ td.mk, th.mk{text-overflow:clip}
 .tablebox tbody tr:last-child td:nth-child(2){border-bottom-left-radius:var(--r-card)}
 .tablebox tbody tr:last-child td:last-child{border-bottom-right-radius:var(--r-card)}
 .tablebox td.empty-cell, .tablebox tbody td[colspan]{border-left:1px solid var(--line)}
+
+/* Table scrolls with the page: no inner vertical scroll box (it fought the page scroll).
+   Wide tables still scroll sideways. */
+.tablebox .tablewrap{max-height:none; overflow-x:auto; overflow-y:hidden; overscroll-behavior:auto}
+@media(max-width:640px){
+  .tablebox .tablewrap{max-height:none}
+  /* phone: the three tabs share the row, no sideways scroll; the count and the (i) buttons go */
+  .tabs{display:flex; overflow:visible; margin:12px 0 0; padding:0; gap:0}
+  .tabs .tab{flex:1 1 0; min-width:0; justify-content:center; padding:0; border-radius:0}
+  .tabs .tab > .info{display:none}
+  .tabs .tab-btn{flex:1; align-items:center; text-align:center; white-space:normal; line-height:1.2;
+    font-size:13px; padding:9px 4px 8px}
+  .table-count{display:none}
+}

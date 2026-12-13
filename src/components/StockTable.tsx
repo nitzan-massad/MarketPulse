@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import TapSwitch from "./TapSwitch";
 import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew, secLabel } from "../lib";
 import type { Stock } from "../types";
@@ -14,8 +14,6 @@ const DEFAULT_W: Record<string, number> = {
   _mk: 46, _tk: 168, sec: 128, px: 88, chg: 106, con: 136,
   pt: 124, up: 112, ss: 130, ai: 150, mc: 148, _go: 80,
 };
-// rows rendered per "Load more"
-export const PAGE = 50;
 
 interface StockTableProps {
   rows: Stock[];
@@ -139,11 +137,8 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     window.addEventListener("pointerup", up);
   }
 
-  // Long lists render PAGE rows at a time. A new sort or a filter that changes the count
-  // starts over at the top page; a live price or a new 👍 does not.
-  const [limit, setLimit] = useState(PAGE);
-  useEffect(() => setLimit(PAGE), [rows.length, sort, dir]);
-  const shown = rows.slice(0, limit);
+  // Every row renders at once (no "Load more" paging).
+  const shown = rows;
 
   // total = sum of column widths → table sizes to its content, no stretch, and
   // table-layout:fixed honors the per-column widths (so resize works).
@@ -152,9 +147,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
   return (
     <div className="tablebox">
     <div className="table-count" aria-live="polite">
-      {rows.length > shown.length
-        ? <>Showing <b>{shown.length}</b> of <b>{rows.length}</b> stocks</>
-        : <><b>{rows.length}</b> stock{rows.length === 1 ? "" : "s"}</>}
+      <b>{rows.length}</b> stock{rows.length === 1 ? "" : "s"}
     </div>
     <div className="tablewrap">
       <table style={{ width: totalW }}>
@@ -283,13 +276,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
           )}
         </tbody>
       </table>
-      {rows.length > shown.length && (
-        <div className="load-more">
-          <button type="button" onClick={() => setLimit((l) => l + PAGE)}>
-            Load {Math.min(PAGE, rows.length - shown.length)} more
-          </button>
-        </div>
-      )}
     </div>
     </div>
   );
