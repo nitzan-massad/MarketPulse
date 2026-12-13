@@ -1,3 +1,4 @@
+import ScrollHint from "./ScrollHint";
 import { useState } from "react";
 import TapSwitch from "./TapSwitch";
 import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew, secLabel } from "../lib";
@@ -149,6 +150,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     <div className="table-count" aria-live="polite">
       <b>{rows.length}</b> stock{rows.length === 1 ? "" : "s"}
     </div>
+    <ScrollHint>
     <div className="tablewrap">
       <table style={{ width: totalW }}>
         <thead>
@@ -277,6 +279,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
         </tbody>
       </table>
     </div>
+    </ScrollHint>
     </div>
   );
 }

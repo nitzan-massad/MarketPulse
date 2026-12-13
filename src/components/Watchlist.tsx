@@ -1,3 +1,4 @@
+import ScrollHint from "./ScrollHint";
 import { haptic } from "../haptics";
 import TapSwitch from "./TapSwitch";
 import type { User } from "firebase/auth";
@@ -169,6 +170,7 @@ export default function Watchlist({
           <p>Tap the ☆ next to any stock to follow it here. We'll alert you when its price moves 5% or more.</p>
         </div>
       ) : (
+        <ScrollHint>
         <div className="wl-wrap">
           <table className="wl-table">
             <colgroup>
@@ -276,6 +278,7 @@ export default function Watchlist({
             </tbody>
           </table>
         </div>
+        </ScrollHint>
       )}
     </div>
   );

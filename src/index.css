@@ -2619,3 +2619,64 @@ body{background:var(--bg)}
   .bob-grid{grid-template-columns:minmax(0,1fr)}
   .pk-px, .pk-up{font-size:20px}
 }
+
+/* market mood in the panel: full width, (i) sits inside the box's top-right corner */
+.sp-mood{display:block}
+.sp-mood .fg-root{position:relative; display:block; width:100%}
+.sp-mood .fg-trigger{width:100%; padding-right:30px; border-radius:10px}
+.sp-mood .fg-root > .info{position:absolute; top:7px; right:8px; margin:0; z-index:1;
+  opacity:var(--lbo); color:var(--side-muted); border-color:currentColor}
+.sp-mood .fg-chev{display:none}
+@media(min-width:641px){
+  .sp .sp-mood .fg-root > .info{pointer-events:none}
+  .sp:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop)) .sp-mood .fg-root > .info{pointer-events:auto}
+}
+
+/* ---- "more columns" hint on scrolling tables (ScrollHint) ---- */
+.sx{position:relative}
+.sx-fade{position:absolute; top:0; bottom:0; width:56px; pointer-events:none; opacity:0; transition:opacity .2s; z-index:4}
+.sx-fade-r{right:0; background:linear-gradient(to right, rgba(255,255,255,0), var(--panel) 80%);
+  border-right:1px solid var(--line); border-radius:0 var(--r-card) var(--r-card) 0}
+.sx-fade-l{left:0; background:linear-gradient(to left, rgba(255,255,255,0), var(--panel) 80%)}
+.sx-r .sx-fade-r, .sx-l .sx-fade-l{opacity:1}
+/* the arrow rides down the table with the page (sticky inside a full-height rail) */
+.sx-rail{position:absolute; top:0; bottom:0; width:0; z-index:5; pointer-events:none}
+.sx-rail-r{right:10px} .sx-rail-l{left:10px}
+.sx-btn{position:sticky; top:calc(50dvh - 18px); pointer-events:auto; opacity:0; visibility:hidden;
+  display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 10px 0 12px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:var(--panel); color:var(--gold); font:700 13px var(--f-body);
+  box-shadow:0 6px 18px -8px rgba(15,40,35,.45); transition:opacity .2s, transform .15s}
+.sx-btn-r{transform:translateX(-100%)}
+.sx-btn-l{padding:0 10px}
+.sx-btn:hover{background:var(--gold); color:#fff; border-color:var(--gold)}
+.sx-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.sx-r .sx-btn-r, .sx-l .sx-btn-l{opacity:1; visibility:visible}
+.sx-r .sx-btn-r{animation:sx-nudge 1.6s ease-in-out 1s 2}
+@keyframes sx-nudge{0%,100%{transform:translateX(-100%)} 50%{transform:translateX(calc(-100% + 5px))}}
+@media(max-width:640px){ .sx-more{display:none} .sx-btn-r{padding:0 10px} .sx-fade{width:40px} }
+@media(prefers-reduced-motion:reduce){ .sx-r .sx-btn-r{animation:none} .sx-fade, .sx-btn{transition:none} }
+.sp-mood .fg-trigger{padding-right:calc(4px + 26px * var(--lbo))}
+/* fix: the rails hold the arrow inside their own box so nothing pokes past the page edge */
+.sx-rail{width:120px; display:flex; flex-direction:column}
+.sx-rail-r{right:10px; align-items:flex-end}
+.sx-rail-l{left:10px; align-items:flex-start}
+.sx-btn-r{transform:none}
+.sx-r .sx-btn-r{animation-name:sx-nudge2}
+@keyframes sx-nudge2{0%,100%{transform:none} 50%{transform:translateX(5px)}}
+.sp-mood .fg-dial{flex:none} .sp-mood .fg-txt{min-width:0}
+/* notification icons: one per kind, coloured by meaning */
+.nb-ico{flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center}
+.nb-ico.review{background:var(--accent-soft); color:var(--gold)}
+.nb-ico.tracked{background:var(--mid-soft); color:var(--amber)}
+.nb-ico.price-up{background:var(--up-soft); color:var(--green)}
+.nb-ico.price-dn{background:var(--down-soft); color:var(--red)}
+.nb-price{gap:10px}
+.nb-row.read .nb-ico{opacity:.55}
+/* inside the side panel the mood box has room on phones too: keep its label and (i) */
+@media(max-width:640px){
+  .sp-mood .fg-name{display:block}
+  .sp-mood .fg-root > .info{display:inline-grid}
+  .sp-mood .fg-valrow{display:flex; align-items:baseline; gap:6px}
+  .sp-mood .fg-lbl{white-space:nowrap}
+}
+@media(max-width:640px){ .sp-mood .fg-valrow{flex-direction:row} }

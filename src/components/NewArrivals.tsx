@@ -1,3 +1,4 @@
+import ScrollHint from "./ScrollHint";
 import { useEffect, useMemo, useState } from "react";
 import { reviewKey } from "../reviewAlerts";
 import { useStocks } from "../stocks";
@@ -133,6 +134,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
       {items.length === 0 ? (
         <div className="bob-empty">No new names this month.</div>
       ) : (
+        <ScrollHint>
         <div className="na-wrap">
           <table className="na-table">
             <thead>
@@ -257,6 +259,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
             </tbody>
           </table>
         </div>
+        </ScrollHint>
       )}
     </div>
   );
