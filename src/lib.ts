@@ -38,6 +38,10 @@ export const TIPS = {
   mc: "Market cap: share price × number of shares. Shows how big the company is.",
   size: "Small = $300M+, Mid = $2B+, Large = $10B+ in company value.",
   updated: "We refresh the data every 3 hours.",
+  added: "When the stock joined our lists, or got its latest analyst review.",
+  changes: "What's new: an analyst review (and how the price target moved) or the list the stock joined.",
+  yours: "Your own 👍 or 👎 on the stock. Only you see it, and you can filter the table by it.",
+  crown: "Strong Buy from analysts, a perfect Pulse Score of 10, and an AI score in the top 10%, all at once.",
   tabAnalyst: "Stocks with the biggest gap between today's price and the analysts' target.",
   tabPulse: "Stocks ranked by Pulse Score, highest first.",
   tabAi: "Stocks ranked by the AI score, highest first.",
@@ -64,7 +68,7 @@ export const COLS: Col[] = [
   { k: "ai", l: "AI score", cls: "l", sortable: true, tip: TIPS.ai },
   { k: "sec", l: "Sector", cls: "sec l", sortable: true, tip: TIPS.sector },
   { k: "mc", l: "Company value", sortable: true, tip: TIPS.mc },
-  { k: "_mk", l: "Yours", cls: "mk c", sortable: false }, // your 👍/👎, last data column
+  { k: "_mk", l: "Yours", cls: "mk c", sortable: false, tip: TIPS.yours }, // your 👍/👎, last data column
   { k: "_go", l: "", cls: "go", sortable: false }, // "Details ›" on row hover
 ];
 

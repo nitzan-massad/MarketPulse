@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
-import { consLabel, fmtMc } from "../lib";
+import { fmtMc, secLabel, TIPS } from "../lib";
+import Info from "./Info";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
 import type { Mark, MarkEntry } from "../watchlist";
@@ -70,20 +71,20 @@ export function Card({
           <span className="bob-co">{s.n || ""}</span>
           <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
         </div>
-        <span className="bob-sec">{s.sec ? consLabel(s.sec) : "—"}</span>
+        <span className="bob-sec">{s.sec ? secLabel(s.sec) : "—"}</span>
       </div>
 
       <div className="bob-metrics">
         <div className="bob-m">
-          <span className="bob-k">Price</span>
+          <span className="bob-k">Price<Info tip={TIPS.price} label="Price" /></span>
           <span className="bob-v mono"><LivePx t={s.t} px={s.px} track /></span>
         </div>
         <div className="bob-m">
-          <span className="bob-k">Upside</span>
+          <span className="bob-k">Upside<Info tip={TIPS.upside} label="Upside" /></span>
           <UpBar up={s.up} />
         </div>
         <div className="bob-m">
-          <span className="bob-k">Consensus</span>
+          <span className="bob-k">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></span>
           <span className="bob-v">
             <ConsPill con={s.con} />
             <span className="bob-dist">
@@ -92,13 +93,13 @@ export function Card({
           </span>
         </div>
         <div className="bob-m">
-          <span className="bob-k">Pulse Score</span>
+          <span className="bob-k">Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></span>
           <span className="bob-v">
             <Chip v={s.ss} />
           </span>
         </div>
         <div className="bob-m">
-          <span className="bob-k">AI Score</span>
+          <span className="bob-k">AI score<Info tip={TIPS.ai} label="AI score" /></span>
           <span className="bob-v">
             {s.ai == null ? (
               <span className="dash">—</span>
@@ -111,7 +112,7 @@ export function Card({
           </span>
         </div>
         <div className="bob-m">
-          <span className="bob-k">Mkt Cap</span>
+          <span className="bob-k">Company value<Info tip={TIPS.mc} label="Company value" /></span>
           <span className="bob-v mono">{fmtMc(s.mc)}</span>
         </div>
       </div>
@@ -145,11 +146,10 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
     <div className="bob">
       <header className="bob-masthead">
         <h2 className="bob-title">
-          Best of the <span className="em">Best</span>
+          Best picks
         </h2>
         <p className="bob-dek">
-          Strong Buy consensus · Pulse Score 10 · AI Outlook in the top 10%
-          <span className="bob-thr"> (AI ≥ {aiThreshold})</span>
+          Stocks that score at the top on analysts, Pulse Score and AI score (AI score {aiThreshold} or higher).
         </p>
         <div className="bob-counts">
           <span>
@@ -166,8 +166,9 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
         <div className="bob-sechdr">
           <h2>
             <span className="bob-star" aria-hidden="true">★</span> Triple Crown
+            <Info tip={TIPS.crown} label="Triple Crown" />
           </h2>
-          <p>Strong Buy · Pulse Score 10 · AI Outlook top 10% — all three at once.</p>
+          <p>Strong Buy, Pulse Score 10 and a top-10% AI score, all at once.</p>
         </div>
         {crown.length === 0 ? (
           <div className="bob-empty">No names currently clear all three bars.</div>
@@ -182,8 +183,8 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
 
       <section className="bob-section">
         <div className="bob-sechdr">
-          <h2>Pulse Score 10 — also strong</h2>
-          <p>Perfect Pulse Score, just below the AI Outlook top-10% cut.</p>
+          <h2>Also strong: Pulse Score 10</h2>
+          <p>A perfect Pulse Score, with an AI score just below the top 10%.</p>
         </div>
         {alsoSs10.length === 0 ? (
           <div className="bob-empty">Nothing else at a perfect Pulse Score.</div>

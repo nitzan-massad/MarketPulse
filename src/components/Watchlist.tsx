@@ -4,7 +4,8 @@ import type { User } from "firebase/auth";
 import { useMemo, useRef, useState } from "react";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
-import { fmtMc, stubStock } from "../lib";
+import { fmtMc, stubStock, TIPS } from "../lib";
+import Info from "./Info";
 import { aiTone, Chip, ConsPill, UpBar } from "./StockTable";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
@@ -139,10 +140,10 @@ export default function Watchlist({
   return (
     <div className="bob">
       <header className="bob-masthead">
-        <div className="bob-eyebrow">Tracking · {watchlist.length}</div>
-        <h2 className="bob-title">
-          Watch<span className="em">list</span>
-        </h2>
+        <h2 className="bob-title">Watchlist</h2>
+        <p className="bob-dek">
+          {watchlist.length === 1 ? "1 stock" : `${watchlist.length} stocks`} you follow. We alert you when a price moves 5% or more.
+        </p>
         <div className="wl-sync">
           {!syncReady ? (
             <span className="wl-syncnote">This device only — cloud sync isn't set up yet.</span>
@@ -185,13 +186,13 @@ export default function Watchlist({
               <tr>
                 <th aria-label="Reorder" />
                 <th aria-label="Tracked" />
-                <th className="l">Ticker / Company</th>
-                <th>Price</th>
-                <th>Upside</th>
-                <th className="l">Consensus</th>
-                <th>Pulse Score</th>
-                <th>AI Score</th>
-                <th>Mkt Cap</th>
+                <th className="l">Stock</th>
+                <th>Price<Info tip={TIPS.price} label="Price" /></th>
+                <th>Upside<Info tip={TIPS.upside} label="Upside" /></th>
+                <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
+                <th>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></th>
+                <th>AI score<Info tip={TIPS.ai} label="AI score" /></th>
+                <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
               </tr>
             </thead>
             <tbody>

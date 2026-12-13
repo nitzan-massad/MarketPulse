@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { reviewKey } from "../reviewAlerts";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
+import Info from "./Info";
+import { TIPS, secLabel } from "../lib";
 import { addedInfo, agoLabel, consLabel, DATE_LOCALE, metricChange, firstSeen, fmtMc, fmtPx, LIST_LABEL, NEW_WINDOW_DAYS } from "../lib";
 import { consDir, type ConsDir } from "../consensus";
 import { AiScore, Chip, ConsPill, MiniSplit, UpBar } from "./StockTable";
@@ -116,10 +118,8 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
   return (
     <div className="bob">
       <header className="bob-masthead">
-        <div className="bob-eyebrow">New · last {NEW_WINDOW_DAYS} days</div>
-        <h2 className="bob-title">
-          New <span className="em">Arrivals</span>
-        </h2>
+        <h2 className="bob-title">New stocks</h2>
+        <p className="bob-dek">Stocks added to our lists or newly reviewed by analysts in the last {NEW_WINDOW_DAYS} days.</p>
         <div className="bob-counts">
           <span>
             <b>{items.filter((x) => x.info && !x.review).length}</b> newly listed
@@ -137,16 +137,16 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
           <table className="na-table">
             <thead>
               <tr>
-                <th className="l">Added</th>
-                <th className="l">Changes</th>
-                <th className="l">Ticker / Company</th>
-                <th>Price</th>
-                <th className="l">Consensus</th>
-                <th>Upside</th>
-                <th>Pulse Score</th>
-                <th className="l">AI Score</th>
-                <th className="l">Sector</th>
-                <th>Mkt Cap</th>
+                <th className="l">Added<Info tip={TIPS.added} label="Added" /></th>
+                <th className="l">What's new<Info tip={TIPS.changes} label="What's new" /></th>
+                <th className="l">Stock</th>
+                <th>Price<Info tip={TIPS.price} label="Price" /></th>
+                <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
+                <th>Upside<Info tip={TIPS.upside} label="Upside" /></th>
+                <th>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></th>
+                <th className="l">AI score<Info tip={TIPS.ai} label="AI score" /></th>
+                <th className="l">Sector<Info tip={TIPS.sector} label="Sector" /></th>
+                <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
               </tr>
             </thead>
             <tbody>
@@ -249,7 +249,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     <td className="l">
                       <AiScore ai={s.ai} air={s.air} />
                     </td>
-                    <td className="na-sec l">{s.sec || "—"}</td>
+                    <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
                     <td className="num">{fmtMc(s.mc)}</td>
                   </tr>
                 );

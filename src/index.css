@@ -2483,3 +2483,36 @@ th.mk, td.mk{padding-left:6px; padding-right:6px}
   .sp-meta .metaline{align-items:flex-start}
 }
 .tablebox th.mk{text-align:center}
+
+/* ============================================================
+   ONE LOOK ACROSS PAGES (Stocks, Best, New, Watchlist)
+   - one heading style: body font, sentence case, no italic accent word
+   - column / metric labels in sentence case, no tracking, same size and colour
+   - company and sector names wrap instead of being cut with "…"
+   - form controls use the page font
+   ============================================================ */
+button, input, select, textarea{font-family:inherit}
+.bob-masthead{margin:4px 0 14px}
+.bob-title{font-family:var(--f-body) !important; font-size:clamp(24px,2.4vw,30px) !important; font-weight:700 !important;
+  line-height:1.15; letter-spacing:-.015em; color:var(--ink); margin:0 0 4px}
+.bob-title .em{font-style:normal !important; font-weight:inherit !important; color:inherit !important}
+.bob-dek{font-size:15px; color:var(--muted); margin:0 0 8px; max-width:70ch}
+.bob-counts b{color:var(--ink)}
+.bob-sechdr h2{font-family:var(--f-body); font-size:19px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:6px}
+.bob-eyebrow{display:none}
+/* labels: sentence case everywhere */
+.bob-k, .bob-sec, .sp-sec, .fg-lbl, .na-table th, .wl-table th, thead th{
+  text-transform:none !important; letter-spacing:0 !important}
+.na-table th, .wl-table th, thead th{font-family:var(--f-body); font-size:12px; font-weight:600; color:var(--muted)}
+.bob-k{font-size:12px; font-weight:600; color:var(--muted); display:inline-flex; align-items:center; gap:3px; white-space:normal}
+.bob-sec{font-size:12px; font-weight:500; white-space:normal; text-align:right; max-width:50%}
+.na-table th .info, .wl-table th .info{margin-left:4px}
+/* names wrap rather than truncate */
+td .co, .co, .bob-co, .na-sec, td.sec{white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  overflow-wrap:break-word; max-width:none}
+.bob-co{display:block}
+/* same table chrome on New and Watchlist as on Stocks */
+.na-wrap, .wl-wrap{border:1px solid var(--line); border-radius:var(--r-card); background:var(--panel)}
+.na-table th, .wl-table th{background:var(--panel-2); border-bottom:1px solid var(--line)}
+.na-table tbody tr:hover td, .wl-table tbody tr:hover td{background:var(--panel-2)}
+.na-list{text-transform:none !important; letter-spacing:0 !important}

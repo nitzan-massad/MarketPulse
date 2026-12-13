@@ -563,6 +563,11 @@ export default function App() {
         <p className="empty" role="status">Loading stocks…</p>
       ) : nav === "table" ? (
         <>
+          <header className="bob-masthead page-head">
+            <h2 className="bob-title">Stocks</h2>
+            <p className="bob-dek">US stocks ranked by what analysts, our Pulse Score and AI expect next.</p>
+          </header>
+
           <Toolbar
             sectors={sectors}
             sectorsExc={sectorsExc}
