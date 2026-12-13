@@ -1,48 +1,5 @@
 [
   {
-    "ts": "2026-10-09T23:59:32.382Z",
-    "date": "2026-10-09",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 30,
-      "descriptor": 1,
-      "image": 1
-    },
-    "measuredNeurons": 1274.97,
-    "estimatedNeurons": 57.6,
-    "totalNeurons": 1332.57,
-    "publishedCount": 1,
-    "stageMs": {
-      "writer": 10241,
-      "descriptor": 681,
-      "image": 7974,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 30,
-      "used": 1,
-      "outscored": 1,
-      "rejected": 28
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 28
-    },
-    "hookOutcomes": {
-      "record": {
-        "attempted": 2,
-        "published": 0
-      },
-      "steady": {
-        "attempted": 2,
-        "published": 0
-      },
-      "contrarian": {
-        "attempted": 2,
-        "published": 1
-      }
-    }
-  },
-  {
     "ts": "2026-10-10T03:28:35.392Z",
     "date": "2026-10-10",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9519,6 +9476,58 @@
       },
       "surprise": {
         "attempted": 1,
+        "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-13T07:48:28.108Z",
+    "date": "2026-12-13",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 45,
+      "descriptor": 0,
+      "image": 1
+    },
+    "measuredNeurons": 1876.4,
+    "estimatedNeurons": 57.6,
+    "totalNeurons": 1934,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 13963,
+      "descriptor": 0,
+      "image": 2009,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 45,
+      "used": 2,
+      "outscored": 1,
+      "rejected": 42
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 40,
+      "fabricated number": 2
+    },
+    "hookOutcomes": {
+      "record": {
+        "attempted": 2,
+        "published": 0
+      },
+      "newcomer": {
+        "attempted": 2,
+        "published": 0
+      },
+      "contrarian": {
+        "attempted": 2,
+        "published": 0
+      },
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "surprise": {
+        "attempted": 2,
         "published": 1
       }
     }
