@@ -2635,7 +2635,7 @@ body{background:var(--bg)}
 /* ---- "more columns" hint on scrolling tables (ScrollHint) ----
    The table box ends partway through a column (ScrollHint sets --sx-cut), with a short fade,
    so the cut-off column itself says there is more to the right. No button, no text. */
-.sx{position:relative; max-width:var(--sx-cut, 100%)}
+.sx{position:relative}
 .sx-fade{position:absolute; top:0; bottom:0; right:0; width:26px; pointer-events:none; z-index:4;
   background:linear-gradient(to right, rgba(255,255,255,0), color-mix(in srgb, var(--panel) 85%, transparent));
   border-radius:0 var(--r-card) var(--r-card) 0; opacity:0; transition:opacity .2s}

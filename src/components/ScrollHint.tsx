@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Wraps a horizontally scrolling table box (its one child) and shows that there is more to
-// the right by ending the box partway through a column: the half-visible column is the hint.
-// Width math only — the table, its columns and its scrolling are untouched.
-const MIN_PEEK = 36; // px of the cut column that must show, so it reads as "cut", not "ends"
-const MIN_HIDE = 24; // px of it that must stay hidden
+// the right: the box keeps its full width, and the table is stretched a little (its fixed
+// column widths grow in proportion) so the right edge lands partway through a column.
+// The half-visible column is the hint; a short fade softens the edge.
+const SHOW = 0.68; // share of the edge column left visible (cells are mostly right-aligned)
+const MAX_STRETCH = 1.35; // never widen the columns by more than this
 
 export default function ScrollHint({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
@@ -13,34 +14,26 @@ export default function ScrollHint({ children }: { children: ReactNode }) {
   useEffect(() => {
     const sx = outer.current;
     const box = sx?.firstElementChild as HTMLElement | null;
-    const host = sx?.parentElement;
-    if (!sx || !box || !host) return;
+    if (!sx || !box) return;
 
     const measure = () => {
-      // the width the box would have uncut (its parent's layout decides it, not ours)
-      sx.style.removeProperty("--sx-cut");
-      const avail = sx.getBoundingClientRect().width;
-      const ths = [...box.querySelectorAll<HTMLElement>("thead tr:first-child th")];
-      const total = ths.reduce((n, t) => n + t.offsetWidth, 0);
-      if (!ths.length || total <= avail + 4) {
-        return;
+      const table = box.querySelector("table");
+      if (!table) return;
+      table.style.removeProperty("min-width"); // natural widths first
+      const avail = box.clientWidth;
+      const ws = [...box.querySelectorAll<HTMLElement>("thead tr:first-child th")].map((t) => t.offsetWidth);
+      const total = ws.reduce((n, w) => n + w, 0);
+      if (!ws.length || total <= avail + 4) return;
+      // the column whose SHOW-point sits closest before the edge, stretched onto it
+      let s = 0, f = 1;
+      for (const w of ws) {
+        const point = s + w * SHOW;
+        if (point > avail) break;
+        f = avail / point;
+        s += w;
       }
-      // natural column edges; pick a box width that lands mid-column
-      let acc = 0, prev = 0, w = avail;
-      for (const t of ths) {
-        const cw = t.offsetWidth;
-        if (acc + cw > avail) {
-          const peek = avail - acc;
-          if (peek >= MIN_PEEK && peek <= cw - MIN_HIDE) w = avail;
-          else if (peek < MIN_PEEK) w = acc - prev * 0.45; // pull back into the previous column
-          else w = acc + cw * 0.5;
-          break;
-        }
-        prev = cw;
-        acc += cw;
-      }
-      w = Math.round(Math.min(avail, w));
-      sx.style.setProperty("--sx-cut", `${w}px`);
+      f = Math.min(f, MAX_STRETCH);
+      if (f > 1.001) table.style.minWidth = `${Math.round(total * f)}px`;
     };
     const edge = () => {
       const r = box.scrollWidth - box.clientWidth - box.scrollLeft > 4;
@@ -49,16 +42,14 @@ export default function ScrollHint({ children }: { children: ReactNode }) {
     const all = () => { measure(); edge(); };
     all();
     box.addEventListener("scroll", edge, { passive: true });
-    // widths only: re-measure when the page width changes or rows arrive (New / Watchlist
-    // load after mount). Our own --sx-cut write changes the box width too, so skip that echo.
-    let lastHost = -1, lastRows = -1;
+    // re-measure when the box width changes or rows arrive; ignore our own table resize
+    let lastW = -1, lastRows = -1;
     const ro = new ResizeObserver(() => {
-      const hw = host.clientWidth, rows = box.querySelectorAll("tr").length;
-      if (hw === lastHost && rows === lastRows) return edge();
-      lastHost = hw; lastRows = rows;
+      const w = box.clientWidth, rows = box.querySelectorAll("tr").length;
+      if (w === lastW && rows === lastRows) return edge();
+      lastW = w; lastRows = rows;
       all();
     });
-    ro.observe(host);
     ro.observe(box);
     return () => {
       box.removeEventListener("scroll", edge);
