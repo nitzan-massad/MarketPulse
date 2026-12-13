@@ -21,6 +21,8 @@ interface WatchlistProps {
   user: User | null;
   syncReady: boolean;
   onSignInClick: () => void;
+  /** Takes the user to the stock lists, from the empty state. */
+  onBrowse: () => void;
   marks: Record<string, MarkEntry>;
   onMark: (t: string, v: Mark) => void;
   onReorder: (from: number, to: number) => void;
@@ -121,6 +123,7 @@ export default function Watchlist({
   user,
   syncReady,
   onSignInClick,
+  onBrowse,
   marks,
   onMark,
   onReorder,
@@ -145,6 +148,8 @@ export default function Watchlist({
         <p className="bob-dek">
           {watchlist.length === 1 ? "1 stock" : `${watchlist.length} stocks`} you follow. We alert you when a price moves 5% or more.
         </p>
+        {/* Signed out with an empty list: the card below makes the case, so no second sign-in row */}
+        {(user || !syncReady || watchlist.length > 0) && (
         <div className="wl-sync">
           {!syncReady ? (
             <span className="wl-syncnote">This device only — cloud sync isn't set up yet.</span>
@@ -154,20 +159,45 @@ export default function Watchlist({
               <b>{user.email ?? user.displayName ?? "your account"}</b>
             </span>
           ) : (
-            <span className="wl-syncnote">
-              Track stocks across your devices —
-              <button type="button" className="wl-authbtn primary" onClick={onSignInClick}>
-                Sign in to sync
-              </button>
-            </span>
+            <div className="wl-banner">
+              <div>
+                <b>Save your list and get alerts</b>
+                <small>Sign in so your stars follow you to every device.</small>
+              </div>
+              <button type="button" className="wl-authbtn primary" onClick={onSignInClick}>Sign in</button>
+            </div>
           )}
         </div>
+        )}
       </header>
 
       {watchlist.length === 0 ? (
-        <div className="bob-empty wl-empty">
-          <div className="wl-empty-h">Start your watchlist</div>
-          <p>Tap the ☆ next to any stock to follow it here. We'll alert you when its price moves 5% or more.</p>
+        <div className="bob-empty wl-empty wl-pitch">
+          <svg className="wl-bell" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <div className="wl-empty-h">Never miss a big move</div>
+          <ul className="wl-how">
+            <li>
+              <b>Star</b> any stock with{" "}
+              <svg className="wl-star" viewBox="0 0 24 24" aria-label="the star">
+                <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+              </svg>
+            </li>
+            <li>We watch its price <b>all day</b></li>
+            <li>You get an alert when it moves <b>5% or more</b></li>
+          </ul>
+          <div className="wl-cta">
+            {syncReady && !user ? (
+              <>
+                <button type="button" className="wl-btn pri" onClick={onSignInClick}>Sign in to start</button>
+                <button type="button" className="wl-btn sec" onClick={onBrowse}>Browse top stocks</button>
+              </>
+            ) : (
+              <button type="button" className="wl-btn pri" onClick={onBrowse}>Browse top stocks</button>
+            )}
+          </div>
+          {syncReady && !user && <small className="wl-fine">Free. Your list syncs across your devices.</small>}
         </div>
       ) : (
         <ScrollHint>

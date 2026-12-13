@@ -2799,3 +2799,34 @@ th.go{padding:0 !important}
 .fg-dvaxis{margin-left:136px}
 .sp-top .sp-logo.mp-lockup{gap:0; align-items:flex-end; font-size:23px; line-height:.74}
 .sp-top .mp-lockup .logomark{color:var(--side); margin-right:1px !important}
+/* Watchlist empty state (W1): the benefit, three lines on how, one clear button */
+.wl-pitch{display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 20px; border:1.5px dashed var(--line); border-radius:14px; background:var(--panel)}
+.wl-bell{width:30px; height:30px; fill:none; stroke:var(--side, #0F3D3E); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; margin-bottom:6px}
+.wl-pitch .wl-empty-h{font-size:21px; font-weight:800; color:var(--ink); margin:0 0 12px}
+.wl-how{list-style:none; padding:0; margin:0 0 20px; display:grid; gap:7px; text-align:left; color:var(--muted); font-size:15px}
+.wl-how b{color:var(--ink)}
+.wl-star{width:15px; height:15px; vertical-align:-2px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round}
+.wl-cta{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+.wl-btn{appearance:none; font:inherit; font-weight:700; font-size:15px; border-radius:999px; padding:11px 24px; cursor:pointer}
+.wl-btn.pri{background:var(--side, #0F3D3E); color:#fff; border:0}
+.wl-btn.pri:hover{filter:brightness(1.15)}
+.wl-btn.sec{background:var(--bg); color:var(--side, #0F3D3E); border:1px solid var(--line)}
+.wl-fine{display:block; margin-top:10px; color:var(--muted); font-size:13px}
+/* signed out with stocks: a tidy bar, button at the end, not mid-sentence */
+.wl-banner{display:flex; align-items:center; gap:14px; padding:11px 14px; border-radius:12px; background:color-mix(in srgb, var(--side, #0F3D3E) 7%, var(--bg)); border:1px solid color-mix(in srgb, var(--side, #0F3D3E) 16%, transparent); max-width:620px}
+.wl-banner div{flex:1}
+.wl-banner b{display:block; font-size:14.5px; color:var(--ink)}
+.wl-banner small{display:block; color:var(--muted); font-size:13px}
+.wl-banner .wl-authbtn{flex:none; margin:0}
+/* New (N2): one "What happened" cell, in words */
+.na-table td.na-what{min-width:270px; max-width:340px; white-space:normal; line-height:1.4}
+.na-tag{display:inline-block; font-size:11.5px; font-weight:800; padding:2px 9px; border-radius:999px; margin-bottom:4px}
+.na-tag.rate{background:#E3EEF9; color:#1E5AA8}
+.na-tag.add{background:#E3F5EC; color:#137A4B}
+.na-what .na-line{display:block; font-size:13.5px; color:var(--ink)}
+.na-what .na-line s{color:var(--muted)}
+.na-what .na-since{color:var(--muted); font-size:12.5px}
+.na-what .up{color:var(--up, #137A4B)} .na-what .dn, .na-what .down{color:var(--down, #B42318)}
+.na-what .na-meta{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+.na-table th.na-whath{min-width:290px; width:290px}
+.na-table td.na-what{min-width:290px; width:290px}

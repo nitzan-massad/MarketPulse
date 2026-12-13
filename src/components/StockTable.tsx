@@ -12,8 +12,8 @@ import { warmChart } from "../warmChart";
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _mk: 88, _tk: 164, sec: 120, px: 84, chg: 96, con: 128,
-  pt: 120, up: 96, ss: 122, ai: 140, mc: 140, _go: 30,
+  _mk: 88, _tk: 164, sec: 120, px: 92, chg: 100, con: 142,
+  pt: 130, up: 104, ss: 132, ai: 140, mc: 154, _go: 30,
 };
 
 interface StockTableProps {
@@ -119,7 +119,8 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     const startX = e.clientX;
     const startW = th.offsetWidth;
     const move = (ev: PointerEvent) => {
-      const w = Math.max(56, startW + (ev.clientX - startX));
+      // never narrower than the default, which is sized so the header title fits whole
+      const w = Math.max(DEFAULT_W[key] ?? 56, startW + (ev.clientX - startX));
       setWidths((prev) => ({ ...prev, [key]: w }));
     };
     const up = () => {
@@ -162,7 +163,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   key={c.k}
                   className={`${c.cls || ""} ${sorted ? "sorted" : ""}`}
                   data-k={c.k}
-                  style={{ width: widths[c.k] ?? DEFAULT_W[c.k] }}
+                  style={{ width: Math.max(widths[c.k] ?? 0, DEFAULT_W[c.k] ?? 0) || undefined }}
                   onClick={c.sortable ? () => onSort(c.k) : undefined}
                 >
                   {c.l}

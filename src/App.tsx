@@ -652,6 +652,7 @@ export default function App() {
           user={user}
           syncReady={syncReady}
           onSignInClick={() => promptSignIn("watchlist")}
+          onBrowse={() => handleNav("table")}
           marks={marks}
           onMark={requestMark}
           onReorder={(from, to) => {

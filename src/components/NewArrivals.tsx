@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import ScrollHint from "./ScrollHint";
 import { useEffect, useMemo, useState } from "react";
 import { reviewKey } from "../reviewAlerts";
@@ -22,6 +23,20 @@ const fmtDate = (iso: string): string => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
 };
+
+/** Why a stock joined a list, in plain words with its own numbers (list keys from the pipeline:
+ *  u = the 120 biggest analyst upsides, s = the 120 best Pulse Scores, a = top 10% AI score). */
+function joinReason(k: string, s: Stock): ReactNode {
+  if (k === "u")
+    return s.up != null ? (
+      <>Analysts' average target{s.pt != null ? <> ({fmtPx(s.pt)})</> : null} is <b className="up">{Math.round(s.up).toLocaleString()}%</b> above today's price, one of the biggest gaps we track.</>
+    ) : (
+      <>One of the biggest gaps between analysts' target and the price.</>
+    );
+  if (k === "s") return <>Pulse Score <b>{s.ss ?? "—"}/10</b>, among the 120 highest.</>;
+  if (k === "a") return <>AI score <b>{s.ai ?? "—"}</b>, in the top 10% of the stocks we track.</>;
+  return LIST_LABEL[k] ?? k;
+}
 
 interface Change {
   k: string;
@@ -119,14 +134,14 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
   return (
     <div className="bob">
       <header className="bob-masthead">
-        <h2 className="bob-title">New stocks</h2>
-        <p className="bob-dek">Stocks added to our lists or newly reviewed by analysts in the last {NEW_WINDOW_DAYS} days.</p>
+        <h2 className="bob-title">What's new</h2>
+        <p className="bob-dek">New analyst ratings, and stocks that just joined our lists, from the last {NEW_WINDOW_DAYS} days.</p>
         <div className="bob-counts">
           <span>
-            <b>{items.filter((x) => x.info && !x.review).length}</b> newly listed
+            <b>{items.filter((x) => x.review).length}</b> new analyst ratings
           </span>
           <span>
-            <b>{items.filter((x) => x.review).length}</b> with a fresh review
+            <b>{items.filter((x) => x.info && !x.review).length}</b> joined our lists
           </span>
         </div>
       </header>
@@ -139,8 +154,6 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
           <table className="na-table">
             <thead>
               <tr>
-                <th className="l">Added<Info tip={TIPS.added} label="Added" /></th>
-                <th className="l">What's new<Info tip={TIPS.changes} label="What's new" /></th>
                 <th className="l">Stock</th>
                 <th>Price<Info tip={TIPS.price} label="Price" /></th>
                 <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
@@ -149,6 +162,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                 <th className="l">AI score<Info tip={TIPS.ai} label="AI score" /></th>
                 <th className="l">Sector<Info tip={TIPS.sector} label="Sector" /></th>
                 <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
+                <th className="l na-whath">What happened<Info tip={TIPS.changes} label="What happened" /></th>
                 <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
               </tr>
             </thead>
@@ -164,67 +178,6 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     {...warmChart(s.t)}
                     onClick={() => (review ? onOpenReview(s, listStocks, reviewKey(review)) : onOpen(s, listStocks))}
                   >
-                    <td className="na-added">
-                      {review ? (
-                        <>
-                          <span className="na-pill rev">
-                            <span className="na-pd" aria-hidden="true" />
-                            <span className="na-pt">review</span>
-                          </span>
-                          <span className="na-date">{fmtDate(review.d)}</span>
-                        </>
-                      ) : info ? (
-                        <>
-                          <span className={`na-pill ${info.daysAgo <= 2 ? "" : "old"}`}>
-                            <span className="na-pd" aria-hidden="true" />
-                            <span className="na-pt">{agoLabel(info.daysAgo, info.hoursAgo)}</span>
-                          </span>
-                          <span className="na-date">{fmtDate(info.date)}</span>
-                        </>
-                      ) : null}
-                    </td>
-                    <td className="na-chg l">
-                      {review ? (
-                        <div className="na-rev">
-                          <span className="na-revan">
-                            <b>{review.n || "—"}</b>
-                            {review.f ? <small> · {review.f}</small> : null}
-                          </span>
-                          <span className="na-revpt">
-                            {review.opt != null && (
-                              <>
-                                <span className="o">{fmtPx(review.opt)}</span>
-                                <span className="a">→</span>
-                              </>
-                            )}
-                            <span className={raised ? "up" : "dn"}>{fmtPx(review.pt)}</span>
-                          </span>
-                        </div>
-                      ) : (
-                        <>
-                          {(lists.length > 0 || chg.length === 0) && (
-                            <div className="na-chgline">
-                              {lists.map((k) => (
-                                <span key={k} className={`na-list ${k}`}>{LIST_LABEL[k] ?? k}</span>
-                              ))}
-                              {chg.length === 0 && (
-                                <span className="na-new">
-                                  <span className="na-newdot" aria-hidden="true" />New
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          {chg.map((c, i) => (
-                            <div className="na-chgrow" key={i}>
-                              <span className="na-chgk">{c.k}</span>
-                              <span className="na-chip">{c.o}</span>
-                              <span className="na-arr">→</span>
-                              <span className={c.dir ? `na-chip n ${c.dir}` : "na-chip n"}>{c.n}</span>
-                            </div>
-                          ))}
-                        </>
-                      )}
-                    </td>
                     <td className="tk">
                       <div className="tk-inner">
                         <div className="tk-main">
@@ -253,6 +206,40 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     </td>
                     <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
                     <td className="num">{fmtMc(s.mc)}</td>
+                    <td className="na-what l">
+                      {review ? (
+                        <>
+                          <span className="na-tag rate">New analyst rating</span>
+                          <span className="na-line">
+                            {review.r && <b className={`na-r ${/sell/i.test(review.r) ? "dn" : /buy/i.test(review.r) ? "up" : ""}`}>{review.r}</b>}
+                            {review.pt != null && (
+                              review.opt != null && review.opt !== review.pt ? (
+                                <>{review.r ? ", " : ""}target {raised ? "raised" : "cut"} <s>{fmtPx(review.opt)}</s> → <b className={raised ? "up" : "dn"}>{fmtPx(review.pt)}</b></>
+                              ) : (
+                                <>{review.r ? ", " : ""}target <b>{fmtPx(review.pt)}</b></>
+                              )
+                            )}
+                          </span>
+                          <small className="na-meta">
+                            {[review.n, review.f].filter(Boolean).join(", ") || "Analyst"} · {fmtDate(review.d)}
+                          </small>
+                        </>
+                      ) : info ? (
+                        <>
+                          <span className="na-tag add">Joined our lists</span>
+                          {lists.length === 0 && <span className="na-line">Added to the stocks we track.</span>}
+                          {lists.map((k) => (
+                            <span className="na-line" key={k}>{joinReason(k, s)}</span>
+                          ))}
+                          {chg.map((c, i) => (
+                            <span className="na-line na-since" key={i}>
+                              {c.k} since then: {c.o} → <b className={c.dir ?? ""}>{c.n}</b>
+                            </span>
+                          ))}
+                          <small className="na-meta">Joined {fmtDate(info.date)} · {agoLabel(info.daysAgo, info.hoursAgo)}</small>
+                        </>
+                      ) : null}
+                    </td>
                     <td className="mk c">
                       <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </td>
