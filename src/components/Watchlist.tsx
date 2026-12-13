@@ -249,7 +249,7 @@ export default function Watchlist({
                         </span>
                         <div className="co">{s.n || ""}</div>
                       </div>
-                      <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                      <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </div>
                   </td>
                   <td className="num"><LivePx t={s.t} px={s.px} /></td>

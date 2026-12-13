@@ -126,6 +126,8 @@ interface Props {
   compact?: boolean;
   /** for the compact trigger's accessible name ("Rate SOC") */
   ticker?: string;
+  /** both thumbs in one split pill, icons only, with a hover note on what each does */
+  split?: boolean;
 }
 
 interface Burst { x: number; y: number; dir: Mark; anim: number; k: number }
@@ -133,12 +135,13 @@ interface Burst { x: number; y: number; dir: Mark; anim: number; k: number }
 // Thumbs-up/down "read & liked it" control. Both thumb slots and a date line are
 // ALWAYS rendered (the unpicked thumb is only made invisible in row mode, never
 // removed), so pressing colours + dates in place without any layout jump.
-export default function ThumbMark({ mark, onMark, both, compact, ticker }: Props) {
+export default function ThumbMark({ mark, onMark, both, compact, ticker, split }: Props) {
   const v = mark?.v;
   const [burst, setBurst] = useState<Burst | null>(null);
   const kRef = useRef(0);
   const trig = useRef<HTMLButtonElement>(null);
   const [pop, setPop] = useState<{ left: number; top: number } | null>(null);
+  const [tip, setTip] = useState<{ which: Mark; x: number; y: number; below: boolean } | null>(null);
   useEffect(() => {
     if (!pop) return;
     const close = (e: Event) => {
@@ -209,6 +212,52 @@ export default function ThumbMark({ mark, onMark, both, compact, ticker }: Props
       </div>,
       document.body,
     );
+
+  if (split) {
+    // what pressing does, in plain words; once set, when you did it and how to undo
+    const tipText = (which: Mark) => {
+      const word = which === "up" ? "Like" : "Dislike";
+      if (v === which && mark) return `You ${which === "up" ? "liked" : "disliked"} ${ticker ?? "this stock"} on ${fmtMarkDate(mark.d)}. Click again to remove it.`;
+      return `${word} ${ticker ?? "this stock"}: a private note for you. Only you see it, and you can filter the table by it.`;
+    };
+    const showTip = (which: Mark, el: HTMLElement) => {
+      if (!matchMedia("(hover: hover)").matches) return; // phones: no hover, the press says it
+      const r = el.getBoundingClientRect();
+      const below = r.top < 90;
+      setTip({ which, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below });
+    };
+    const btn = (which: Mark, icon: React.ReactNode) => (
+      <button
+        type="button"
+        className={`tmk-sb ${which} ${v === which ? "on" : ""}`}
+        aria-label={`${which === "up" ? "Like" : "Dislike"} ${ticker ?? "this stock"}`}
+        aria-pressed={v === which}
+        aria-describedby={tip?.which === which ? "tmk-tip" : undefined}
+        onClick={(e) => { setTip(null); press(which, e); }}
+        onMouseEnter={(e) => showTip(which, e.currentTarget)}
+        onMouseLeave={() => setTip(null)}
+        onFocus={(e) => showTip(which, e.currentTarget)}
+        onBlur={() => setTip(null)}
+      >
+        {icon}
+        <TapSwitch />
+      </button>
+    );
+    return (
+      <span className={`tmk-split ${v ?? ""}`} onClick={(e) => e.stopPropagation()}>
+        {btn("up", UP)}
+        {btn("down", DOWN)}
+        {tip &&
+          createPortal(
+            <div id="tmk-tip" role="tooltip" className={`tmk-tip${tip.below ? " below" : ""}`} style={{ left: tip.x, top: tip.y }}>
+              {tipText(tip.which)}
+            </div>,
+            document.body,
+          )}
+        {overlay}
+      </span>
+    );
+  }
 
   if (compact) {
     const pick = (which: Mark, label: string, icon: React.ReactNode) => (

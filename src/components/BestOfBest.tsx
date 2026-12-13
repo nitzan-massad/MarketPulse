@@ -57,7 +57,7 @@ export function Card({
           {badge}
           <span className="pk-co">{s.n || ""}</span>
         </div>
-        <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+        <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
       </div>
 
       <div className="pk-hero">

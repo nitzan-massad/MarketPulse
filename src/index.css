@@ -2724,3 +2724,23 @@ body{background:var(--bg)}
 .sp-topbell{display:flex; align-items:center; margin-left:8px}
 @media(min-width:641px){ .page-head, .bob-masthead{padding-right:104px} }
 @media(max-width:640px){ .sp-topbell{margin-left:6px} }
+
+/* thumbs: one split pill, both always visible; the picked half takes its colour */
+.tmk-split{display:inline-flex; align-items:stretch; flex:none; border:1px solid var(--line); border-radius:999px;
+  background:var(--panel); overflow:hidden; vertical-align:middle}
+.tmk-sb{appearance:none; position:relative; border:0; background:none; cursor:pointer; width:34px; height:28px;
+  display:grid; place-items:center; color:#8A9893; transition:background .15s, color .15s}
+.tmk-sb + .tmk-sb{border-left:1px solid var(--line)}
+.tmk-sb svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round}
+.tmk-sb:hover{background:var(--panel-2); color:var(--ink)}
+.tmk-sb.up.on{background:var(--up-soft); color:var(--green)}
+.tmk-sb.down.on{background:var(--down-soft); color:var(--red)}
+.tmk-sb.on svg{fill:currentColor; fill-opacity:.18}
+.tmk-sb:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
+.mkm-titlebar .tmk-split{margin-left:2px}
+.tmk-tip{position:fixed; z-index:200; transform:translate(-50%, -100%); max-width:240px; padding:7px 10px; border-radius:8px;
+  background:var(--ink); color:#fff; font:500 12px/1.4 var(--f-body); text-align:center; pointer-events:none;
+  box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.tmk-tip.below{transform:translate(-50%, 0)}
+@media(max-width:640px){ th.mk{width:86px !important} }
+th.mk, td.mk{text-align:center}

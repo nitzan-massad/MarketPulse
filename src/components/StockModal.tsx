@@ -1176,7 +1176,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               <TapSwitch />
             </button>
           )}
-          {!chromeOff && <ThumbMark mark={mark} onMark={onMark} both />}
+          {!chromeOff && <ThumbMark split ticker={stock.t} mark={mark} onMark={onMark} />}
           {!chromeOff && marketOpen() && <div className="mkm-live">LIVE</div>}
           {!chromeOff && <ShareButton what={stock.t} onShare={share.onShare} />}
           {/* every card draws its × so SHARE doesn't shift as a card lands; Escape is still bound
