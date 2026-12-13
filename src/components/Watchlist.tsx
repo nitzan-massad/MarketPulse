@@ -7,7 +7,7 @@ import { useStocks } from "../stocks";
 import type { Stock } from "../types";
 import { fmtMc, stubStock, TIPS } from "../lib";
 import Info from "./Info";
-import { aiTone, Chip, ConsPill, UpBar } from "./StockTable";
+import { aiTone, Chip, ConsPill, MiniSplit, UpBar } from "./StockTable";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
 import { LivePx } from "../LivePx";
@@ -286,8 +286,9 @@ export default function Watchlist({
                   <td className="num">
                     <UpBar up={s.up} />
                   </td>
-                  <td className="l">
+                  <td className="con-cell">
                     <ConsPill con={s.con} />
+                    <MiniSplit b={s.b} h={s.h} s={s.s} />
                   </td>
                   <td className="ctr">
                     <Chip v={s.ss} />

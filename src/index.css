@@ -2830,3 +2830,13 @@ th.go{padding:0 !important}
 .na-what .na-meta{display:block; color:var(--muted); font-size:12px; margin-top:2px}
 .na-table th.na-whath{min-width:290px; width:290px}
 .na-table td.na-what{min-width:290px; width:290px}
+/* Analyst rating (R2): the pill, then "5 Buy · 2 Hold" under it, both on the left */
+td.con-cell{text-align:left}
+td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:var(--muted); white-space:nowrap; font-family:var(--f-body)}
+/* Every table reads left to right: headers and values start at the column's left edge,
+   so a short number no longer sits far from its neighbour. Icon-only columns keep centre. */
+.tablewrap thead th, .tablewrap tbody td,
+.na-table th, .na-table td,
+.wl-table th, .wl-table td{text-align:left}
+.tablewrap th.mk, .tablewrap td.mk, .na-table .mk, .wl-table .mk,
+.tablewrap td.go, .tablewrap th[data-k="_go"]{text-align:center}

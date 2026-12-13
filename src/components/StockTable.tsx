@@ -51,15 +51,12 @@ export function ConsPill({ con }: { con: string | null }) {
   return <span className={`pill ${consClass(con)}`}>{consLabel(con)}</span>;
 }
 
-/** Buy/hold/sell split as a thin bar (counts stay in the tooltip). */
+/** Buy/hold/sell split in words under the pill ("5 Buy · 2 Hold"): a bare bar left people
+ *  guessing what it measured. Nothing when no analyst covers the stock. */
 export function MiniSplit({ b, h, s }: { b: number; h: number; s: number }) {
-  return (
-    <div className="mini-split" role="img" aria-label={`${b} buy, ${h} hold, ${s} sell`} title={`${b} buy · ${h} hold · ${s} sell`}>
-      {b > 0 && <i className="b" style={{ flex: b }} />}
-      {h > 0 && <i className="h" style={{ flex: h }} />}
-      {s > 0 && <i className="s" style={{ flex: s }} />}
-    </div>
-  );
+  const parts = [b && `${b} Buy`, h && `${h} Hold`, s && `${s} Sell`].filter(Boolean) as string[];
+  if (!parts.length) return null;
+  return <small className="con-split" title={`${b + h + s} analysts`}>{parts.join(" · ")}</small>;
 }
 
 /** AI rating text -> tag tone (Outperform pos, Underperform neg, else mid). */
