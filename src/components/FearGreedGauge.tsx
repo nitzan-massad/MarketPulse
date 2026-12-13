@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import data from "../data/feargreed.json";
 import { panelTarget } from "../share";
 import { useShare } from "../useShare";
@@ -143,8 +144,11 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
       </button>
       <Info tip={TIPS.mood} label="market mood" />
 
-      {open && <div className="fg-scrim" aria-hidden="true" />}
-      {open && (
+      {/* Portaled to <body>: on a phone the side panel is a hidden drawer, so a popup inside it
+          never showed when opened from the top-bar chip, and the panel's light-on-dark colours
+          bled into it (the big number went white on white). */}
+      {open && createPortal(<>
+      <div className="fg-scrim" aria-hidden="true" />
         <div
           className="fg-pop"
           id={panelId}
@@ -257,7 +261,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
 
           {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}
         </div>
-      )}
+      </>, document.body)}
     </div>
   );
 }

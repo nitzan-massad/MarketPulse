@@ -2917,3 +2917,8 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
   .sp-top .search-ico, .sp-top .nb-bell, .sp-top .acct-top{width:34px}
   .mood-chip{padding:0 6px 0 4px}
 }
+/* the Open-in button sits on the right of the stock window footer, on every screen */
+.mkm-foot{display:flex !important; justify-content:flex-end !important}
+/* Pulse Score chip: a touch bigger, easier to read at a glance */
+.chip{font-size:15px; height:28px; padding:0 7px}
+.chip small{font-size:11.5px}
