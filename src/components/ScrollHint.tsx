@@ -1,55 +1,75 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-// Wraps a horizontally scrolling table box (its one child) and shows that there is more
-// to see: a soft fade and a "more" arrow on the side that still has hidden columns.
-// The arrow scrolls the table by most of its visible width.
+// Wraps a horizontally scrolling table box (its one child) and shows that there is more to
+// the right by ending the box partway through a column: the half-visible column is the hint.
+// Width math only — the table, its columns and its scrolling are untouched.
+const MIN_PEEK = 36; // px of the cut column that must show, so it reads as "cut", not "ends"
+const MIN_HIDE = 24; // px of it that must stay hidden
+
 export default function ScrollHint({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ l: false, r: false });
+  const [more, setMore] = useState(false);
 
   useEffect(() => {
-    const box = outer.current?.firstElementChild as HTMLElement | null;
-    if (!box) return;
-    const update = () => {
-      const max = box.scrollWidth - box.clientWidth;
-      const l = box.scrollLeft > 4;
-      const r = max - box.scrollLeft > 4;
-      setEdge((e) => (e.l === l && e.r === r ? e : { l, r }));
+    const sx = outer.current;
+    const box = sx?.firstElementChild as HTMLElement | null;
+    const host = sx?.parentElement;
+    if (!sx || !box || !host) return;
+
+    const measure = () => {
+      // the width the box would have uncut (its parent's layout decides it, not ours)
+      sx.style.removeProperty("--sx-cut");
+      const avail = sx.getBoundingClientRect().width;
+      const ths = [...box.querySelectorAll<HTMLElement>("thead tr:first-child th")];
+      const total = ths.reduce((n, t) => n + t.offsetWidth, 0);
+      if (!ths.length || total <= avail + 4) {
+        return;
+      }
+      // natural column edges; pick a box width that lands mid-column
+      let acc = 0, prev = 0, w = avail;
+      for (const t of ths) {
+        const cw = t.offsetWidth;
+        if (acc + cw > avail) {
+          const peek = avail - acc;
+          if (peek >= MIN_PEEK && peek <= cw - MIN_HIDE) w = avail;
+          else if (peek < MIN_PEEK) w = acc - prev * 0.45; // pull back into the previous column
+          else w = acc + cw * 0.5;
+          break;
+        }
+        prev = cw;
+        acc += cw;
+      }
+      w = Math.round(Math.min(avail, w));
+      sx.style.setProperty("--sx-cut", `${w}px`);
     };
-    update();
-    box.addEventListener("scroll", update, { passive: true });
-    const ro = new ResizeObserver(update);
+    const edge = () => {
+      const r = box.scrollWidth - box.clientWidth - box.scrollLeft > 4;
+      setMore((m) => (m === r ? m : r));
+    };
+    const all = () => { measure(); edge(); };
+    all();
+    box.addEventListener("scroll", edge, { passive: true });
+    // widths only: re-measure when the page width changes or rows arrive (New / Watchlist
+    // load after mount). Our own --sx-cut write changes the box width too, so skip that echo.
+    let lastHost = -1, lastRows = -1;
+    const ro = new ResizeObserver(() => {
+      const hw = host.clientWidth, rows = box.querySelectorAll("tr").length;
+      if (hw === lastHost && rows === lastRows) return edge();
+      lastHost = hw; lastRows = rows;
+      all();
+    });
+    ro.observe(host);
     ro.observe(box);
-    if (box.firstElementChild) ro.observe(box.firstElementChild);
     return () => {
-      box.removeEventListener("scroll", update);
+      box.removeEventListener("scroll", edge);
       ro.disconnect();
     };
   }, []);
 
-  const go = (dir: 1 | -1) => {
-    const box = outer.current?.firstElementChild as HTMLElement | null;
-    if (!box) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box.scrollBy({ left: dir * box.clientWidth * 0.7, behavior: reduce ? "auto" : "smooth" });
-  };
-
   return (
-    <div className={`sx${edge.l ? " sx-l" : ""}${edge.r ? " sx-r" : ""}`} ref={outer}>
+    <div className={`sx${more ? " sx-r" : ""}`} ref={outer}>
       {children}
-      <span className="sx-fade sx-fade-l" aria-hidden="true" />
-      <span className="sx-fade sx-fade-r" aria-hidden="true" />
-      <span className="sx-rail sx-rail-l">
-      <button type="button" className="sx-btn sx-btn-l" aria-label="Show earlier columns" tabIndex={edge.l ? 0 : -1} onClick={() => go(-1)}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
-      </button>
-      </span>
-      <span className="sx-rail sx-rail-r">
-      <button type="button" className="sx-btn sx-btn-r" aria-label="Show more columns" tabIndex={edge.r ? 0 : -1} onClick={() => go(1)}>
-        <span className="sx-more">More</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
-      </button>
-      </span>
+      <span className="sx-fade" aria-hidden="true" />
     </div>
   );
 }
