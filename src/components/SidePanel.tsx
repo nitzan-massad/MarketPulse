@@ -94,6 +94,7 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
           </svg>
         </button>
         <span className="sp-logo" id="title">Market <span className="em">Pulse</span></span>
+        <div className="sp-topsearch">{search}</div>
       </div>
       {open && <div className="sp-dim" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`sp${open ? " open" : ""}`} aria-label="Menu">
@@ -102,14 +103,13 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
           <span className="sp-logo sp-lb">Market <span className="em">Pulse</span></span>
           <button type="button" className="sp-close" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
         </div>
-        <div className="sp-row sp-search">{search}</div>
+        {meta && <div className="sp-meta sp-lb">{meta}</div>}
         <div className="sp-sec"><span className="sp-lb">Browse</span></div>
         <nav className="sp-nav" aria-label="Sections">{BROWSE.map(item)}</nav>
         <div className="sp-sec"><span className="sp-lb">Mine</span></div>
         <nav className="sp-nav" aria-label="Your lists">{MINE.map(item)}</nav>
         <div className="sp-spacer" />
         <div className="sp-row sp-mood">{mood}</div>
-        {meta && <div className="sp-meta sp-lb">{meta}</div>}
         <div className="sp-row sp-acct">
           {account}
           {bell}

@@ -2516,3 +2516,69 @@ td .co, .co, .bob-co, .na-sec, td.sec{white-space:normal !important; overflow:vi
 .na-table th, .wl-table th{background:var(--panel-2); border-bottom:1px solid var(--line)}
 .na-table tbody tr:hover td, .wl-table tbody tr:hover td{background:var(--panel-2)}
 .na-list{text-transform:none !important; letter-spacing:0 !important}
+
+/* ============================================================
+   DESIGN 4 — "Calm Teal"
+   Soft warm-grey ground, white content, deep-teal brand, dark-teal side panel, Manrope.
+   Tokens are overridden here so every existing rule picks them up.
+   ============================================================ */
+:root{
+  --bg:#F5F6F4; --panel:#FFFFFF; --panel-2:#EFF2EF; --line:#E2E6E3;
+  --ink:#1B2624; --muted:#61706C; --faint:#8E9A96;
+  --gold:#0F766E; --gold-soft:#14918A;
+  --green:#15803D; --green-2:#2F9E5B; --red:#B91C1C; --red-2:#A72F22; --amber:#A16207; --teal:#0F766E;
+  --accent-soft:#DDF1EE; --up-soft:#E3F4E8; --down-soft:#FBE9E7; --mid-soft:#FBF1DF;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-logo:"Manrope",system-ui,sans-serif;
+  --side:#0F3D3E; --side-2:#15504F; --side-ink:#FFFFFF; --side-muted:rgba(255,255,255,.66); --side-line:rgba(255,255,255,.12); --mint:#7FD8CB;
+  --t-bg:#FFFFFF; --t-panel:#EFF2EF; --t-line:#E2E6E3; --t-line-2:#E9ECE9;
+  --t-ink:#1B2624; --t-muted:#45524E; --t-faint:#61706C;
+  --t-gold:#0F766E; --t-green:#15803D; --t-red:#B91C1C; --t-teal:#0F766E;
+}
+body{background:var(--bg)}
+/* logo: one word-mark in the body face, "Pulse" in the brand colour */
+.sp-logo, .sp-mark{font-family:var(--f-logo); font-weight:800; letter-spacing:-.02em}
+.sp-logo .em, .sp-mark .em{font-style:normal; color:var(--mint)}
+.sp-top .sp-logo .em{color:var(--gold)}
+/* panel open: just "Market Pulse"; the MP mark is only for the closed rail */
+@media(min-width:641px){
+  .sp:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop)) .sp-mark{display:none}
+}
+/* dark-teal side panel */
+.sp{background:var(--side); border-right-color:var(--side); color:var(--side-ink)}
+.sp-mark, .sp .sp-logo{color:var(--side-ink)}
+.sp-sec{color:var(--side-muted); border-top-color:var(--side-line)}
+.sp-item{color:var(--side-muted)}
+.sp-item:hover{background:rgba(255,255,255,.08); color:var(--side-ink)}
+.sp-item.on{background:rgba(255,255,255,.14); color:var(--side-ink); box-shadow:none}
+.sp-item:focus-visible{outline-color:var(--mint)}
+.sp-close{color:var(--side-muted) !important}
+.sp-meta{color:var(--side-muted); padding:0 4px 6px 10px; margin-top:-4px}
+.sp-meta .metaline, .sp-meta .metaline span{color:var(--side-muted)}
+.sp-meta .metaline b{color:var(--side-ink)}
+.sp-meta .live{color:var(--mint) !important}
+.sp-meta .info{color:var(--side-muted); border-color:currentColor}
+.sp-mood .fg-trigger{background:rgba(255,255,255,.06); border-color:var(--side-line); color:var(--side-ink)}
+.sp-mood .fg-trigger:hover{background:rgba(255,255,255,.12)}
+.sp-mood .fg-name{color:var(--side-muted)}
+.sp-mood .fg-val{color:var(--side-ink)}
+.sp-mood .fg-lbl.ef, .sp-mood .fg-lbl.fe{color:#FFA69B}
+.sp-mood .fg-lbl.gr, .sp-mood .fg-lbl.eg{color:var(--mint)}
+.sp-mood .fg-num{fill:var(--side-ink)}
+.sp .acctbtn{background:#FFFFFF; color:var(--side); border:0}
+.sp .acctbtn:hover{background:var(--mint)}
+.sp .acct-loading{border-color:var(--side-line)}
+/* search lives outside the panel: top-right of the page on desktop, in the top bar on phones */
+.sp-topsearch{margin-left:auto; display:flex; align-items:center}
+@media(min-width:641px){
+  .sp-top{display:flex; position:absolute; top:calc(26px + env(safe-area-inset-top, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); z-index:25}
+  .sp-top .sp-burger, .sp-top .sp-logo{display:none}
+  .page-head, .bob-masthead{padding-right:56px}
+}
+@media(max-width:640px){
+  .sp-top{background:var(--panel)}
+  .sp-top .search-open{right:-6px}
+  .sp-meta{padding-left:4px}
+}
+/* buttons, pills and links follow the brand teal */
+.tab.on .tab-btn small{color:var(--gold)}
