@@ -96,6 +96,7 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
         </button>
         <span className="sp-logo" id="title"><LogoMark size={22} />Market <span className="em">Pulse</span></span>
         <div className="sp-topsearch">{search}</div>
+        {bell && <div className="sp-topbell">{bell}</div>}
       </div>
       {open && <div className="sp-dim" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`sp${open ? " open" : ""}`} aria-label="Menu">
@@ -113,7 +114,6 @@ export default function SidePanel({ nav, onNav, search, mood, bell, account, met
         <div className="sp-row sp-mood">{mood}</div>
         <div className="sp-row sp-acct">
           {account}
-          {bell}
         </div>
       </aside>
     </>

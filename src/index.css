@@ -2720,3 +2720,7 @@ body{background:var(--bg)}
   .sp:not(:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop))) .sp-acct .acctslot{flex:none; width:100%; justify-content:center}
   .sp:not(:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop))) .sp-acct .nb-root{align-self:center}
 }
+/* alerts bell: top-right, just right of search */
+.sp-topbell{display:flex; align-items:center; margin-left:8px}
+@media(min-width:641px){ .page-head, .bob-masthead{padding-right:104px} }
+@media(max-width:640px){ .sp-topbell{margin-left:6px} }
