@@ -112,6 +112,7 @@ export default function App() {
   const [openList, setOpenList] = useState<Stock[]>([]);
   const { list: watchlist, toggle: toggleTrack, reorder: reorderWatchlist, marks, toggleMark, user, authReady, signIn, signOut, ready: syncReady } = useWatchlist();
   const [signInOpen, setSignInOpen] = useState(false);
+  const [signInWhy, setSignInWhy] = useState<"alerts" | null>(null);
   const [likedToast, setLikedToast] = useState<string | null>(null);
   const hideLikedToast = useCallback(() => setLikedToast(null), []);
   const [pendingTrack, setPendingTrack] = useState<string | null>(null);
@@ -194,8 +195,9 @@ export default function App() {
   }
 
   // signed-out user hits the sign-in modal; `trigger` says what sent them (GA4 funnel)
-  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist") {
+  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist" | "bell") {
     track("signin_prompt", { trigger });
+    setSignInWhy(trigger === "bell" ? "alerts" : null);
     setSignInOpen(true);
   }
 
@@ -509,7 +511,17 @@ export default function App() {
         closeKey={openStock?.t ?? ""}
         search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
         mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
-        bell={authReady && user && (
+        bell={authReady && !user && syncReady ? (
+            // signed out: the same bell, empty; it explains alerts and offers sign-in
+            <div className="nb-root">
+              <button className="nb-bell nb-bell-out" type="button" aria-label="Notifications (sign in to get alerts)" title="Notifications" onClick={() => promptSignIn("bell")}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </button>
+            </div>
+          ) : authReady && user && (
             <NotificationBell
               notifications={notif.notifications}
               unreadCount={notif.unreadCount}
@@ -685,6 +697,7 @@ export default function App() {
         <SignInModal
           user={user}
           ticker={pendingTrack ?? pendingMark?.ticker ?? null}
+          why={signInWhy}
           signIn={(id) =>
             signIn(id, pendingTrack ? [pendingTrack] : [], pendingMark ?? undefined).then(() =>
               track("sign_in", { provider: id }),

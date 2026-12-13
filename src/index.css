@@ -2710,3 +2710,13 @@ body{background:var(--bg)}
 .mkm-rg.na .mkm-rg-bar{opacity:.5}
 @media(max-width:640px){ .mkm-sum{gap:8px 14px} .mkm-ranges2{gap:10px 16px} }
 @media(max-width:640px){ .mkm-sum{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 12px} .mkm-sum-it{white-space:normal; flex-wrap:wrap; gap:5px 6px} }
+/* sign-in reasons when opened from the signed-out bell */
+.si-why{list-style:none; margin:4px 0 16px; padding:0; display:grid; gap:7px; text-align:left; font-size:14px; color:var(--muted)}
+.si-why li{position:relative; padding-left:20px}
+.si-why li::before{content:""; position:absolute; left:4px; top:.55em; width:7px; height:7px; border-radius:50%; background:var(--gold)}
+/* closed rail: account and bell stack, each the rail's width */
+@media(min-width:641px){
+  .sp:not(:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop))) .sp-acct{flex-direction:column; align-items:stretch; gap:6px}
+  .sp:not(:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop))) .sp-acct .acctslot{flex:none; width:100%; justify-content:center}
+  .sp:not(:is(:hover, .open, :has(:focus-visible), :has(.fg-pop), :has(.nb-pop))) .sp-acct .nb-root{align-self:center}
+}

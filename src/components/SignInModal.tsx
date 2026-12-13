@@ -42,12 +42,14 @@ interface SignInModalProps {
   user: User | null;
   /** the stock whose ★ / 👍 sent them here, if any */
   ticker?: string | null;
+  /** "alerts": opened from the signed-out bell, so explain what notifications are */
+  why?: "alerts" | null;
   signIn: (id: string) => Promise<void>;
   signOut: () => void;
   onClose: () => void;
 }
 
-export default function SignInModal({ user, ticker, signIn, signOut, onClose }: SignInModalProps) {
+export default function SignInModal({ user, ticker, why, signIn, signOut, onClose }: SignInModalProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -84,7 +86,7 @@ export default function SignInModal({ user, ticker, signIn, signOut, onClose }: 
     >
       <div className="si-modal" role="dialog" aria-modal="true" aria-label="Sign in">
         <CloseButton onClose={onClose} />
-        <div className="si-badge" aria-hidden="true">★</div>
+        <div className="si-badge" aria-hidden="true">{why === "alerts" && !user ? "🔔" : "★"}</div>
 
         {user ? (
           <>
@@ -100,12 +102,20 @@ export default function SignInModal({ user, ticker, signIn, signOut, onClose }: 
           </>
         ) : (
           <>
-            <h3>{ticker ? `Save ${ticker} to your watchlist` : "Sign in free"}</h3>
+            <h3>{ticker ? `Save ${ticker} to your watchlist` : why === "alerts" ? "Get alerts on your stocks" : "Sign in free"}</h3>
+            {why === "alerts" && !ticker ? (
+              <ul className="si-why">
+                <li>A stock on your watchlist moves 5% up or down</li>
+                <li>Analysts post a new rating on one of your stocks</li>
+                <li>A stock you asked us to track is ready to view</li>
+              </ul>
+            ) : (
             <p>
               {ticker
                 ? "Sign in free to keep your picks and get alerts when the price moves 5%."
                 : "Keep your watchlist and likes on every device, and get alerts when a stock moves 5%."}
             </p>
+            )}
             <div className="si-provs">
               {AUTH_PROVIDERS.map((p) => (
                 <button
