@@ -41,7 +41,7 @@ export const TIPS = {
   added: "When the stock joined our lists, or got its latest analyst review.",
   changes: "What's new: an analyst review (and how the price target moved) or the list the stock joined.",
   yours: "Your own 👍 or 👎 on the stock. Only you see it, and you can filter the table by it.",
-  crown: "Strong Buy from analysts, a perfect Pulse Score of 10, and an AI score in the top 10%, all at once.",
+  crown: "The strongest picks: analysts rate them Strong Buy, the Pulse Score is a perfect 10, and the AI score is in the top 10% of all stocks.",
   tabAnalyst: "Stocks with the biggest gap between today's price and the analysts' target.",
   tabPulse: "Stocks ranked by Pulse Score, highest first.",
   tabAi: "Stocks ranked by the AI score, highest first.",

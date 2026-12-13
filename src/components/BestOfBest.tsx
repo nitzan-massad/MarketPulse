@@ -18,19 +18,6 @@ interface BestOfBestProps {
   onMark: (t: string, v: Mark) => void;
 }
 
-function UpBar({ up }: { up: number | null }) {
-  if (up == null) return <span className="dash">—</span>;
-  const neg = up < 0;
-  const val = (up > 0 ? "+" : "") + up.toFixed(up >= 100 ? 0 : 1) + "%";
-  return (
-    <div className="bob-up">
-      <span className={`bob-upval${neg ? " neg" : ""}`}>
-        {val}
-      </span>
-    </div>
-  );
-}
-
 export function Card({
   s,
   onOpen,
@@ -47,12 +34,13 @@ export function Card({
   onMark: (t: string, v: Mark) => void;
 }) {
   const mv = marks[s.t]?.v;
+  const up = s.up == null ? null : (s.up > 0 ? "+" : "") + s.up.toFixed(Math.abs(s.up) >= 100 ? 0 : 1) + "%";
   return (
     // a div (not button) so the thumb buttons can nest inside; still fully clickable
     <div
       role="button"
       tabIndex={0}
-      className={`bob-card ${crown ? "crown" : ""}`}
+      className={`pk-card${crown ? " crown" : ""}`}
       {...warmChart(s.t)}
       onClick={() => onOpen(s)}
       onKeyDown={(e) => {
@@ -63,60 +51,63 @@ export function Card({
       }}
       aria-label={`Open ${s.t} — ${s.n} detail`}
     >
-      <div className="bob-card-head">
-        <div className="bob-ident">
-          {crown && <span className="bob-star" aria-hidden="true">★</span>}
-          <span className={`bob-tk ${mv === "up" ? "mk-up" : mv === "down" ? "mk-down" : ""}`}>{s.t}</span>
+      <div className="pk-top">
+        <div className="pk-id">
+          <span className={`pk-tk${mv === "up" ? " mk-up" : mv === "down" ? " mk-down" : ""}`}>{s.t}</span>
           {badge}
-          <span className="bob-co">{s.n || ""}</span>
-          <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+          <span className="pk-co">{s.n || ""}</span>
         </div>
-        <span className="bob-sec">{s.sec ? secLabel(s.sec) : "—"}</span>
+        <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
       </div>
 
-      <div className="bob-metrics">
-        <div className="bob-m">
-          <span className="bob-k">Price<Info tip={TIPS.price} label="Price" /></span>
-          <span className="bob-v mono"><LivePx t={s.t} px={s.px} track /></span>
+      <div className="pk-hero">
+        <div>
+          <div className="pk-px"><LivePx t={s.t} px={s.px} track /></div>
+          <div className="pk-lab">Price</div>
         </div>
-        <div className="bob-m">
-          <span className="bob-k">Upside<Info tip={TIPS.upside} label="Upside" /></span>
-          <UpBar up={s.up} />
-        </div>
-        <div className="bob-m">
-          <span className="bob-k">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></span>
-          <span className="bob-v">
-            <ConsPill con={s.con} />
-            <span className="bob-dist">
-              {s.b}·{s.h}·{s.s}
-            </span>
-          </span>
-        </div>
-        <div className="bob-m">
-          <span className="bob-k">Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></span>
-          <span className="bob-v">
-            <Chip v={s.ss} />
-          </span>
-        </div>
-        <div className="bob-m">
-          <span className="bob-k">AI score<Info tip={TIPS.ai} label="AI score" /></span>
-          <span className="bob-v">
-            {s.ai == null ? (
-              <span className="dash">—</span>
-            ) : (
-              <span className="bob-ai">
-                {s.ai}
-                {s.air ? <span className={`tag ${aiTone(s.air)}`}>{s.air}</span> : null}
-              </span>
-            )}
-          </span>
-        </div>
-        <div className="bob-m">
-          <span className="bob-k">Company value<Info tip={TIPS.mc} label="Company value" /></span>
-          <span className="bob-v mono">{fmtMc(s.mc)}</span>
+        <div className="pk-upw">
+          <div className={`pk-up${s.up != null && s.up < 0 ? " neg" : ""}`}>{up ?? "—"}</div>
+          <div className="pk-lab">Upside to target</div>
         </div>
       </div>
+
+      <div className="pk-badges">
+        <div className="pk-b">
+          <span className="pk-bl">Analysts</span>
+          <ConsPill con={s.con} />
+        </div>
+        <div className="pk-b">
+          <span className="pk-bl">Pulse Score</span>
+          <Chip v={s.ss} />
+        </div>
+        <div className="pk-b">
+          <span className="pk-bl">AI score</span>
+          {s.ai == null ? (
+            <span className="dash">—</span>
+          ) : (
+            <span className={`pk-ai ${aiTone(s.air)}`}>{s.ai}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="pk-foot">
+        <span>{s.sec ? secLabel(s.sec) : "—"}</span>
+        <span>{fmtMc(s.mc)} company value</span>
+      </div>
     </div>
+  );
+}
+
+/** One line under the page heading that explains every number on a card. */
+function Legend() {
+  return (
+    <p className="pk-legend">
+      <span>Upside<Info tip={TIPS.upside} label="Upside" /></span>
+      <span>Analysts<Info tip={TIPS.rating} label="Analyst rating" /></span>
+      <span>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></span>
+      <span>AI score<Info tip={TIPS.ai} label="AI score" /></span>
+      <span>Company value<Info tip={TIPS.mc} label="Company value" /></span>
+    </p>
   );
 }
 
@@ -153,22 +144,23 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
         </p>
         <div className="bob-counts">
           <span>
-            <b>{crown.length}</b> Triple Crown
+            <b>{crown.length}</b> where all three agree
           </span>
           <span className="dot">·</span>
           <span>
             <b>{alsoSs10.length}</b> more with a perfect Pulse Score
           </span>
         </div>
+        <Legend />
       </header>
 
       <section className="bob-section crown-section">
         <div className="bob-sechdr">
           <h2>
-            <span className="bob-star" aria-hidden="true">★</span> Triple Crown
-            <Info tip={TIPS.crown} label="Triple Crown" />
+            All three agree
+            <Info tip={TIPS.crown} label="All three agree" />
           </h2>
-          <p>Strong Buy, Pulse Score 10 and a top-10% AI score, all at once.</p>
+          <p>Analysts say Strong Buy, the Pulse Score is a perfect 10, and the AI score is in the top 10%.</p>
         </div>
         {crown.length === 0 ? (
           <div className="bob-empty">No names currently clear all three bars.</div>
