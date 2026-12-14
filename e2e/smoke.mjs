@@ -147,8 +147,18 @@ const waitFetch = (p) => {
 };
 
 const bodyRows = () => page.locator("tbody#body tr.row-open");
-const firstTickers = async (n = 5) => (await page.locator("tbody#body tr.row-open .sym").allTextContents()).slice(0, n);
-const nav = (label) => page.locator("nav.nav-bottom button.nav-tab", { hasText: label }).click();
+// a row's ticker button also holds a "›" glyph: keep only the symbol
+const symOf = (text) => text.replace(/›/g, "").trim();
+const firstTickers = async (n = 5) => (await page.locator("tbody#body tr.row-open .sym").allTextContents()).slice(0, n).map(symOf);
+// side panel section buttons (desktop icon rail; each carries its label as title)
+// The rail widens over the page while hovered, so move the pointer off it afterwards, as a person would.
+async function goTo(p, label) {
+  await p.locator(`aside.sp button.sp-item[title="${label}"]`).click();
+  await p.mouse.move(1300, 450);
+}
+const nav = (label) => goTo(page, label);
+// "N stocks" line above the table
+const tableCount = async (p = page) => Number(await p.locator(".table-count b").textContent());
 async function openFilters() {
   const d = page.locator("details.filters");
   if (!(await d.evaluate((el) => el.open))) await d.locator("summary .filters-title").click();
@@ -167,8 +177,9 @@ try {
   console.log(`e2e smoke @ ${BASE}  (rich=${RICH.t}, off-universe=${OFF}, watch=${WL})`);
   await page.goto(BASE + "/", { waitUntil: "load" });
 
-  await step("page loads, header + table render", async () => {
-    await page.locator("h1#title").waitFor();
+  await step("page loads, side panel + table render", async () => {
+    await page.locator("aside.sp").waitFor();
+    await page.locator("#title").waitFor({ state: "attached" });
     await bodyRows().first().waitFor({ timeout: 15000 });
     assert.match(await page.title(), /Market Pulse/);
   });
@@ -183,7 +194,7 @@ try {
     const poolN = Number(await page.locator("#poolN").textContent());
     assert.ok(Math.abs(poolN - STOCKS.length) <= 5, `poolN ${poolN} vs stocks.json ${STOCKS.length}`);
     // default view is filtered to Strong Buy; rows rendered == the "matches" counter
-    const cnt = Number(await page.locator("#cnt").textContent());
+    const cnt = await tableCount();
     assert.equal(await bodyRows().count(), cnt);
     const strong = STOCKS.filter((s) => s.con === "StrongBuy").length;
     assert.ok(Math.abs(cnt - strong) <= 5, `Strong Buy rows ${cnt} vs stocks.json ${strong}`);
@@ -219,14 +230,14 @@ try {
     assert.ok(Math.abs(big - expected) <= 5, `$10B rows ${big} vs data ${expected}`);
     await page.locator("button.filter-reset").click();
     // reset goes back to the view default (Strong Buy)
-    assert.equal(await bodyRows().count(), Number(await page.locator("#cnt").textContent()));
+    assert.equal(await bodyRows().count(), await tableCount());
   });
 
-  await step("AI Outlook view tab renders and re-sorts", async () => {
-    await page.locator('.tab[data-v="ai"]', { hasText: "AI Outlook" }).click();
+  await step("AI view tab renders and re-sorts", async () => {
+    await page.locator('#tabs button[data-v="ai"]', { hasText: "Top AI picks" }).click();
     await page.locator('th[data-k="ai"].sorted').waitFor();
     assert.ok((await bodyRows().count()) > 0);
-    await page.locator('.tab[data-v="analyst"]').click();
+    await page.locator('#tabs button[data-v="analyst"]').click();
   });
 
   await step("search finds a ticker and opens its modal", async () => {
@@ -242,17 +253,18 @@ try {
     assert.equal((await bb).status(), 200, "bullbear fetch");
   });
 
-  await step("StockModal shows Pulse Score, AI rating and Upside/Risks", async () => {
+  await step("StockModal shows Pulse Score, AI score/recommendation and Upside and risks", async () => {
     const m = page.locator(".mkm-modal").first();
-    const cell = (k) => m.locator(".mkm-cell", { has: page.locator(".k", { hasText: new RegExp(`^${k}$`) }) }).first();
+    // each metric label carries an (i) button named after it: a stable handle on the cell
+    const cell = (k) => m.locator(".mkm-cell", { has: page.locator(`.k button.info[aria-label="What is ${k}?"]`) }).first();
     assert.match(await cell("Pulse Score").locator(".v").innerText(), new RegExp(`^${RICH.ss}\\s*/10`));
-    assert.match(await cell("AI Score").locator(".v").innerText(), new RegExp(`^${RICH.ai}\\s*/100`));
-    assert.equal((await cell("AI Rating").locator(".v").innerText()).trim(), RICH.air);
+    assert.match(await cell("AI score").locator(".v").innerText(), new RegExp(`^${RICH.ai}\\s*/100`));
+    assert.equal((await cell("AI recommendation").locator(".v").innerText()).trim(), RICH.air);
     const bb = m.locator(".mkm-bb");
-    assert.match(await bb.locator(".mkm-bbhdr").textContent(), /Upside, Risks/); // innerText is CSS-uppercased
-    await bb.locator(".mkm-bbtabs button", { hasText: "Upside" }).waitFor();
+    assert.match(await bb.locator(".mkm-bbhdr").textContent(), /Upside and risks/); // innerText may be CSS-cased
+    await bb.locator(".mkm-bbtabs button", { hasText: "Why it could go up" }).waitFor();
     assert.ok((await bb.locator(".mkm-bbpt").count()) > 0, "no Upside points listed");
-    await bb.locator(".mkm-bbtabs button", { hasText: "Risks" }).click();
+    await bb.locator(".mkm-bbtabs button", { hasText: "What could go wrong" }).click();
     assert.ok((await bb.locator(".mkm-bbpt .t.bear").count()) > 0, "no Risks points listed");
   });
 
@@ -271,17 +283,17 @@ try {
     await closeModal();
     await nav("Best");
     await page.locator(".bob-title", { hasText: "Best" }).waitFor();
-    const cards = await page.locator(".bob-grid .bob-tk").count();
+    const cards = await page.locator(".bob-grid .pk-card").count();
     const empties = await page.locator(".bob-empty").count();
     assert.ok(cards + empties >= 2, "neither cards nor empty states in Best");
-    assert.match(await page.locator(".bob-dek").innerText(), /Pulse Score 10 · AI Outlook/);
+    assert.match(await page.locator(".bob-dek").innerText(), /analysts, Pulse Score and AI score/);
   });
 
   await step("New Arrivals renders and fetches reviews-recent.json", async () => {
     await closeModal();
     const rv = okFetches.has("/reviews-recent.json") ? null : waitFetch("/reviews-recent.json");
     await nav("New");
-    await page.locator(".bob-title", { hasText: "Arrivals" }).waitFor();
+    await page.locator(".bob-title", { hasText: "What's new" }).waitFor();
     if (rv) await rv;
     assert.equal(okFetches.get("/reviews-recent.json"), 200, "reviews-recent.json fetch");
     assert.ok((await page.locator(".na-table tbody tr").count()) + (await page.locator(".bob-empty").count()) > 0);
@@ -290,9 +302,9 @@ try {
   await step("watchlist: add from table, shows in Watchlist, remove", async () => {
     await closeModal();
     await nav("Watchlist");
-    await page.locator(".bob-title", { hasText: "list" }).waitFor();
+    await page.locator(".bob-title", { hasText: "Watchlist" }).waitFor();
     assert.match(await page.locator(".wl-sync").innerText(), /Synced as/, "DEV_AUTH user not signed in");
-    await page.locator(".bob-empty", { hasText: "No tracked stocks" }).waitFor();
+    await page.locator(".bob-empty.wl-empty").waitFor();
 
     await nav("Stocks");
     await page.locator(`button.wl-star[aria-label="Add ${WL} to watchlist"]`).click();
@@ -302,10 +314,10 @@ try {
     await nav("Watchlist");
     await page.locator(".wl-table tbody tr", { hasText: WL }).waitFor();
     assert.equal(await page.locator(".wl-table tbody tr").count(), 1);
-    assert.match(await page.locator(".bob-eyebrow").textContent(), /Tracking · 1/);
+    assert.match(await page.locator(".bob-dek").textContent(), /^1 stock you follow/);
 
     await page.locator(".wl-table tbody tr", { hasText: WL }).locator(`button[aria-label="Remove ${WL} from watchlist"]`).click();
-    await page.locator(".bob-empty", { hasText: "No tracked stocks" }).waitFor();
+    await page.locator(".bob-empty.wl-empty").waitFor();
     assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem("mp_watchlist"))), []);
   });
 
@@ -394,7 +406,7 @@ try {
     const { p } = await freshPage();
     const path = () => { const u = new URL(p.url()); return u.pathname + u.search + u.hash; };
     try {
-      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await goTo(p, "Watchlist");
       await p.waitForFunction(() => location.pathname === "/watch");
       await p.goBack();
       await p.waitForFunction(() => location.pathname === "/");
@@ -406,7 +418,7 @@ try {
 
       await p.locator("tbody#body tr.row-open").first().click();
       await p.locator(".mkm-modal #mkm-sym").first().waitFor();
-      const t = (await p.locator("tbody#body tr.row-open").first().locator(".sym").textContent()).trim();
+      const t = symOf(await p.locator("tbody#body tr.row-open").first().locator(".sym").textContent());
       assert.equal(path(), `/s/${t}`);
       const depth = await p.evaluate(() => history.length);
       await p.goBack();
@@ -427,10 +439,13 @@ try {
       assert.equal(await p.evaluate(() => history.length), depth, "closing left extra history entries");
       assert.equal(await p.locator(".mkm-modal").count(), 0);
 
-      // the Fear & Greed panel: open pushes #!feargreed, tapping a row while it is open closes
-      // it AND opens the stock in one gesture — the stock must stay open with its own URL
+      // the market mood panel: open pushes #!feargreed. It now sits over a scrim, so a press
+      // outside only closes it; opening a stock right after, before the panel's Back has
+      // landed, must leave the stock open with its own URL
       await p.locator("button.fg-trigger").click();
       await p.waitForFunction(() => location.hash === "#!feargreed");
+      await p.mouse.click(1380, 880); // the scrim, clear of the panel
+      await p.locator(".fg-pop").waitFor({ state: "detached" });
       await p.locator("tbody#body tr.row-open").nth(1).click();
       await p.locator(".mkm-modal #mkm-sym").first().waitFor();
       await p.waitForFunction(() => location.pathname.startsWith("/s/") && !location.hash);
@@ -439,10 +454,10 @@ try {
       await p.keyboard.press("Escape");
       await p.waitForFunction(() => location.pathname === "/" && !location.hash);
 
-      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await goTo(p, "Watchlist");
       await p.waitForFunction(() => location.pathname === "/watch");
       await p.reload({ waitUntil: "load" });
-      await p.locator(".bob-eyebrow, .wl-table, .bob-empty").first().waitFor({ timeout: 15000 });
+      await p.locator(".wl-table, .bob-empty").first().waitFor({ timeout: 15000 });
       assert.equal(path(), "/watch");
 
       // a modal opened from a link closes onto its page by replacing the URL
@@ -513,13 +528,15 @@ try {
     }
   });
 
-  // ---- haptics: each chosen button vibrates with its pattern (Android path), the LIVE badge
-  // and a signed-out press do not, and with no vibrate API (iPhone) a hidden switch is toggled.
+  // ---- haptics: each chosen button vibrates with its pattern (Android path), a signed-out
+  // press does not, and with no vibrate API (iPhone) a hidden switch is toggled.
   // Patterns mirror src/haptics.ts PATTERNS.
   const H = { light: 10, medium: 20, success: [12, 60, 12], warning: [30, 50, 30] };
   const NOTIF = { id: "e2e-n1", type: "price", ticker: WL, dir: "up", since: 6, at: Date.now(), read: false };
-  const hitsSwitch = (loc) =>
-    loc.evaluate((b) => {
+  // the table now scrolls sideways (thumbs are its last column): bring the button on screen first,
+  // as a tap would, or elementFromPoint has nothing to hit
+  const hitsSwitch = async (loc) =>
+    (await loc.scrollIntoViewIfNeeded(), loc).evaluate((b) => {
       const r = b.getBoundingClientRect();
       return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className === "tap-sw";
     });
@@ -560,17 +577,17 @@ try {
   await step("haptics: thumb set = success, clear = light", async () => {
     const p = await hapticsPage();
     try {
-      const up = p.locator("tbody#body tr.row-open").first().locator("button.tmk-b.up");
+      const up = p.locator("tbody#body tr.row-open").first().locator("button.tmk-sb.up");
       await up.click();
-      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-b.up")?.getAttribute("aria-pressed") === "true");
+      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-sb.up")?.getAttribute("aria-pressed") === "true");
       assert.deepEqual(await vib(p), [H.success]);
       await up.click();
-      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-b.up")?.getAttribute("aria-pressed") === "false");
+      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-sb.up")?.getAttribute("aria-pressed") === "false");
       assert.deepEqual(await vib(p), [H.light]);
     } finally { await p.close(); }
   });
 
-  await step("haptics: Reset filters = medium; LIVE badge = none", async () => {
+  await step("haptics: Reset filters = medium", async () => {
     const p = await hapticsPage();
     try {
       const d = p.locator("details.filters");
@@ -579,9 +596,6 @@ try {
       assert.deepEqual(await vib(p), [], "a plain filter press must not vibrate");
       await p.locator("button.filter-reset").click();
       assert.deepEqual(await vib(p), [H.medium]);
-      await p.locator("button.livebadge").click();
-      await p.locator("button.livebadge").click();
-      assert.deepEqual(await vib(p), [], "LIVE badge was excluded");
     } finally { await p.close(); }
   });
 
@@ -589,12 +603,12 @@ try {
     const p = await hapticsPage();
     try {
       const rows = p.locator("tbody#body tr.row-open");
-      const t1 = (await rows.nth(0).locator(".sym").textContent()).trim();
-      const t2 = (await rows.nth(1).locator(".sym").textContent()).trim();
+      const t1 = symOf(await rows.nth(0).locator(".sym").textContent());
+      const t2 = symOf(await rows.nth(1).locator(".sym").textContent());
       await star(p, t1, false).click();
       await star(p, t2, false).click();
       await vib(p);
-      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await goTo(p, "Watchlist");
       const wrows = p.locator(".wl-table tbody tr");
       await wrows.nth(1).waitFor();
       const before = await p.evaluate(() => localStorage.getItem("mp_watchlist"));
@@ -655,14 +669,14 @@ try {
   await step("haptics: sign out = medium, signed-out star = none, sign in = success", async () => {
     const p = await hapticsPage();
     try {
-      await p.locator("button.acctchip").click();
+      await p.locator("button.acctchip.acct-top").click();
       await p.locator("button.si-out").click();
       assert.deepEqual(await vib(p), [H.medium]);
       await star(p, WL, false).click(); // signed out: opens sign-in instead of starring
       await p.locator("button.si-prov").first().waitFor();
       assert.deepEqual(await vib(p), [], "signed-out star must not vibrate");
       await p.locator("button.si-prov").first().click();
-      await p.locator("button.acctchip").waitFor();
+      await p.locator("button.acctchip.acct-top").waitFor();
       assert.deepEqual(await vib(p), [H.success]);
     } finally { await p.close(); }
   });
@@ -692,10 +706,10 @@ try {
       assert.deepEqual(await vib(p), [], "no vibrate calls on iPhone");
 
       // thumbs: one press = one mark (a double fire would set and clear it)
-      const up = p.locator("tbody#body tr.row-open").first().locator("button.tmk-b.up");
+      const up = p.locator("tbody#body tr.row-open").first().locator("button.tmk-sb.up");
       assert.ok(await hitsSwitch(up), "thumb tap misses the switch");
       await up.click();
-      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-b.up")?.getAttribute("aria-pressed") === "true");
+      await p.waitForFunction(() => document.querySelector("tbody#body tr.row-open button.tmk-sb.up")?.getAttribute("aria-pressed") === "true");
 
       // Reset sits inside <summary> and unmounts on its own click: resets once, panel stays open
       const d = p.locator("details.filters");
@@ -709,9 +723,10 @@ try {
       assert.ok((await p.locator("tbody#body tr.row-open").count()) > narrowed, "Reset did not clear the cap filter");
 
       // Watchlist remove star unmounts its row: exactly one ticker leaves
-      const t2 = (await p.locator("tbody#body tr.row-open").nth(1).locator(".sym").textContent()).trim();
+      // any other visible ticker (row order follows the data snapshot, so WL may sit at row 1)
+      const t2 = (await p.locator("tbody#body tr.row-open .sym").allTextContents()).map(symOf).find((t) => t !== WL);
       await star(p, t2, false).click();
-      await p.locator("nav.nav-bottom button.nav-tab", { hasText: "Watchlist" }).click();
+      await goTo(p, "Watchlist");
       const wrow = p.locator(".wl-table tbody tr", { hasText: WL });
       await wrow.waitFor();
       const rm = wrow.locator("button.wl-star");
@@ -747,7 +762,7 @@ try {
       await p.keyboard.press("Escape");
 
       // sign out, then a sign-in provider button: each lands on its switch and acts once
-      await p.locator("button.acctchip").click();
+      await p.locator("button.acctchip.acct-top").click();
       const out = p.locator("button.si-out");
       assert.ok(await hitsSwitch(out), "Sign out tap misses the switch");
       await out.click();
@@ -756,7 +771,7 @@ try {
       const prov = p.locator("button.si-prov").first();
       assert.ok(await hitsSwitch(prov), "sign-in button tap misses the switch");
       await prov.click();
-      await p.locator("button.acctchip").waitFor();
+      await p.locator("button.acctchip.acct-top").waitFor();
     } finally { await p.close(); }
   });
 
