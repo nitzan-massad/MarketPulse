@@ -83,6 +83,7 @@ export default function NotificationBell({
     setDragY(0);
   }
   const savedScroll = useRef(0);
+  const swallowClick = useRef(false);
 
   // reopen without re-marking: the session's "new" dots and scroll position are kept
   useEffect(() => {
@@ -96,18 +97,21 @@ export default function NotificationBell({
     if (!open) return;
     // A stock modal opened from a notification sits on top of the panel; clicks and Escape
     // inside it belong to the modal, and closing it lands back here with the panel still open.
+    // Capture phase: runs before the modal's own mousedown closes it. The click that follows
+    // that mousedown lands on .nb-scrim once the modal is gone, so it is swallowed too.
     const modalUp = () => !!document.querySelector(".mkm-scrim");
     const onDoc = (e: MouseEvent) => {
-      if (modalUp()) return;
+      swallowClick.current = modalUp();
+      if (swallowClick.current) return;
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !modalUp()) setOpen(false);
     };
-    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("mousedown", onDoc, true);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("mousedown", onDoc, true);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -251,7 +255,7 @@ export default function NotificationBell({
 
   return (
     <div className="nb-root" ref={rootRef}>
-      {open && <div className="nb-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
+      {open && <div className="nb-scrim" aria-hidden="true" onClick={() => (swallowClick.current ? (swallowClick.current = false) : setOpen(false))} />}
       <button
         className="nb-bell"
         type="button"

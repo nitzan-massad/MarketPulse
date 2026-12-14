@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import TapSwitch from "./TapSwitch";
 import { createPortal } from "react-dom";
 import { easternNow, type EasternNow, fmtMin, marketOpen, nearestIndex, sessionSlice } from "../chartSession";
-import { fetchForecasts, type Forecast } from "../forecasts";
+import { fetchForecasts, peekForecasts, type Forecast } from "../forecasts";
 import { trackedPayload, useTrackedRev } from "../stocks";
 import sectorPe from "../data/sectors.json";
 import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
@@ -656,13 +656,15 @@ interface StockCardProps {
   openView?: TickerView | null;
   onViewClosed?: () => void;
   onReviewsClosed?: () => void;
+  fcSticky?: boolean; // the ratings list was open on the previous stock: open it here too
+  onFcSticky?: (v: boolean) => void;
   onReviewsUnavailable?: () => void;
   /** The card the user is actually looking at. The off-screen two still fetch — that is the
    *  whole point of mounting them — but they take no keyboard and open no overlay. */
   active: boolean;
 }
 
-function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, user, onRequestTrack, confirming, onConfirmDone, mark, onMark, onPrev, onNext, highlightReviews, openView, onViewClosed, onReviewsClosed, onReviewsUnavailable, active }: StockCardProps) {
+function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, user, onRequestTrack, confirming, onConfirmDone, mark, onMark, onPrev, onNext, highlightReviews, openView, onViewClosed, onReviewsClosed, onReviewsUnavailable, active, fcSticky, onFcSticky }: StockCardProps) {
   const [range, setRange] = useState<RangeId>(DEFAULT_RANGE);
   // this ticker's "Get analyst data" (internally: track request) entry: changes when CI publishes it, re-running the loads below
   const trackedRev = useTrackedRev(stock.t);
@@ -706,6 +708,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const [fcFor, setFcFor] = useState<string | null>(null);
   const fcState = fcFor !== stock.t ? "loading" : forecasts ? "ok" : "none";
   const [fcOpen, setFcOpen] = useState(false);
+  const fcStickyRef = useRef(fcSticky);
+  fcStickyRef.current = fcSticky;
+  const fcSwap = useRef(false); // opened by a swipe, not a click: no entrance animation
   const [cardUp, setCardUp] = useState(false); // stock card raised over its open forecasts; closing it goes back to them
   const [peOpen, setPeOpen] = useState(false);
   // CI's verdict for this ticker: a chart file, still being prepared, or no P/E history at all
@@ -728,8 +733,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   // `/s/TSM/fc` -> `/s/TSM`: closing the list leaves the stock card (and its own link) under it
   const closeFc = useCallback(() => {
     setFcOpen(false);
+    onFcSticky?.(false);
     onViewClosed?.();
-  }, [onViewClosed]);
+  }, [onViewClosed, onFcSticky]);
   const [hotKeys, setHotKeys] = useState<Set<string>>(() => new Set()); // review rows to glow, from a notification
   const [pinKeys, setPinKeys] = useState<Set<string>>(() => new Set()); // same rows, first within their date while that view is open
   const highlightDone = useRef<string[] | null>(null);
@@ -787,13 +793,46 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
         else onClose();
         return;
       }
-      if (fcOpen || peOpen) return; // don't page the underlying stock while an overlay is up
+      if (peOpen) return; // don't page the underlying stock while the P/E chart is up
       if (e.key === "ArrowLeft" && onPrev) onPrev();
       else if (e.key === "ArrowRight" && onNext) onNext();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [active, onClose, fcOpen, cardUp, peOpen, closePe, closeFc, onPrev, onNext]);
+
+  // The ratings list covers the swipe track, so it pages stocks itself: a sideways trackpad
+  // swipe or finger swipe. One page per gesture (trackpad inertia keeps firing wheel events).
+  const touch0 = useRef<{ x: number; y: number } | null>(null);
+  const page = (dx: number) => (dx > 0 ? onNext : onPrev)?.();
+  const scrollsSideways = (t: EventTarget, stop: Element) => {
+    for (let el = t as Element | null; el && el !== stop; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1) return true;
+    return false;
+  };
+  const pageGestures = {
+    onWheel: (e: React.WheelEvent<HTMLDivElement>) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || scrollsSideways(e.target, e.currentTarget)) return;
+      const w = fcWheel;
+      if (e.timeStamp - w.last > 200) Object.assign(w, { acc: 0, fired: false }); // a new gesture
+      w.last = e.timeStamp;
+      w.acc += e.deltaX;
+      if (!w.fired && Math.abs(w.acc) > 60) {
+        w.fired = true;
+        page(w.acc);
+      }
+    },
+    onTouchStart: (e: React.TouchEvent<HTMLDivElement>) => {
+      const t = e.touches[0];
+      touch0.current = e.touches.length === 1 && !scrollsSideways(e.target, e.currentTarget) ? { x: t.clientX, y: t.clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => {
+      const s = touch0.current, t = e.changedTouches[0];
+      touch0.current = null;
+      if (!s) return;
+      const dx = s.x - t.clientX, dy = s.y - t.clientY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) page(dx);
+    },
+  };
 
   // fetch quote + metric on open (per ticker, cached). Gated on `active`: the neighbours
   // render immediately from the snapshot row and only reach for the network once you land
@@ -824,16 +863,21 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     };
   }, [stock.t, active]);
 
-  // fetch Upside / Risks snapshot + reset the panel/description on ticker change
-  useEffect(() => {
+  // fetch Upside / Risks snapshot + reset the panel/description on ticker change.
+  // Layout effect: on a swipe with the ratings list open, the cached list for the new stock is
+  // restored and shown before paint, so the list never blinks out between stocks.
+  useLayoutEffect(() => {
     let cancelled = false;
+    const cached = active ? peekForecasts(stock.t) : undefined;
+    const swap = !!(fcStickyRef.current && cached);
     setBb(null);
     setBbTab("bull");
     setBbOpen(new Set());
     setDescOpen(false);
-    setForecasts(null);
-    setFcFor(null);
-    setFcOpen(false);
+    setForecasts(cached ?? null);
+    setFcFor(cached !== undefined ? stock.t : null);
+    setFcOpen(swap);
+    fcSwap.current = swap;
     setCardUp(false);
     setPeOpen(false);
     setLiveDesc(null);
@@ -863,6 +907,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   useEffect(() => {
     if (active && openView === "pe") setPeOpen(true);
   }, [active, openView, stock.t]);
+  // swiped with the ratings list open: open it on this stock too, once its list loads
+  useEffect(() => {
+    if (!active || !fcSticky || fcState !== "ok" || fcOpen) return;
+    fcSwap.current = true;
+    setFcOpen(true);
+  }, [active, fcSticky, fcState, stock.t]); // eslint-disable-line react-hooks/exhaustive-deps
   // `/s/TSM/fc` waits for the list: opening it early would leave an invisible overlay that eats
   // Escape and paging. A stock with no forecasts drops the view and stays on its card.
   useEffect(() => {
@@ -879,6 +929,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     if (highlightDone.current === highlightReviews) return;
     highlightDone.current = highlightReviews;
     setFcOpen(true);
+    onFcSticky?.(true); // swiping on from here keeps the list open, like "See all"
     fcFromHighlight.current = true;
     // keys saved by an older reviewKey may still carry bidi marks; reviewKey strips them now
     const keys = new Set(highlightReviews.map(unmark));
@@ -1581,7 +1632,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                     type: "button" as const,
                     "aria-haspopup": "dialog" as const,
                     "aria-label": `See all ${forecasts.length} analyst ratings`,
-                    onClick: () => setFcOpen(true),
+                    onClick: () => {
+                      fcSwap.current = false;
+                      setFcOpen(true);
+                      onFcSticky?.(true);
+                    },
                   }
                 : {})}
             >
@@ -1864,13 +1919,14 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     )}
     {active && fcOpen && forecasts && createPortal(
       <div
-        className={`mkm-scrim mkm-scrim-top${cardUp ? " mkm-under" : ""}`}
+        className={`mkm-scrim mkm-scrim-top${cardUp ? " mkm-under" : ""}${fcSticky ? " mkm-fc-pinned" : ""}`}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) closeFc();
         }}
+        {...pageGestures}
       >
         <div
-          className="mkm-modal mkm-modal-fc"
+          className={`mkm-modal mkm-modal-fc${fcSwap.current ? " mkm-swap" : ""}`}
           data-burst={fcShare.burst ?? undefined}
           role="dialog"
           aria-modal="true"
@@ -1973,6 +2029,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
    neighbour costs a render and no network. The fetch happens when you land (see `active`
    in StockCard) and is cancelled when you leave. */
 const MOUNT_RADIUS = 1;
+// ponytail: module-level, one modal is open at a time. Shared by every card so the next card's
+// ratings list doesn't count the rest of the same trackpad swipe as a new one.
+const fcWheel = { acc: 0, last: 0, fired: false };
 
 /* First-open coachmark. Sign-in is optional in this app and a first-time visitor usually has
    no uid, so "once" can only mean once per browser — localStorage is the only store that
@@ -2041,6 +2100,7 @@ export default function StockModal({
   openView, onViewClosed, onReviewsClosed, onReviewsUnavailable, bare,
 }: StockModalProps) {
   const swipeRef = useRef<HTMLDivElement>(null);
+  const [fcSticky, setFcSticky] = useState(false);
   const idx = Math.max(0, list.findIndex((s) => s.t === stock.t));
   const idxRef = useRef(idx);
   idxRef.current = idx;
@@ -2070,6 +2130,11 @@ export default function StockModal({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollTo({ left: i * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
   }, []);
+  // ratings list open: load the neighbours' lists now, so a swipe shows theirs in the same frame
+  useEffect(() => {
+    if (!fcSticky) return;
+    for (const s of [list[idx - 1], list[idx + 1]]) if (s) void fetchForecasts(s.t);
+  }, [fcSticky, idx, list]);
   const goPrev = idx > 0 ? () => slideTo(idx - 1) : undefined;
   const goNext = idx < list.length - 1 ? () => slideTo(idx + 1) : undefined;
 
@@ -2169,6 +2234,8 @@ export default function StockModal({
                   onViewClosed={onViewClosed}
                   onReviewsClosed={i === idx ? onReviewsClosed : undefined}
                   onReviewsUnavailable={i === idx ? onReviewsUnavailable : undefined}
+                  fcSticky={fcSticky}
+                  onFcSticky={setFcSticky}
                 />
               )}
               {coach && !touch && i === idx && <SwipeCoach onDismiss={dismissCoach} />}

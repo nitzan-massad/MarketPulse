@@ -17,6 +17,9 @@ const fcCache = new Map<string, Forecast[] | null>();
 
 // fresh=true bypasses the in-memory cache and revalidates with the server (so the review
 // detector sees CI updates); the modal uses the cached path for instant re-opens.
+// already loaded: undefined = not cached yet (lets a swipe open the next list in the same frame)
+export const peekForecasts = (ticker: string): Forecast[] | null | undefined => fcCache.get(ticker);
+
 export async function fetchForecasts(ticker: string, fresh = false): Promise<Forecast[] | null> {
   // tracked first, ahead of the cache: a ticker opened before CI published it cached a 404's null
   const tracked = await trackedPayload(ticker, "forecast");

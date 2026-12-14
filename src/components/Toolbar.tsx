@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { haptic } from "../haptics";
 import TapSwitch from "./TapSwitch";
 import { consLabel, secLabel, TIPS } from "../lib";
@@ -54,6 +55,23 @@ export default function Toolbar({
       ? markPicks.map((m) => ({ key: "m" + m, text: MARK_OPTS.find((o) => o.v === m)!.label, clear: () => onMarkPicks(markPicks.filter((x) => x !== m)) }))
       : []),
   ];
+  // collapsed bar is one row: count the chips cut off at its right edge
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(0);
+  const chipsRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const count = () => {
+      const right = el.getBoundingClientRect().right;
+      setHidden(open ? 0 : [...el.children].filter((c) => c.getBoundingClientRect().right > right + 1).length);
+    };
+    count();
+    const ro = new ResizeObserver(count);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, chips.length]);
+
   // a chip's × must not toggle the <details> it sits in
   const stop = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -61,7 +79,7 @@ export default function Toolbar({
   };
 
   return (
-    <details className="filters">
+    <details className="filters" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <span className="filters-title">
           <svg className="filters-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
@@ -72,7 +90,7 @@ export default function Toolbar({
             </span>
           )}
         </span>
-        <span className="fchips">
+        <span className={`fchips${hidden ? " clipped" : ""}`} ref={chipsRef}>
           {chips.map((c) => (
             <span key={c.key} className={`fchip${c.neg ? " neg" : ""}`}>
               {c.text}
@@ -80,6 +98,7 @@ export default function Toolbar({
             </span>
           ))}
         </span>
+        {hidden > 0 && <span className="fchips-more">+{hidden} more</span>}
         {canReset && (
           <button
             type="button"
