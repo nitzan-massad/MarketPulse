@@ -2925,3 +2925,30 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 /* Open-in button (C): chart icon, app name, out-arrow */
 .mkm-oe1{gap:8px; padding-left:6px !important; font-weight:700}
 .mkm-oe-ic{display:grid; place-items:center; width:26px; height:26px; border-radius:8px; background:color-mix(in srgb, var(--side, #0F3D3E) 10%, transparent); color:var(--side, #0F3D3E); font-style:normal}
+/* Market mood popup, option 3: summary box + Trend card + Drivers card + folding meanings */
+.fg-sum{border:1px solid; border-radius:14px; padding:14px 16px; margin-bottom:4px}
+.fg-sum.ef,.fg-sum.fe{background:#FBEDEA; border-color:color-mix(in srgb,var(--fg-ef) 22%,transparent)}
+.fg-sum.nu{background:#F1F3F5; border-color:var(--line)}
+.fg-sum.gr,.fg-sum.eg{background:#E6F3F1; border-color:color-mix(in srgb,var(--fg-eg) 22%,transparent)}
+.fg-sumrow{display:flex; align-items:center; gap:14px}
+.fg-sumrow > svg{margin-left:auto; width:84px; height:auto; flex:none}
+.fg-sumn{font:700 48px/1 'IBM Plex Mono',ui-monospace,monospace}
+.fg-sum.ef .fg-sumn{color:var(--fg-ef)} .fg-sum.fe .fg-sumn{color:var(--fg-fe)} .fg-sum.nu .fg-sumn{color:var(--ink)}
+.fg-sum.gr .fg-sumn{color:var(--fg-gr)} .fg-sum.eg .fg-sumn{color:var(--fg-eg)}
+.fg-sumb{font-weight:800; font-size:18px}
+.fg-sumb.ef{color:var(--fg-ef)} .fg-sumb.fe{color:var(--fg-fe)} .fg-sumb.nu{color:var(--muted)} .fg-sumb.gr{color:var(--fg-gr)} .fg-sumb.eg{color:var(--fg-eg)}
+.fg-sumc{color:var(--muted); font-size:13.5px; margin-top:2px}
+.fg-sumt{font-size:16px; line-height:1.45; margin:10px 0 0; color:var(--ink)}
+.fg-card{border:1px solid var(--line); border-radius:14px; padding:12px 14px 14px; margin-top:12px}
+.fg-chead{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.fg-ch{margin:0 0 8px; font-size:19px; font-weight:800; color:var(--ink); letter-spacing:-.01em}
+.fg-chead .fg-ch{margin:0}
+.fg-card .fg-ranges{margin:0}
+.fg-card .fg-cap{margin-bottom:0}
+.fg-more{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+.fg-more summary{cursor:pointer; font-weight:800; font-size:17px; color:var(--side,#0F3D3E); list-style:none; display:flex; align-items:center; gap:8px}
+.fg-more summary::-webkit-details-marker{display:none}
+.fg-more summary::before{content:"▶"; font-size:13px; transition:transform .15s}
+.fg-more[open] summary::before{transform:rotate(90deg)}
+.fg-more .fg-means{margin-top:10px}
+.fg-pop .fg-body{padding-right:10px; scrollbar-gutter:stable}

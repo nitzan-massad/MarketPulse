@@ -81,6 +81,15 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+/** One sentence about the mood right now, per band. */
+const NOW: Record<string, string> = {
+  ef: "Investors are selling hard. Good stocks can get cheap.",
+  fe: "Investors are nervous and selling. Prices can dip.",
+  nu: "Investors are calm, neither rushing in nor out.",
+  gr: "Investors are buying eagerly. Prices are rising.",
+  eg: "Investors are buying hard. Prices can run too high.",
+};
+
 export default function FearGreedGauge({ open, onOpenChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -174,20 +183,38 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
           {/* the body scrolls, the header above it (and its ×) stays put */}
           <div className="fg-body">
 
-          <Dial score={fg.score} big />
-
-          <p className="fg-explain">How fearful or greedy investors are right now, from 0 to 100.</p>
-
-          <div className="mkm-ranges fg-ranges" role="group" aria-label="Trend range">
-            {RANGES.map((r) => (
-              <button key={r.key} type="button" className={r.key === range.key ? "on" : ""}
-                      aria-pressed={r.key === range.key} onClick={() => setRangeKey(r.key)}>
-                {r.key}
-              </button>
-            ))}
+          {/* Option 3: a summary box (number, band, week change, one sentence about now),
+              then a Trend card and a Drivers card; what fear/greed mean folds away at the end. */}
+          <div className={`fg-sum ${band.key}`}>
+            <div className="fg-sumrow">
+              <span className="fg-sumn">{Math.round(fg.score)}</span>
+              <div>
+                <div className={`fg-sumb ${band.key}`}>{band.label.charAt(0) + band.label.slice(1).toLowerCase()}</div>
+                <div className="fg-sumc">
+                  {(() => {
+                    const wk = sliceDays(fg.history, 7);
+                    const d = wk.length > 1 ? Math.round(fg.score) - Math.round(wk[0].v) : 0;
+                    return d === 0 ? "No change this week" : `${d < 0 ? "▼" : "▲"} ${Math.abs(d)} this week`;
+                  })()} · 0–100 scale
+                </div>
+              </div>
+              <Dial score={fg.score} />
+            </div>
+            <p className="fg-sumt">{NOW[band.key] ?? ""}</p>
           </div>
 
-          <div className="fg-sect">{range.label}</div>
+          <section className="fg-card">
+            <div className="fg-chead">
+              <h3 className="fg-ch">Trend</h3>
+              <div className="mkm-ranges fg-ranges" role="group" aria-label="Trend range">
+                {RANGES.map((r) => (
+                  <button key={r.key} type="button" className={r.key === range.key ? "on" : ""}
+                          aria-pressed={r.key === range.key} onClick={() => setRangeKey(r.key)}>
+                    {r.key}
+                  </button>
+                ))}
+              </div>
+            </div>
           {hist.length > 1 && (
             <>
               {/* Zones drawn as bands on a fixed 0–100 axis, named on the left, so the line
@@ -229,15 +256,10 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
             </>
           )}
 
-          <dl className="fg-means">
-            <div><dt className="fear">Fear</dt><dd>Investors are selling. Good stocks can get cheap.</dd></div>
-            <div><dt className="greed">Greed</dt><dd>Investors are buying eagerly. Prices can run too high.</dd></div>
-          </dl>
-          <p className="fg-note">A mood reading, not a signal to buy or sell.</p>
+          </section>
 
-          <div className="fg-rule" />
-
-          <div className="fg-sect">What's driving it</div>
+          <section className="fg-card">
+            <h3 className="fg-ch">What's driving it</h3>
           <div className="fg-dvaxis" aria-hidden="true"><span className="ef">← Fear</span><span>Neutral</span><span className="eg">Greed →</span></div>
           <ul className="fg-comps dv">
             {fg.components.map((c) => {
@@ -256,6 +278,16 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
               );
             })}
           </ul>
+          </section>
+
+          <details className="fg-more">
+            <summary>What do fear and greed mean?</summary>
+            <dl className="fg-means">
+              <div><dt className="fear">Fear</dt><dd>Investors are selling. Good stocks can get cheap.</dd></div>
+              <div><dt className="greed">Greed</dt><dd>Investors are buying eagerly. Prices can run too high.</dd></div>
+            </dl>
+            <p className="fg-note">The index runs from 0 (extreme fear) to 100 (extreme greed). It is a mood reading, not a signal to buy or sell.</p>
+          </details>
 
           </div>
 
