@@ -118,7 +118,6 @@ export default function SignInModal({ user, ticker, markOnly, why, signIn, signO
               <ul className="si-why">
                 <li><b>New</b> analyst rating</li>
                 <li><b>Tracked</b> stock is ready</li>
-                <li><b>Big</b> price move</li>
               </ul>
             ) : (
             <p>
