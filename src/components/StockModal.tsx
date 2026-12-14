@@ -63,8 +63,9 @@ const SECTIONS = [
 ] as const;
 
 // "Revenue grew 24% to $1.2B." -> number-ish runs in bold
+// ponytail: no regex lookbehind, Safari < 16.4 cannot parse it and the chunk would fail to load
 function boldNums(text: string) {
-  return text.split(/((?<![\w-])[$€£]?\d[\d,.]*\s?(?:%|[BMK]\b|billion|million)?)/g).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x));
+  return text.split(/(^|[^\w-])([$€£]?\d[\d,.]*\s?(?:%|[BMK]\b|billion|million)?)/g).map((x, i) => (i % 3 === 2 ? <b key={i}>{x}</b> : x));
 }
 const firstSentence = (t: string) => t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t;
 

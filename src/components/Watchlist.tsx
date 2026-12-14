@@ -214,6 +214,7 @@ export default function Watchlist({
               <col style={{ width: "104px" }} />
               <col style={{ width: "100px" }} />
               <col style={{ width: "104px" }} />
+              <col style={{ width: "88px" }} />
             </colgroup>
             <thead>
               <tr>

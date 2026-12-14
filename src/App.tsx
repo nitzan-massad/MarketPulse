@@ -719,6 +719,7 @@ export default function App() {
         <SignInModal
           user={user}
           ticker={pendingTrack ?? pendingMark?.ticker ?? null}
+          markOnly={!pendingTrack && !!pendingMark}
           why={signInWhy}
           signIn={(id) =>
             signIn(id, pendingTrack ? [pendingTrack] : [], pendingMark ?? undefined).then(() =>

@@ -42,6 +42,7 @@ interface SignInModalProps {
   user: User | null;
   /** the stock whose ★ / 👍 sent them here, if any */
   ticker?: string | null;
+  markOnly?: boolean;
   /** "alerts": opened from the signed-out bell, so explain what notifications are */
   why?: "alerts" | null;
   signIn: (id: string) => Promise<void>;
@@ -49,7 +50,7 @@ interface SignInModalProps {
   onClose: () => void;
 }
 
-export default function SignInModal({ user, ticker, why, signIn, signOut, onClose }: SignInModalProps) {
+export default function SignInModal({ user, ticker, markOnly, why, signIn, signOut, onClose }: SignInModalProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -112,11 +113,12 @@ export default function SignInModal({ user, ticker, why, signIn, signOut, onClos
           </>
         ) : (
           <>
-            <h3>{ticker ? `Save ${ticker} to your watchlist` : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
+            <h3>{ticker ? (markOnly ? `Sign in to save your vote on ${ticker}` : `Save ${ticker} to your watchlist`) : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
             {why === "alerts" && !ticker ? (
               <ul className="si-why">
                 <li><b>New</b> analyst rating</li>
                 <li><b>Tracked</b> stock is ready</li>
+                <li><b>Big</b> price move</li>
               </ul>
             ) : (
             <p>

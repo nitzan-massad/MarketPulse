@@ -139,8 +139,7 @@ ok(zs!.points.every((p) => p.y >= 0 && p.y <= 60), "a zoomed line stays inside t
 // ── shortDate ─────────────────────────────────────────────────────────────────
 // Parsed as UTC: `new Date("2026-05-11")` is midnight UTC, and rendering it in a
 // negative-offset timezone without timeZone:"UTC" would print May 10.
-// Locale-agnostic on purpose: DATE_LOCALE is ["he-IL","en-GB"], so the month renders in
-// Hebrew here and the assertions must not assume English month names.
+// Locale-agnostic on purpose, so the assertions survive a future DATE_LOCALE change.
 ok(/11/.test(shortDate("2026-05-11")), "renders the day, not the day before");
 ok(/30/.test(shortDate("2026-03-30")), "month end does not slip");
 ok(shortDate("2026-05-11") !== shortDate("2026-06-11"), "the month is part of the label");
