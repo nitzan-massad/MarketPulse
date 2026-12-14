@@ -1,5 +1,34 @@
 [
   {
+    "id": "MPWR-2026-12-14T01:07:06.612Z",
+    "ts": "2026-12-14T01:07:06.612Z",
+    "kind": "contrarian",
+    "ticker": "MPWR",
+    "name": "Monolithic Power",
+    "sector": "Technology",
+    "text": "10 analysts say 31% upside, AI says much higher.",
+    "score": 68,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 76,
+      "aiRating": "Outperform",
+      "consensus": "StrongBuy",
+      "upside": 30.7,
+      "price": 1361.21,
+      "analysts": 10,
+      "bullish": "ai"
+    },
+    "descriptor": "Power Semiconductor Maker",
+    "image": "MPWR-2026-12-14T01-07-06-612Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "Public domain",
+    "imageAttribution": "Unknown authorUnknown author — Wikimedia Commons (Public domain)"
+  },
+  {
     "id": "QBTS-2026-12-13T07:48:25.829Z",
     "ts": "2026-12-13T07:48:25.829Z",
     "kind": "surprise",
@@ -5410,32 +5439,6 @@
     },
     "descriptor": "Biopharmaceutical Developer",
     "image": "CGEM-2026-09-27T10-28-41-891Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "GOOGL-2026-09-27T02:30:33.046Z",
-    "ts": "2026-09-27T02:30:33.046Z",
-    "kind": "steady",
-    "ticker": "GOOGL",
-    "name": "Alphabet Inc. Class A",
-    "sector": "General",
-    "text": "25 analysts, 30 days at Strong Buy.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "GOOGL appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 145,
-      "days": 30.2,
-      "upside": 24.9,
-      "consensus": "StrongBuy",
-      "analysts": 25
-    },
-    "descriptor": "Digital Platform Provider",
-    "image": "GOOGL-2026-09-27T02-30-33-046Z.jpg",
     "imageSource": "flux"
   }
 ]
