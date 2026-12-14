@@ -1,5 +1,29 @@
 [
   {
+    "id": "ENTX-2026-12-14T19:59:16.719Z",
+    "ts": "2026-12-14T19:59:16.719Z",
+    "kind": "list",
+    "ticker": "ENTX",
+    "name": "Entera Bio",
+    "sector": "Healthcare",
+    "text": "195% leads the pack of 5 names.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "ENTX appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Entera Bio (195% to $10), Rapport Therapeutics (193.1% to $66.8), D-Wave Quantum (188.2% to $24.9), New Era Energy & Digital (183.7% to $12), Opus Genetics (176.1% to $14)",
+      "count": 5,
+      "leader": "Entera Bio",
+      "leaderUpside": 195
+    },
+    "descriptor": "Oral Biopharma Developer",
+    "image": "ENTX-2026-12-14T19-59-16-719Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "MPWR-2026-12-14T01:07:06.612Z",
     "ts": "2026-12-14T01:07:06.612Z",
     "kind": "contrarian",
@@ -5410,35 +5434,6 @@
     },
     "descriptor": "Biopharmaceutical Developer",
     "image": "CGEM-2026-09-27T18-55-32-285Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CGEM-2026-09-27T10:28:41.891Z",
-    "ts": "2026-09-27T10:28:41.891Z",
-    "kind": "record",
-    "ticker": "CGEM",
-    "name": "Cullinan Management",
-    "sector": "Healthcare",
-    "text": "~141% upside, highest in 30 days, doubled.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "CGEM appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 140.6,
-      "windowLow": 48.6,
-      "windowHigh": 140.6,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 14.81,
-      "priceTarget": 35.63,
-      "analysts": 12,
-      "sectorMedianUpside": 42.6
-    },
-    "descriptor": "Biopharmaceutical Developer",
-    "image": "CGEM-2026-09-27T10-28-41-891Z.jpg",
     "imageSource": "flux"
   }
 ]
