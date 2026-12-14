@@ -2967,3 +2967,24 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .fg-more[open] summary::before{transform:rotate(90deg)}
 .fg-more .fg-means{margin-top:10px}
 .fg-pop .fg-body{padding-right:10px; scrollbar-gutter:stable}
+/* Analyst ratings sheet header: company name big, "Analyst ratings · N · sector" small,
+   and an explicit link to the stock page (only when there's no stock card underneath) */
+.mkm-modal-fc .mkm-fctitle{display:flex; flex-direction:column; align-items:flex-start; gap:3px; flex:1 1 auto; min-width:0; cursor:default; background:none; border:0; padding:0; text-align:left}
+.mkm-fcname{display:flex; align-items:center; gap:8px; min-width:0; max-width:100%}
+.mkm-fcco{font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--t-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+.mkm-modal-fc .mkm-fcsub{display:block; font-size:13.5px; font-weight:600; color:var(--t-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.mkm-fcopen{appearance:none; margin-top:6px; border:1px solid var(--t-line); background:var(--t-bg); color:var(--t-gold); font:inherit; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer}
+.mkm-fcopen:hover{background:var(--t-panel)}
+@media(max-width:640px){.mkm-fcco{font-size:19px}}
+/* Phone: the stock window's title bar was wider than the window (the × fell off the edge and
+   the whole window could be dragged sideways). Share becomes an icon, gaps tighten, and the
+   window never scrolls sideways. */
+.mkm-modal .mkm-scroll{overflow-x:hidden}
+@media(max-width:640px){
+  .mkm-titlebar{gap:7px; padding-left:12px; padding-right:10px}
+  .mkm-titlebar .mp-share{padding-left:9px; padding-right:9px}
+  .mkm-titlebar .mp-share > span{display:none}
+  .mkm-titlebar > *{flex-shrink:0}
+  .mkm-titlebar .mkm-tbtk{flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+}
+@media(max-width:400px){.mkm-bbtabs button{font-size:12.5px; padding:7px 6px}}

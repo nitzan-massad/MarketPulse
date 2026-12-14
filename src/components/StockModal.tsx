@@ -746,10 +746,14 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
   // paging to another ticker starts that stock at the top, not wherever the last one was scrolled
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [stock.t]);
+  // a tapped section tab owns the highlight while its smooth scroll runs, so the tab you
+  // tapped lights up at once (and stays lit for a short last section that can't reach the top)
+  const jumpLock = useRef(0);
   const onBodyScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
     setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 24);
+    if (Date.now() < jumpLock.current) return;
     const top = el.getBoundingClientRect().top + 60;
     let cur: string = SECTIONS[0].id;
     for (const x of SECTIONS) {
@@ -758,10 +762,27 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     setSec(el.scrollTop + el.clientHeight >= el.scrollHeight - 4 ? SECTIONS[SECTIONS.length - 1].id : cur);
   };
+  // keep the active section tab in view inside the (sideways-scrolling) tab bar. Scroll the bar
+  // itself only: scrollIntoView would also slide the stock-to-stock swipe track behind it.
+  useEffect(() => {
+    const nav = scrollRef.current?.querySelector<HTMLElement>(".mkm-secnav");
+    const b = nav?.querySelector<HTMLElement>("button.on");
+    if (!nav || !b) return;
+    const l = b.offsetLeft - nav.offsetLeft, r = l + b.offsetWidth;
+    if (l < nav.scrollLeft) nav.scrollTo({ left: Math.max(0, l - 16), behavior: "smooth" });
+    else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollTo({ left: r - nav.clientWidth + 16, behavior: "smooth" });
+  }, [sec]);
   const jump = (id: string) => {
     const el = scrollRef.current;
     const n = el?.querySelector<HTMLElement>(`[data-sec="${id}"]`);
-    if (el && n) el.scrollTo({ top: n.offsetTop - 48, behavior: "smooth" });
+    if (!el || !n) return;
+    // measure against the scroller itself (offsetTop is relative to whatever the offsetParent
+    // happens to be), and clear the sticky section tabs so the heading isn't hidden under them
+    const nav = el.querySelector<HTMLElement>(".mkm-secnav")?.offsetHeight ?? 0;
+    const top = el.scrollTop + n.getBoundingClientRect().top - el.getBoundingClientRect().top - nav - 8;
+    jumpLock.current = Date.now() + 900;
+    setSec(id);
+    el.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   };
 
   // chart scrubber: hover (mouse) or drag (touch) snaps to the nearest plotted point
@@ -1935,21 +1956,24 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           <div className="mkm-titlebar">
             {/* opened from a notification there is no stock card under the list (bare), so the
                 header raises it; opened from the card itself it is plain text */}
-            <button
-              type="button"
-              className="mkm-fctitle"
-              disabled={!fcFromHighlight.current}
-              onClick={() => setCardUp(true)}
-              aria-label={fcFromHighlight.current ? `Open ${stock.t} stock details` : undefined}
-            >
-              <div className="mkm-fcsub">
+            {/* company name is the title; what this list is, and how many, is the small line */}
+            <div className="mkm-fctitle">
+              <div className="mkm-fcname">
                 <span className="mkm-tkchip">{stock.t}</span>
-                {stock.n || name}
+                <span className="mkm-fcco">{stock.n || name}</span>
+              </div>
+              <div className="mkm-fcsub">
+                Analyst ratings · {forecasts.length}
                 {(stock.sec || sector) ? " · " + secLabel(stock.sec || sector) : ""}
               </div>
-              <div className="mkm-fcbig">Analyst ratings <span>{forecasts.length}</span></div>
-              {fcFromHighlight.current && <span className="mkm-fcgo" aria-hidden="true">›</span>}
-            </button>
+              {/* opened from a notification there is no stock card under the list, so offer one
+                  plain link to it rather than making the whole header a hidden button */}
+              {fcFromHighlight.current && (
+                <button type="button" className="mkm-fcopen" onClick={() => setCardUp(true)}>
+                  View {stock.t} stock page <span aria-hidden="true">›</span>
+                </button>
+              )}
+            </div>
             <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} />
             <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
           </div>
