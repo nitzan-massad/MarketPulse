@@ -82,8 +82,8 @@ jobs:
           TWELVEDATA_CI_KEY: ${{ secrets.TWELVEDATA_CI_KEY }}
         run: |
           if [ "${{ steps.nm.outputs.cache-hit }}" != "true" ]; then npm ci & n=$!; fi
-          node ci/scrape-forecasts.mjs & a=$!
-          node ci/scrape-bullbear.mjs & b=$!
+          UPSTREAM_GAP_MS=5000 node ci/scrape-forecasts.mjs & a=$!
+          UPSTREAM_GAP_MS=5000 node ci/scrape-bullbear.mjs & b=$!
           node ci/scrape-pe.mjs & c=$!
           # `|| r=$?`, not `; r=$?`: Actions runs bash -e, which would quit at the first failed wait
           # and leave the others still writing while the gate runs

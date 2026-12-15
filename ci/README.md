@@ -16,10 +16,28 @@ uses whatever is on `main`.
   body, fail-fast on a firewall block, per-endpoint breakers (see *Gates* → *The fetch layer*). Hosts, paths and payload key names come from the
   `SRC_BASE` / `SRC_MAP` Actions secrets via `ci/source.mjs` (`srcUrl(kind)`, `src(name)`); unset
   (tests, local runs) they fall back to neutral `provider.example` defaults.
+- **Per-ticker calls (since 2026-12-15): `ci/upstream.mjs`.** Upstream retired its static per-ticker
+  payload files (they answer "not found") and now serves page data from framework server functions:
+  `GET <SRC_MAP forecast|analysis>?payload=<input>`, sent with `x-tsr-serverFn: true` and a referer on
+  the stock page (`forecastPage`/`analysisPage`); without them the answer is "Forbidden". FlareSolverr
+  cannot send headers, so plain fetch is retried (`plainTries: 3`) and FlareSolverr gets one try at
+  most (it wins only on an edge-cache hit). Upstream rate-limits with HTTP 429 for minutes: calls are
+  paced (`UPSTREAM_GAP_MS`, default 2.5s per process; the two side-by-side scrapers in the workflows run
+  at 5s each), and a 429 skips FlareSolverr, pauses every call for `UPSTREAM_COOLDOWN_MS` (60s), then
+  retries once; after 2 tickers in a row are still limited, the rest of the run skips upstream (rows carry). The answer is in the
+  framework's serializer format; `getPayload(kind, t)` decodes it and maps it back to the OLD payload
+  shapes, so `forecastsFromPayload` / `rowFromOutlook` / `forecastFields` are unchanged. The AI Outlook
+  and sector come from the analysis call now (the forecast call carries ratings only). That call has no
+  best-analyst block, so enrich no longer fills a blank best-basis `pt`/`up`/`con`/`b`/`h`/`s` (D1). A renamed ticker
+  (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
+  **The function ids in SRC_MAP change when upstream redeploys** — every ticker then fails and the health
+  gate trips; refresh the two ids from the site's JS bundle (`handler(x("<64-hex id>"))` in the
+  forecast / AI-outlook route chunks). The Upside / Risks points come from the analysis call's
+  `page.positives` / `negatives`, mapped to the old `stocks_extra` keyPoints for `scrape-bullbear.mjs`.
 - **`ci/refresh-data-ci.mjs`** pulls the three sorted screener calls (`srcUrl("screener")`), then backfills kept
   tickers that fell out of them from the full-universe screener call (`srcUrl("universe")`), else the
-  per-ticker analysis payload (`srcUrl("analysis")`; else carries the last row), then enriches the AI
-  trio/sector from the per-ticker forecast payload (`srcUrl("forecast")`) — all under one 12-min step deadline. Writes `src/data/stocks.json`,
+  per-ticker analysis call (`getPayload("analysis")`; else carries the last row), then enriches the AI
+  trio/sector from the same analysis call — all under one 12-min step deadline. Writes `src/data/stocks.json`,
   `src/data/seen.json`, `src/data/meta.json` (skipped on plain pushes; a blocked fetch fails the
   step but not the run — the site still deploys the last data). Details: *Pinned & sticky tickers*.
 - Backfills (forecasts, bulls/bears, P/E), reviews feed, sectors, Fear & Greed, earnings, the post

@@ -7,6 +7,7 @@ import { computeKeep, forecastFields, applyForecast, enrichQueue, nextLastSeen, 
 import { UNIVERSE_URL, universeMap, universeItems, universeOk, itemsFor, ambiguousCarried, planBackfill } from "./backfill-plan.mjs";
 import { getText, makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { srcUrl } from "./source.mjs";
+import { getPayload } from "./upstream.mjs";
 
 const FS_URL = process.env.FLARESOLVERR_URL || "http://localhost:8191/v1";
 const API = srcUrl("screener");
@@ -21,7 +22,8 @@ const API = srcUrl("screener");
 const STEP = stepDeadline(Number(process.env.STEP_DEADLINE_MS) || 12 * 60_000);
 // `ok`: a body with no parseable JSON (an error page served as 200) falls back to FlareSolverr / retries.
 const parses = (h) => { try { extractJson(h); return true; } catch { return false; } };
-const flareGet = (url, br, tries = 8) => getText(url, { flareUrl: FS_URL, tries, ok: parses, breaker: br, deadline: STEP.at });
+const flareOpts = (br, tries = 8) => ({ flareUrl: FS_URL, tries, breaker: br, deadline: STEP.at });
+const flareGet = (url, br, tries = 8) => getText(url, { ...flareOpts(br, tries), ok: parses });
 const screenerBreaker = makeBreaker(), universeBreaker = makeBreaker(), aiBreaker = makeBreaker(), payloadBreaker = makeBreaker();
 
 // FlareSolverr returns the rendered page; a JSON endpoint comes back wrapped in
@@ -121,19 +123,23 @@ for (const t of fromUniverse) {
   if (row) { seen.set(t, row); fromUni++; backfillTried.add(t); } else needPayload.push(t);
 }
 let backfillCut = 0; // payload fetches skipped at the step deadline (rows carried, not stamped)
+let upstreamOut = false; // getPayload refused without a request (pacer deadline / long rate limit): stop asking
 for (const t of needPayload) {
   const prev = prevRows.get(t);
-  if (!STEP.passed() && fromPayload < BACKFILL_LIMIT && !aiBreaker.open()) {
+  if (!STEP.passed() && !upstreamOut && fromPayload < BACKFILL_LIMIT && !aiBreaker.open()) {
     backfillTried.add(t); // attempt, not success — a permanently-dead ticker must not camp at the head
     try {
-      const body = await getText(srcUrl("analysis", t), { flareUrl: FS_URL, tries: 3, ok: parses, breaker: aiBreaker, deadline: STEP.at });
+      const fj = await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at });
       // refreshedRow, not mergeRow: no row for t in the payload (KPTI every run, or a reshape) is a
       // carry, counted below, never a refresh — or the carried>30% rule could never fire
-      const row = refreshedRow(prev, rowFromOutlook(extractJson(body), t));
+      const row = refreshedRow(prev, rowFromOutlook(fj, t));
       if (row) { seen.set(t, row); fromPayload++; continue; }
       console.log(`  keep ${t}: no row for it in the analysis payload`);
-    } catch (e) { console.log(`  keep ${t}: analysis skip (${e.message})`); }
-  } else if (STEP.passed()) backfillCut++;
+    } catch (e) {
+      console.log(`  keep ${t}: analysis skip (${e.message})`);
+      if (e.notAttempted) { backfillTried.delete(t); upstreamOut = true; backfillCut++; } // not attempted -> not stamped
+    }
+  } else if (STEP.passed() || upstreamOut) backfillCut++;
   else if (aiBreaker.open() && !aiBreaker.reported) { aiBreaker.reported = true; health("breaker open: analysis"); console.log("  analysis breaker open: skipping the rest, carrying last-known rows"); }
   if (prev?.t) { seen.set(t, prev); carried++; carriedSet.add(t); } // past the deadline/cap, fetch failed or no row — keep last-known row
 }
@@ -181,7 +187,7 @@ for (const t of enrichList) {
   }
   enrichTried.add(t); // stamp the attempt, not the success: a ticker with no forecast payload must not block the queue head forever
   try {
-    const f = forecastFields(extractJson(await flareGet(srcUrl("forecast", t), payloadBreaker)), t);
+    const f = forecastFields(await getPayload("analysis", t, flareOpts(payloadBreaker)), t);
     // #9 — an empty result was a SILENT no-op that still counted as enriched and still
     // stamped `ea`, so the row rotated to the back with no signal and could never re-queue
     // as prio-1. Usually a bundle/_id mismatch, i.e. our bug, not missing data.
@@ -193,7 +199,14 @@ for (const t of enrichList) {
     if (landed === "partial") console.log(`  enrich ${t}: partial AI report, trio left as it was`);
     if (landed === "fill") console.log(`  enrich ${t}: partial AI report, filled a blank trio`);
     enriched++;
-  } catch (e) { console.log(`  enrich ${t}: forecast skip (${e.message})`); }
+  } catch (e) {
+    if (e.notAttempted) { // refused without a request: not attempted -> not stamped, rest keep their place
+      enrichTried.delete(t);
+      console.log(`  enrich ${t}: ${e.message}; ${enrichList.length - enrichTried.size} enrich ticker(s) left for next run`);
+      break;
+    }
+    console.log(`  enrich ${t}: forecast skip (${e.message})`);
+  }
 }
 const offPull = enrichEligible.filter(([t]) => !inPull.has(t)).length; // count BEFORE the slice — the old log counted after, so it saturated at ENRICH_LIMIT and read 36 when 73 were off-pull
 console.log(`enriched ${enriched}/${enrichList.length} row(s) via stock-forecast (${offPull} off-pull, cap ${ENRICH_LIMIT}, ${noReport} with no report)`);

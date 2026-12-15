@@ -13,8 +13,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { carryPrevGuarded, carryStars, forecastsDegraded, forecastsFromPayload, hiddenAnalysts, payloadOk, keepPrevRating } from "./forecast-merge.mjs";
 import { nearEarningsNow } from "./scrape-earnings.mjs";
-import { getText, makeBreaker, health } from "./src-fetch.mjs";
-import { srcUrl } from "./source.mjs";
+import { makeBreaker, health } from "./src-fetch.mjs";
+import { getPayload } from "./upstream.mjs";
 
 const FS_URL = process.env.FLARESOLVERR_URL || "http://localhost:8191/v1";
 const LIMIT = Number(process.env.LIMIT || 90);
@@ -44,19 +44,6 @@ const skipOpen = (name, br) => {
   return true;
 };
 
-// payload.json comes back as JSON, sometimes (via FlareSolverr) wrapped in <pre> with HTML entities
-function extractJson(html) {
-  const pre = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
-  for (const cand of [pre && pre[1], html].filter(Boolean)) {
-    const decoded = cand
-      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-    const m = decoded.match(/\{[\s\S]*\}/);
-    if (!m) continue;
-    try { return JSON.parse(m[0]); } catch { /* try next */ }
-  }
-  throw new Error("no JSON in response");
-}
 
 const stocks = JSON.parse(readFileSync("src/data/stocks.json", "utf8"));
 const staleBefore = Date.now() - STALE_DAYS * 864e5;
@@ -98,10 +85,9 @@ async function scrape(t) {
     if (!skipOpen("payload.json", payloadBreaker)) {
       try {
         const breaker = payloadBreaker;
-        const okPayload = (h) => { try { return forecastsFromPayload(extractJson(h), t) !== null; } catch { return false; } };
-        fj = extractJson(await getText(srcUrl("forecast", t), { flareUrl: FS_URL, tries: 2, plain: true, ok: okPayload, breaker }));
+        fj = await getPayload("forecast", t, { flareUrl: FS_URL, tries: 2, plain: true, breaker });
         src = forecastsFromPayload(fj, t);
-      } catch { src = null; }
+      } catch (e) { src = null; if (payloadFails < 20) console.log(`  ${t}: payload fail: ${e.message}`); }
     }
     // 0 rows over a non-empty file counts as a failure too (a reshape must not shrink the file)
     const ok = payloadOk(src, prev);

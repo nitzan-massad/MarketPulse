@@ -255,7 +255,7 @@ export function mergeRow(prev, next) {
 // carried>30% health rule never saw a reshaped payload. null -> the caller carries and counts it.
 export const refreshedRow = (prev, mapped) => (mapped?.t ? mergeRow(prev, mapped) : null);
 
-// Fields from the per-ticker forecast payload (srcUrl("forecast", t))
+// Fields from the per-ticker analysis call (getPayload("analysis", t), ci/upstream.mjs)
 // — this is the ONLY per-ticker source for the AI Outlook
 // score/rating/target and sector name (the screener exposes neither). Select the requested
 // ticker by `_id` (peers in the bundle are stubs). Returns nulls for fields it lacks
@@ -275,6 +275,8 @@ export function forecastFields(fj, ticker) {
   const c = s.company || {};
   const rep = s.report || {};
   const daily = s.prices?.daily || {};
+  // best-analyst only (D1). The analysis call has no best block, so these stay null and enrich no
+  // longer fills them; off-pull rows get the all-analyst ones from the backfill (rowFromOutlook).
   const best = s.analystRatings?.best || {};
   const up = best.priceTarget?.upside;
   return {
