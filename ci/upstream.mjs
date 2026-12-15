@@ -1,0 +1,125 @@
+// Per-ticker upstream calls. Since 2026-12-14 upstream serves page data from framework server
+// functions (GET <path>?payload=<input>) instead of static payload.json files. This module fetches
+// them and maps the answer back to the OLD payload shapes ({models:{stocks|ratings|experts}}), so
+// the row mappers (rowFromOutlook, forecastFields, forecastsFromPayload) did not have to change.
+// ponytail: the function ids live in SRC_MAP and change when upstream redeploys; a stale id fails
+// every ticker and trips the health gate. Read them from the site's JS bundle if that gets frequent.
+import { getText } from "./src-fetch.mjs";
+import { extractJson } from "./bullbear-payload.mjs";
+import { SRC_BASE, src } from "./source.mjs";
+
+// --- wire format: the framework's serializer (nodes {t, i, s, a, p:{k, v}}) ----------------------
+const CONST = { 0: null, 1: undefined, 2: true, 3: false, 4: -0, 5: Infinity, 6: -Infinity, 7: NaN };
+export function decode(root) {
+  const refs = new Map();
+  const d = (n) => {
+    if (n == null || typeof n !== "object") return n;
+    switch (n.t) {
+      case 0: case 1: return n.s; // number, string
+      case 2: return CONST[n.s] ?? null;
+      case 4: return refs.get(n.i); // back-reference
+      case 9: { const v = []; refs.set(n.i, v); for (const x of n.a || []) v.push(d(x)); return v; }
+      case 10: case 11: { const v = {}; refs.set(n.i, v); (n.p?.k || []).forEach((k, j) => { v[k] = d(n.p.v[j]); }); return v; }
+      default: throw new Error(`unknown node type ${n.t}`); // a new type = a reshape: fail, never guess
+    }
+  };
+  return d(root);
+}
+export function encode(input) {
+  const v = Object.values(input).map((s) => ({ t: 1, s: String(s) }));
+  return JSON.stringify({ t: { t: 10, i: 0, p: { k: ["data"], v: [{ t: 10, i: 1, p: { k: Object.keys(input), v }, o: 0 }] }, o: 0 }, f: 63, m: [] });
+}
+
+const CALLS = {
+  forecast: (t) => ({ ticker: t, tab: src("forecastTab") }),
+  analysis: (t) => ({ classId: "stock", ticker: t, tab: src("analysisTab") }),
+};
+const fill = (path, t) => path.replaceAll("{t}", encodeURIComponent(t));
+export const fnUrl = (kind, t) => `${SRC_BASE}${src(kind)}?payload=${encodeURIComponent(encode(CALLS[kind](t)))}`;
+
+function moved(r) {
+  const t = String(r.href || "").match(/\/stocks\/([^/]+)\//)?.[1];
+  if (!t) throw new Error("redirect without a ticker");
+  return { moved: t };
+}
+// Answer -> `result`, or { moved } when upstream renamed the ticker (KPTI -> KPTIQ). Throws otherwise.
+function result(body) {
+  const raw = extractJson(body);
+  if (raw?.isSerializedRedirect || raw?.href) return moved(raw); // a rename comes back as plain JSON
+  const j = decode(raw);
+  if (j?.error) throw new Error(j.error.isNotFound ? "not covered upstream" : `upstream error: ${String(j.error?.message ?? JSON.stringify(j.error)).slice(0, 80)}`);
+  const r = j?.result;
+  if (r?.isSerializedRedirect) return moved(r);
+  if (r == null || typeof r !== "object") throw new Error("no result");
+  return r;
+}
+
+// --- old-shape mappers ---------------------------------------------------------------------------
+// ratings[] carry their expert inline now; rebuild the old ratings[] + experts[] join.
+export function toForecast(r, T) {
+  if (!Array.isArray(r?.ratings)) throw new Error("no ratings in response");
+  const ratings = [], experts = [];
+  r.ratings.forEach((x, i) => {
+    const e = x?.expert || {};
+    const uid = e.uid ?? `row${i}`;
+    experts.push({ _id: uid, uid, name: e.name, firm: e.firm, rank: { rank: e.rankPercentile } });
+    // the list holds only the requested ticker (under its new symbol after a rename), so tag rows with T
+    ratings.push({ object: { ticker: T }, expert: { uid }, priceTarget: { value: x?.priceTarget },
+      oldPriceTarget: x?.previousPriceTarget, date: x?.date, position: x?.position });
+  });
+  return { models: { ratings, experts } };
+}
+
+const CON_ID = { strongsell: 1, moderatesell: 2, sell: 2, hold: 3, neutral: 3, moderatebuy: 4, buy: 4, strongbuy: 5 };
+const pct = (x) => (x == null ? x : x / 100); // the new fields are percents; the old ones were fractions
+// Absent stays absent (carry), null stays null (no data): the mappers depend on that difference.
+const opt = (v, f) => (v === undefined ? undefined : v === null ? null : f(v));
+export function toAnalysis(r, T) {
+  const p = r?.shell?.profile;
+  if (!p || typeof p !== "object") throw new Error("no profile in response");
+  const row = {
+    _id: T,
+    company: { name: p.name, companyName: p.fullName, sector: p.sector, description: p.description },
+    prices: { daily: { priceUSD: p.price, gain: pct(p.priceChangePercent) } },
+    marketCap: { daily: { marketCap: p.marketCap } },
+    analystRatings: opt(p.analystConsensus, (c) => ({ all: {
+      enumId: CON_ID[String(c.ratingId || "").toLowerCase().replace(/[^a-z]/g, "")],
+      buy: c.buy, hold: c.hold, sell: c.sell, priceTarget: { value: c.priceTarget, upside: pct(c.upsidePercent) },
+    } })),
+    report: opt(r.page?.headline, (h) => ({ score: h.score, ratingId: h.ratingId, rating: { priceTarget: { value: h.priceTarget } } })),
+  };
+  const sk = src("profileScore");
+  if (sk in p) row[src("stockScore")] = p[sk] == null ? null : { value: p[sk] };
+  return { models: { stocks: [row] } };
+}
+
+const SHAPE = { forecast: toForecast, analysis: toAnalysis };
+
+// Upstream rate-limits these calls (HTTP 429 + a challenge page, for minutes), and FlareSolverr is no
+// way round it: it cannot send the headers, so it gets "Forbidden" except on edge-cache hits.
+// ponytail: one global gap between call starts, shared by every parallel worker in this process
+// (2 req/s tripped it after ~50 calls; the old pipeline's ~1 per 3s never did). Separate processes
+// do not share it; a token bucket per host if the steps ever overlap.
+const GAP_MS = Number(process.env.UPSTREAM_GAP_MS ?? 2500);
+let nextAt = 0;
+const pace = async () => {
+  const wait = nextAt - Date.now();
+  nextAt = Math.max(nextAt, Date.now()) + GAP_MS;
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+};
+
+/** Old-shape payload for `kind` ("forecast" | "analysis") of ticker T. getText options pass through
+ *  (flareUrl, tries, breaker, deadline...). Follows one ticker rename. Throws on anything unusable. */
+export async function getPayload(kind, T, opts = {}) {
+  let t = String(T).toLowerCase();
+  for (let hop = 0; hop < 2; hop++) {
+    // "not covered" is a final answer (accepted here, thrown below), not a retry
+    const ok = (b) => { try { const r = result(b); return !!r.moved || !!SHAPE[kind](r, T); } catch (e) { return e.message === "not covered upstream"; } };
+    const headers = { "x-tsr-serverFn": "true", referer: SRC_BASE + fill(src(`${kind}Page`), t), accept: "application/json" };
+    await pace();
+    const r = result(await getText(fnUrl(kind, t), { plainTries: 3, sleepMs: 3000, ...opts, ok, headers }));
+    if (!r.moved) return SHAPE[kind](r, T);
+    t = r.moved;
+  }
+  throw new Error("redirect loop");
+}

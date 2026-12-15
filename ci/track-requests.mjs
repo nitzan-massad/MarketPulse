@@ -44,8 +44,8 @@ import { createSign } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { mergeRow, rowFromOutlook } from "./keep.mjs";
-import { getText, makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
-import { srcUrl } from "./source.mjs";
+import { makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
+import { getPayload } from "./upstream.mjs";
 
 const DB = "https://marketpulse-df5d9-default-rtdb.europe-west1.firebasedatabase.app";
 // RTDB_URL + RTDB_TOKEN: point every mode at a Firebase emulator instead (local e2e only — CI never
@@ -215,18 +215,6 @@ function readJson(path, fallback) {
 // at once instead of being retried. The analysis pull has a breaker: after 3 blocks the lite run stops
 // asking; the rest go to `failed` (err stamped by `fail`) and stay pending for the next run.
 const aiBreaker = makeBreaker();
-function parseJson(html) {
-  const pre = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
-  const body = (pre ? pre[1] : html)
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  return JSON.parse(body.match(/\{[\s\S]*\}/)[0]);
-}
-const parses = (h) => { try { parseJson(h); return true; } catch { return false; } };
-// unparseable body = retried, as before; retries also absorb FlareSolverr's cold start
-async function flareJson(url, tries = 6, breaker, deadline = Infinity) {
-  return parseJson(await getText(url, { flareUrl: FS_URL, tries, ok: parses, breaker, deadline }));
-}
 
 /** The lite fetch loop. `passed()` is the step deadline: nothing starts past it, and every ticker
  *  not attempted goes to `failed` (with fetch failures and breaker skips), so `fail` stamps `err`
@@ -250,7 +238,7 @@ async function waitForFlare(ms = 180_000) {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 2000))) {
     try { if ((await fetch(root)).ok) return; } catch { /* not up yet */ }
   }
-  console.log(`  FlareSolverr not up after ${ms / 1000}s — fetching anyway, flareJson retries`);
+  console.log(`  FlareSolverr not up after ${ms / 1000}s — fetching anyway, the fetch retries`);
 }
 
 async function accessToken(sa) {
@@ -401,7 +389,7 @@ async function main(mode) {
       passed: () => STEP.passed(),
       breakerOpen: () => aiBreaker.open(),
       getRow: async (t) => {
-        const row = mergeRow(undefined, rowFromOutlook(await flareJson(srcUrl("analysis", t), 3, aiBreaker, STEP.at), t));
+        const row = mergeRow(undefined, rowFromOutlook(await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at }), t));
         if (!row?.n || row.px == null) throw new Error("no name or price in the payload");
         return row;
       },

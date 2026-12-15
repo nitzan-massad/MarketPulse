@@ -8,14 +8,21 @@ const DEFAULTS = {
   universe: "/universe",
   screener: "/screener",
   screenerPage: "/screener-page",
-  analysis: "/stocks/{t}/analysis.json",
-  forecast: "/stocks/{t}/forecast.json",
+  // per-ticker server-function endpoints (ci/upstream.mjs); the id in the path changes when upstream redeploys
+  analysis: "/fn/analysis",
+  forecast: "/fn/forecast",
+  analysisTab: "analysis",
+  forecastTab: "forecast",
+  // the page each call is made from (sent as referer; upstream refuses the call without it)
+  analysisPage: "/stocks/{t}/analysis",
+  forecastPage: "/stocks/{t}/forecast",
   // payload key names
   essential: "essentialData",
   scoreData: "scoreData",
   score: "score",
   outlook: "outlookData",
   stockScore: "stockScore",
+  profileScore: "profileScore", // the Pulse Score key in the analysis call's profile
   // firm-name prefix the provider uses for its own AI-model ratings
   aiFirm: "Provider",
 };

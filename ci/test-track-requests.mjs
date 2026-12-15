@@ -128,8 +128,9 @@ assert.equal(rtdbUrl("trackRequests/NNNN.json", "http://127.0.0.1:9000/"), "http
   const src = readFileSync(new URL("./track-requests.mjs", import.meta.url), "utf8");
   const fetchMode = src.slice(src.indexOf('mode === "fetch"'), src.indexOf('mode === "mark"'));
   assert.match(fetchMode, /stepDeadline\(/, "the fetch mode sets a deadline");
-  assert.match(fetchMode, /flareJson\([^;]*STEP\.at\)/, "and every request is bounded by it");
-  assert.match(src, /getText\(url, \{[^}]*deadline \}\)/, "flareJson hands the deadline to getText");
+  assert.match(fetchMode, /getPayload\([^;]*deadline: STEP\.at/, "and every request is bounded by it");
+  const up = readFileSync(new URL("./upstream.mjs", import.meta.url), "utf8");
+  assert.match(up, /getText\([^;]*\.\.\.opts,/, "getPayload hands the deadline (opts) to getText");
   assert.doesNotMatch(src, /leaving the remaining requests pending/, "the breaker log says what happens: they are marked failed");
 }
 console.log("track-requests: fetch deadline ok");

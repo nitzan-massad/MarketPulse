@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { UNIVERSE_URL, universeMap, universeItems, ambiguousCarried, planBackfill } from "../ci/backfill-plan.mjs";
 import { health } from "../ci/src-fetch.mjs";
 import { srcUrl } from "../ci/source.mjs";
+import { getPayload } from "../ci/upstream.mjs";
 import { computeKeep, rowFromScreener, rowFromOutlook, mergeRow, refreshedRow, forecastFields, applyForecast, enrichQueue, nextLastSeen, KEEP_MAX_AGE_DAYS } from "../ci/keep.mjs";
 
 const UA =
@@ -53,30 +54,16 @@ async function fetchUniverse(page, want) {
     return { items: j.items.filter((it) => w.has(it?.tradingInformationData?.ticker)) };
   }, { url: UNIVERSE_URL, want }));
 }
-async function fetchOutlook(page, tickers) {
-  return page.evaluate(async (ts) => {
-    const out = [];
-    for (const t of ts) {
-      try {
-        const r = await fetch(t, { headers: { accept: "application/json" } });
-        out.push(await r.json());
-      } catch { out.push(null); }
-    }
-    return out;
-  }, tickers.map((t) => srcUrl("analysis", t)));
-}
-async function fetchForecasts(page, tickers) {
-  return page.evaluate(async (ts) => {
-    const out = [];
-    for (const t of ts) {
-      try {
-        const r = await fetch(t, { headers: { accept: "application/json" } });
-        out.push(await r.json());
-      } catch { out.push(null); }
-    }
-    return out;
-  }, tickers.map((t) => srcUrl("forecast", t)));
-}
+// Per-ticker calls go through ci/upstream.mjs in Node (plain fetch works there; no page needed).
+// Enrich reads the analysis call too: the AI Outlook and sector moved off the forecast call.
+// `page` stays in the signature so the call sites match ci/refresh-data-ci.mjs's order of work.
+const payloads = async (kind, tickers) => {
+  const out = [];
+  for (const t of tickers) out.push(await getPayload(kind, t, { tries: 1 }).catch(() => null));
+  return out;
+};
+const fetchOutlook = (page, tickers) => payloads("analysis", tickers);
+const fetchForecasts = (page, tickers) => payloads("analysis", tickers);
 
 const browser = await chromium.launch({
   headless: true,

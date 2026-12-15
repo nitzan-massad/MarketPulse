@@ -55,7 +55,13 @@ export function stepDeadline(ms, start = Date.now()) {
  *   (plain included), each attempt's AbortSignal is cut to the time left (body read included), and a
  *   retry sleep never runs past it. Per attempt: plain <= timeoutMs, FlareSolverr <= FLARE_TIMEOUT_MS.
  */
-export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain = true, ok = () => true, breaker, sleepMs = 8000, timeoutMs = 30_000, deadline = Infinity } = {}) {
+// ponytail: neutral shape of a rejected body for the public log — status, size, first char, rate-limit hints; never the text (it names the host)
+export const shape = (status, body = "") => {
+  const hints = ["too many", "rate limit", "429", "captcha", "access denied", "forbidden", "unavailable"].filter((w) => body.toLowerCase().includes(w));
+  return `http ${status ?? "?"}, ${body.length}b, starts "${(body.trim()[0] || "-").replace(/[^<{\[]/, "a")}"${hints.length ? `, hints: ${hints.join("/")}` : ""}`;
+};
+
+export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain = true, ok = () => true, breaker, sleepMs = 8000, timeoutMs = 30_000, deadline = Infinity, headers = {}, plainTries = 1 } = {}) {
   const blocked = (what) => { breaker?.record(true); throw new BlockedError(what); };
   const good = (body) => { breaker?.record(false); return body; };
   if (breaker?.open()) throw new BlockedError("breaker open");
@@ -63,20 +69,25 @@ export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain
   const left = () => deadline - Date.now();
   const signal = (ms) => AbortSignal.timeout(Math.max(0, Math.min(ms, left())));
 
-  if (plain && left() > 0) {
+  let lastErr = new Error("step deadline passed"), plainErr = null;
+  // plainTries > 1: for calls that need our headers (FlareSolverr cannot send them), where a
+  // refused plain fetch is often momentary. A 429 / challenge is not: it goes straight to FlareSolverr
+  for (let p = 0; plain && p < plainTries && left() > 0; p++) {
+    if (p) await sleep(Math.min(sleepMs, left()));
     let r = null, body = "";
     try {
-      r = await fetch(url, { headers: { "user-agent": BROWSER_UA }, signal: signal(timeoutMs) });
+      r = await fetch(url, { headers: { "user-agent": BROWSER_UA, ...headers }, signal: signal(timeoutMs) });
       body = await r.text();
     } catch { r = null; } // network trouble: let FlareSolverr try
     if (r) {
       // a plain-fetch block is NOT fatal: Node's TLS fingerprint draws WAF pages that FlareSolverr's
       // real browser may pass, so it falls through like a 403. Only a FlareSolverr block is final.
       if (r.status === 200 && !isChallenge(body) && ok(body)) return good(body);
+      lastErr = plainErr = new Error(`plain fetch unusable (${shape(r.status, body)})`);
+      if (r.status === 429 || isChallenge(body)) break; // rate-limited: seconds won't clear it, FlareSolverr can
     }
   }
 
-  let lastErr = new Error("step deadline passed");
   for (let i = 1; i <= tries; i++) {
     if (left() <= 0) break;
     try {
@@ -92,7 +103,7 @@ export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain
       if (isBlocked(j.message) || isBlocked(html)) blocked(j.message || "blocked");
       if (j.status === "ok" && j.solution) {
         if (isChallenge(html)) throw new Error("Cloudflare page");
-        if (!ok(html)) throw new Error("unusable response");
+        if (!ok(html)) throw new Error(`unusable response (${shape(j.solution.status, html)})`);
         return good(html);
       }
       throw new Error(j.message || "status != ok");
@@ -102,5 +113,5 @@ export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain
       if (i < tries && left() > 0) await sleep(Math.min(sleepMs, left())); // also absorbs FlareSolverr's cold start
     }
   }
-  throw lastErr;
+  throw plainErr && lastErr !== plainErr ? new Error(`${lastErr.message}; ${plainErr.message}`) : lastErr;
 }
