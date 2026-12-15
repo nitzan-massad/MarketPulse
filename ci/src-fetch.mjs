@@ -61,7 +61,7 @@ export const shape = (status, body = "") => {
   return `http ${status ?? "?"}, ${body.length}b, starts "${(body.trim()[0] || "-").replace(/[^<{\[]/, "a")}"${hints.length ? `, hints: ${hints.join("/")}` : ""}`;
 };
 
-export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain = true, ok = () => true, breaker, sleepMs = 8000, timeoutMs = 30_000, deadline = Infinity, headers = {}, plainTries = 1 } = {}) {
+export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain = true, ok = () => true, breaker, sleepMs = 8000, timeoutMs = 30_000, deadline = Infinity, headers = {}, plainTries = 1, before = null, flareOn429 = true } = {}) {
   const blocked = (what) => { breaker?.record(true); throw new BlockedError(what); };
   const good = (body) => { breaker?.record(false); return body; };
   if (breaker?.open()) throw new BlockedError("breaker open");
@@ -74,6 +74,7 @@ export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain
   // refused plain fetch is often momentary. A 429 / challenge is not: it goes straight to FlareSolverr
   for (let p = 0; plain && p < plainTries && left() > 0; p++) {
     if (p) await sleep(Math.min(sleepMs, left()));
+    if (before) await before(); // e.g. a rate pacer: every attempt counts against the limit
     let r = null, body = "";
     try {
       r = await fetch(url, { headers: { "user-agent": BROWSER_UA, ...headers }, signal: signal(timeoutMs) });
@@ -84,7 +85,12 @@ export async function getText(url, { flareUrl = FS_URL_DEFAULT, tries = 3, plain
       // real browser may pass, so it falls through like a 403. Only a FlareSolverr block is final.
       if (r.status === 200 && !isChallenge(body) && ok(body)) return good(body);
       lastErr = plainErr = new Error(`plain fetch unusable (${shape(r.status, body)})`);
-      if (r.status === 429 || isChallenge(body)) break; // rate-limited: seconds won't clear it, FlareSolverr can
+      if (r.status === 429 || isChallenge(body)) {
+        // rate-limited: seconds won't clear it. FlareSolverr may (a challenge page), unless the caller
+        // knows it cannot (flareOn429: false — e.g. the call needs headers FlareSolverr can't send)
+        if (!flareOn429) throw Object.assign(plainErr, { rateLimited: true });
+        break;
+      }
     }
   }
 

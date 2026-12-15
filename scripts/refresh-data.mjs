@@ -57,9 +57,15 @@ async function fetchUniverse(page, want) {
 // Per-ticker calls go through ci/upstream.mjs in Node (plain fetch works there; no page needed).
 // Enrich reads the analysis call too: the AI Outlook and sector moved off the forecast call.
 // `page` stays in the signature so the call sites match ci/refresh-data-ci.mjs's order of work.
+// -> one entry per ATTEMPTED ticker (payload, or null on failure). It stops at the first refusal made
+// without a request (e.notAttempted: long rate limit, breaker), as CI does, so the result can be
+// shorter than `tickers`; the missing tail is not attempted and must not be stamped.
 const payloads = async (kind, tickers) => {
   const out = [];
-  for (const t of tickers) out.push(await getPayload(kind, t, { tries: 1 }).catch(() => null));
+  for (const t of tickers) {
+    try { out.push(await getPayload(kind, t, { tries: 1 })); }
+    catch (e) { if (e.notAttempted) { console.log(`  ${kind}: ${e.message}; ${tickers.length - out.length} left for next run`); break; } out.push(null); }
+  }
   return out;
 };
 const fetchOutlook = (page, tickers) => payloads("analysis", tickers);
@@ -149,6 +155,7 @@ for (const t of fromUniverse) {
 const payloadList = needPayload.slice(0, BACKFILL_LIMIT);
 const fetched = payloadList.length ? await fetchOutlook(page, payloadList) : [];
 payloadList.forEach((t, i) => {
+  if (i >= fetched.length) { carry(t); return; } // not attempted -> carried, not stamped (as CI)
   toFetch.push(t); // attempt, not success — for the `ba` rotation stamp
   const row = fetched[i] && refreshedRow(prevRows.get(t), rowFromOutlook(fetched[i], t));
   if (row) { seen.set(t, row); refreshed++; } else carry(t);
@@ -172,7 +179,7 @@ const { list: enrichList, cap: ENRICH_LIMIT } =
 const forecasts = enrichList.length ? await fetchForecasts(page, enrichList) : [];
 await browser.close();
 let enriched = 0, noReport = 0;
-const enrichTried = new Set(enrichList); // attempt, not success — so `ea` rotates the queue
+const enrichTried = new Set(enrichList.slice(0, forecasts.length)); // attempted, not success — so `ea` rotates the queue
 forecasts.forEach((fj, i) => {
   if (!fj) return;
   const t = enrichList[i];

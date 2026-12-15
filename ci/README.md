@@ -20,10 +20,15 @@ uses whatever is on `main`.
   payload files (they answer "not found") and now serves page data from framework server functions:
   `GET <SRC_MAP forecast|analysis>?payload=<input>`, sent with `x-tsr-serverFn: true` and a referer on
   the stock page (`forecastPage`/`analysisPage`); without them the answer is "Forbidden". FlareSolverr
-  cannot send headers, so plain fetch is retried (`plainTries: 3`) before it. The answer is in the
+  cannot send headers, so plain fetch is retried (`plainTries: 3`) and FlareSolverr gets one try at
+  most (it wins only on an edge-cache hit). Upstream rate-limits with HTTP 429 for minutes: calls are
+  paced (`UPSTREAM_GAP_MS`, default 2.5s per process; the two side-by-side scrapers in the workflows run
+  at 5s each), and a 429 skips FlareSolverr, pauses every call for `UPSTREAM_COOLDOWN_MS` (60s), then
+  retries once; after 2 tickers in a row are still limited, the rest of the run skips upstream (rows carry). The answer is in the
   framework's serializer format; `getPayload(kind, t)` decodes it and maps it back to the OLD payload
   shapes, so `forecastsFromPayload` / `rowFromOutlook` / `forecastFields` are unchanged. The AI Outlook
-  and sector come from the analysis call now (the forecast call carries ratings only). A renamed ticker
+  and sector come from the analysis call now (the forecast call carries ratings only). That call has no
+  best-analyst block, so enrich no longer fills a blank best-basis `pt`/`up`/`con`/`b`/`h`/`s` (D1). A renamed ticker
   (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
   **The function ids in SRC_MAP change when upstream redeploys** — every ticker then fails and the health
   gate trips; refresh the two ids from the site's JS bundle (`handler(x("<64-hex id>"))` in the

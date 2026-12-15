@@ -10,13 +10,17 @@ import { SRC_BASE, src } from "./source.mjs";
 
 // --- wire format: the framework's serializer (nodes {t, i, s, a, p:{k, v}}) ----------------------
 const CONST = { 0: null, 1: undefined, 2: true, 3: false, 4: -0, 5: Infinity, 6: -Infinity, 7: NaN };
+// string nodes keep the serializer's own escapes after JSON.parse (\x3C, \", \n ...): undo them in one pass
+const ESC = { x3C: "<", u2028: "\u2028", u2029: "\u2029", n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", v: "\v" };
+const unescape = (s) => s.replace(/\\(x3C|u2028|u2029|[\s\S])/g, (_, c) => ESC[c] ?? c);
 export function decode(root) {
   const refs = new Map();
   const d = (n) => {
     if (n == null || typeof n !== "object") return n;
     switch (n.t) {
-      case 0: case 1: return n.s; // number, string
-      case 2: return CONST[n.s] ?? null;
+      case 0: return n.s; // number
+      case 1: return unescape(String(n.s)); // string
+      case 2: if (!(n.s in CONST)) throw new Error(`unknown constant ${n.s}`); return CONST[n.s]; // undefined stays absent
       case 4: return refs.get(n.i); // back-reference
       case 9: { const v = []; refs.set(n.i, v); for (const x of n.a || []) v.push(d(x)); return v; }
       case 10: case 11: { const v = {}; refs.set(n.i, v); (n.p?.k || []).forEach((k, j) => { v[k] = d(n.p.v[j]); }); return v; }
@@ -47,7 +51,7 @@ function result(body) {
   const raw = extractJson(body);
   if (raw?.isSerializedRedirect || raw?.href) return moved(raw); // a rename comes back as plain JSON
   const j = decode(raw);
-  if (j?.error) throw new Error(j.error.isNotFound ? "not covered upstream" : `upstream error: ${String(j.error?.message ?? JSON.stringify(j.error)).slice(0, 80)}`);
+  if (j?.error) throw new Error(j.error.isNotFound ? "not covered upstream" : `upstream error: ${String(typeof j.error === "string" ? j.error : j.error.message ?? JSON.stringify(j.error)).slice(0, 80)}`);
   const r = j?.result;
   if (r?.isSerializedRedirect) return moved(r);
   if (r == null || typeof r !== "object") throw new Error("no result");
@@ -84,12 +88,13 @@ export function toAnalysis(r, T) {
     marketCap: { daily: { marketCap: p.marketCap } },
     analystRatings: opt(p.analystConsensus, (c) => ({ all: {
       enumId: CON_ID[String(c.ratingId || "").toLowerCase().replace(/[^a-z]/g, "")],
-      buy: c.buy, hold: c.hold, sell: c.sell, priceTarget: { value: c.priceTarget, upside: pct(c.upsidePercent) },
+      buy: c.buy, hold: c.hold, sell: c.sell, // no upsidePercent key -> no upside key, so upFrom computes it from pt and px as before
+      priceTarget: { value: c.priceTarget, ...(c.upsidePercent !== undefined ? { upside: pct(c.upsidePercent) } : {}) },
     } })),
     report: opt(r.page?.headline, (h) => ({ score: h.score, ratingId: h.ratingId, rating: { priceTarget: { value: h.priceTarget } } })),
   };
   const sk = src("profileScore");
-  if (sk in p) row[src("stockScore")] = p[sk] == null ? null : { value: p[sk] };
+  if (p[sk] !== undefined) row[src("stockScore")] = p[sk] === null ? null : { value: p[sk] }; // undefined = absent
   // Upside / Risks: page.positives / negatives -> the old stocks_extra keyPoints. Both lists missing =
   // reshape: no entry, so parseBullBearPayload throws (a failure, never "no thesis").
   const { positives: up, negatives: down } = r.page || {};
@@ -102,29 +107,53 @@ const SHAPE = { forecast: toForecast, analysis: toAnalysis };
 
 // Upstream rate-limits these calls (HTTP 429 + a challenge page, for minutes), and FlareSolverr is no
 // way round it: it cannot send the headers, so it gets "Forbidden" except on edge-cache hits.
-// ponytail: one global gap between call starts, shared by every parallel worker in this process
-// (2 req/s tripped it after ~50 calls; the old pipeline's ~1 per 3s never did). Separate processes
-// do not share it; a token bucket per host if the steps ever overlap.
+// ponytail: one global gap between attempt starts (retries included), shared by every parallel worker
+// in this process (2 req/s tripped it after ~50 calls; ~1 per 2.5s over 305 tickers never did). Separate
+// processes do not share it: the workflows give each of two side-by-side scrapers UPSTREAM_GAP_MS=5000.
+// A shared token bucket (lock file) if more processes ever run at once.
 const GAP_MS = Number(process.env.UPSTREAM_GAP_MS ?? 2500);
+const COOLDOWN_MS = Number(process.env.UPSTREAM_COOLDOWN_MS ?? 60_000); // after a 429, everyone waits
 let nextAt = 0;
-const pace = async () => {
+const pace = (deadline = Infinity) => async () => {
   const wait = nextAt - Date.now();
+  if (Date.now() + Math.max(0, wait) >= deadline) throw Object.assign(new Error("step deadline passed"), { notAttempted: true });
   nextAt = Math.max(nextAt, Date.now()) + GAP_MS;
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 };
+let limited = false, stillLimited = 0; // tickers in a row still 429 after the cooldown
+const GIVE_UP_AFTER = 2; // then the limit is long: fail every later call fast, rows carry (minutes, not hours)
 
 /** Old-shape payload for `kind` ("forecast" | "analysis") of ticker T. getText options pass through
  *  (flareUrl, tries, breaker, deadline...). Follows one ticker rename. Throws on anything unusable. */
+//  FlareSolverr gets ONE try at most (it can only win on an edge-cache hit) and none on a 429 (it would
+//  only extend the limit); a 429 pauses every call in this process for COOLDOWN_MS, then retries once.
 export async function getPayload(kind, T, opts = {}) {
-  let t = String(T).toLowerCase();
-  for (let hop = 0; hop < 2; hop++) {
+  // notAttempted: no request was made, so callers must not stamp the ticker as tried (it keeps its queue place)
+  if (stillLimited >= GIVE_UP_AFTER) throw Object.assign(new Error("upstream rate limit: skipped for the rest of the run"), { rateLimited: true, notAttempted: true });
+  let t = String(T).toLowerCase(), cooled = false, sent = 0;
+  const before = async () => { await pace(opts.deadline)(); sent++; };
+  for (let hop = 0; hop < 2; ) {
     // "not covered" is a final answer (accepted here, thrown below), not a retry
     const ok = (b) => { try { const r = result(b); return !!r.moved || !!SHAPE[kind](r, T); } catch (e) { return e.message === "not covered upstream"; } };
     const headers = { "x-tsr-serverFn": "true", referer: SRC_BASE + fill(src(`${kind}Page`), t), accept: "application/json" };
-    await pace();
-    const r = result(await getText(fnUrl(kind, t), { plainTries: 3, sleepMs: 3000, ...opts, ok, headers }));
+    let body;
+    try {
+      body = await getText(fnUrl(kind, t), { plainTries: 3, sleepMs: 3000, ...opts, tries: Math.min(opts.tries ?? 1, 1),
+        ok, headers, before, flareOn429: false });
+    } catch (e) {
+      e.notAttempted = !sent; // true only if no request went out (deadline, breaker): callers then don't stamp
+      if (e.rateLimited && cooled && ++stillLimited === GIVE_UP_AFTER) console.log("  upstream rate limit persists: skipping upstream calls for the rest of the run");
+      if (!e.rateLimited || cooled) throw e;
+      cooled = true;
+      nextAt = Math.max(nextAt, Date.now() + COOLDOWN_MS);
+      if (!limited) { limited = true; console.log(`  upstream rate limit (429): pausing calls ${COOLDOWN_MS / 1000}s`); }
+      continue;
+    }
+    stillLimited = 0;
+    const r = result(body);
     if (!r.moved) return SHAPE[kind](r, T);
-    t = r.moved;
+    t = r.moved; hop++;
   }
   throw new Error("redirect loop");
 }
+export { result as _result };

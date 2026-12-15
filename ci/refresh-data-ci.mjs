@@ -123,9 +123,10 @@ for (const t of fromUniverse) {
   if (row) { seen.set(t, row); fromUni++; backfillTried.add(t); } else needPayload.push(t);
 }
 let backfillCut = 0; // payload fetches skipped at the step deadline (rows carried, not stamped)
+let upstreamOut = false; // getPayload refused without a request (pacer deadline / long rate limit): stop asking
 for (const t of needPayload) {
   const prev = prevRows.get(t);
-  if (!STEP.passed() && fromPayload < BACKFILL_LIMIT && !aiBreaker.open()) {
+  if (!STEP.passed() && !upstreamOut && fromPayload < BACKFILL_LIMIT && !aiBreaker.open()) {
     backfillTried.add(t); // attempt, not success — a permanently-dead ticker must not camp at the head
     try {
       const fj = await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at });
@@ -134,8 +135,11 @@ for (const t of needPayload) {
       const row = refreshedRow(prev, rowFromOutlook(fj, t));
       if (row) { seen.set(t, row); fromPayload++; continue; }
       console.log(`  keep ${t}: no row for it in the analysis payload`);
-    } catch (e) { console.log(`  keep ${t}: analysis skip (${e.message})`); }
-  } else if (STEP.passed()) backfillCut++;
+    } catch (e) {
+      console.log(`  keep ${t}: analysis skip (${e.message})`);
+      if (e.notAttempted) { backfillTried.delete(t); upstreamOut = true; backfillCut++; } // not attempted -> not stamped
+    }
+  } else if (STEP.passed() || upstreamOut) backfillCut++;
   else if (aiBreaker.open() && !aiBreaker.reported) { aiBreaker.reported = true; health("breaker open: analysis"); console.log("  analysis breaker open: skipping the rest, carrying last-known rows"); }
   if (prev?.t) { seen.set(t, prev); carried++; carriedSet.add(t); } // past the deadline/cap, fetch failed or no row — keep last-known row
 }
@@ -195,7 +199,14 @@ for (const t of enrichList) {
     if (landed === "partial") console.log(`  enrich ${t}: partial AI report, trio left as it was`);
     if (landed === "fill") console.log(`  enrich ${t}: partial AI report, filled a blank trio`);
     enriched++;
-  } catch (e) { console.log(`  enrich ${t}: forecast skip (${e.message})`); }
+  } catch (e) {
+    if (e.notAttempted) { // refused without a request: not attempted -> not stamped, rest keep their place
+      enrichTried.delete(t);
+      console.log(`  enrich ${t}: ${e.message}; ${enrichList.length - enrichTried.size} enrich ticker(s) left for next run`);
+      break;
+    }
+    console.log(`  enrich ${t}: forecast skip (${e.message})`);
+  }
 }
 const offPull = enrichEligible.filter(([t]) => !inPull.has(t)).length; // count BEFORE the slice — the old log counted after, so it saturated at ENRICH_LIMIT and read 36 when 73 were off-pull
 console.log(`enriched ${enriched}/${enrichList.length} row(s) via stock-forecast (${offPull} off-pull, cap ${ENRICH_LIMIT}, ${noReport} with no report)`);

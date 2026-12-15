@@ -16,6 +16,11 @@ const d = decode(wire);
 assert.deepEqual(d, { x: "hi", nul: null, yes: true, list: [5, { a: 1 }], again: { a: 1 } });
 assert.equal(d.again, d.list[1], "a back-reference is the same object");
 assert.throws(() => decode({ t: 99 }), /unknown node type/, "a new node type is a reshape: fail");
+assert.throws(() => decode({ t: 2, s: 42 }), /unknown constant/);
+assert.equal(decode(obj(0, { u: { t: 2, s: 1 } })).u, undefined, "a serialized undefined stays absent, not null");
+// string nodes arrive with the serializer's escapes still in them (seen live: \x3Cp>, \"NVDA\", \n)
+// (String.raw = the value exactly as JSON.parse hands it over, backslashes literal)
+assert.equal(decode({ t: 1, s: String.raw`\x3Cp>the \"moat\"\nC:\\dir\u2028` }), '<p>the "moat"\nC:\\dir\u2028');
 // encode -> decode round trip of a call input
 assert.deepEqual(decode(JSON.parse(encode({ ticker: "nvda", tab: "x" })).t), { data: { ticker: "nvda", tab: "x" } });
 
@@ -44,6 +49,16 @@ for (const [k, v] of Object.entries({ t: "ABC", n: "Abc", sec: "ConsumerCyclical
   con: "Buy", b: 3, h: 1, s: 0, ss: 7, ai: 72, air: "Outperform", aipt: 14, mc: 5000 })) assert.equal(row[k], v, `rowFromOutlook ${k}`);
 const ff = forecastFields(an, "ABC");
 assert.deepEqual([ff.sec, ff.ai, ff.air, ff.aipt, ff.chg], ["ConsumerCyclical", 72, "Outperform", 14, -2.5]);
+// enrich never fills best-analyst fields from the all-analyst block (D1: a "Buy" on a 0/0/0 row)
+assert.deepEqual([ff.pt, ff.up, ff.con], [null, null, null]);
+// no upsidePercent -> no upside key -> computed from pt and px, never a null that reads as "no upside"
+const noUp = { ...profile, analystConsensus: { ...profile.analystConsensus } };
+delete noUp.analystConsensus.upsidePercent;
+assert.equal(rowFromOutlook(toAnalysis({ shell: { profile: noUp }, page: { headline } }, "ABC"), "ABC").up, 50);
+// a key PRESENT with a serialized undefined is absent too
+const undef = { ...profile, [src("profileScore")]: undefined, analystConsensus: { ...profile.analystConsensus, upsidePercent: undefined } };
+const ur = rowFromOutlook(toAnalysis({ shell: { profile: undef }, page: { headline } }, "ABC"), "ABC");
+assert.deepEqual([ur.ss, ur.up], [undefined, 50], "undefined score carries; undefined upside is computed");
 
 // null is data, absent is carry — the mappers depend on the difference surviving the adapter
 const bare = rowFromOutlook(toAnalysis({ shell: { profile: { name: "Abc", [src("profileScore")]: null, analystConsensus: null } }, page: { headline: null } }, "ABC"), "ABC");

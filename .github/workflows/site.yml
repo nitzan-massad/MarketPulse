@@ -175,8 +175,8 @@ jobs:
           # and bullbear's ::warning:: are never lost
           dump() { for n in bullbear pe; do echo "::group::$n"; cat "$RUNNER_TEMP/$n.log" 2>/dev/null; echo "::endgroup::"; done; }
           trap 'dump; trap - EXIT' EXIT INT TERM
-          STALE_DAYS=0 LIMIT=300 PARALLEL=2 node ci/scrape-forecasts.mjs & a=$!
-          LIMIT=200 node ci/scrape-bullbear.mjs > "$RUNNER_TEMP/bullbear.log" 2>&1 & b=$!
+          UPSTREAM_GAP_MS=5000 STALE_DAYS=0 LIMIT=300 PARALLEL=2 node ci/scrape-forecasts.mjs & a=$!
+          UPSTREAM_GAP_MS=5000 LIMIT=200 node ci/scrape-bullbear.mjs > "$RUNNER_TEMP/bullbear.log" 2>&1 & b=$!
           LIMIT=200 node ci/scrape-pe.mjs > "$RUNNER_TEMP/pe.log" 2>&1 & c=$!
           # `|| r=$?`, not `; r=$?`: Actions runs bash -e, which would quit at the first failed wait
           # and leave the others still writing while the steps below run
