@@ -18,7 +18,7 @@ function ok(c: boolean, what: string): void {
 }
 
 const row = (t: string, sec: string): Stock => ({ t, n: t, sec } as unknown as Stock);
-const base = { q: "", sectorNot: false, consensuses: [], cap: 0 };
+const base = { q: "", sectors: [] as string[], sectorsExc: [] as string[], consensuses: [], consensusesExc: [], cap: 0 };
 
 ok(inSector(row("AAA", "Technology"), "Technology"), "plain sector still matches");
 ok(!inSector(row("AAA", "Technology"), "Healthcare"), "other sector does not");
@@ -30,7 +30,7 @@ for (const [name, members] of Object.entries(themes)) {
     const r = row(t, "General");
     ok(inSector(r, name), `${t} matches ${name}`);
     ok(passes(r, { ...base, sectors: [name] } as never), `${t} kept by ${name}`);
-    ok(!passes(r, { ...base, sectors: [name], sectorNot: true } as never), `${t} dropped by NOT ${name}`);
+    ok(!passes(r, { ...base, sectorsExc: [name] } as never), `${t} dropped by NOT ${name}`);
   }
   ok(!inSector(row("NOT-A-MEMBER", "General"), name), `${name}: non-member excluded`);
 }

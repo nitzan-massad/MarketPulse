@@ -27,7 +27,7 @@ export default function ShareButton({ what, onShare, className }: ShareButtonPro
     <button
       type="button"
       className={`mp-share${className ? " " + className : ""}`}
-      title={`Copy link to ${what}`}
+      title={`Send an image and link to ${what}`}
       onClick={onShare}
     >
       <ShareIcon />

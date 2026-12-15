@@ -1,17 +1,19 @@
+import ScrollHint from "./ScrollHint";
 import { useState } from "react";
 import TapSwitch from "./TapSwitch";
-import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew } from "../lib";
+import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew, secLabel } from "../lib";
 import type { Stock } from "../types";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
+import Info from "./Info";
 import { LivePx } from "../LivePx";
 import { warmChart } from "../warmChart";
 
 // default column widths (px) — table-layout:fixed makes these authoritative so
 // resizing can both grow AND shrink a column. User overrides live in `widths`.
 const DEFAULT_W: Record<string, number> = {
-  _rank: 50, _tk: 236, sec: 126, px: 80, chg: 128, con: 116,
-  pt: 90, up: 92, ss: 84, ai: 150, mc: 94,
+  _mk: 88, _tk: 164, sec: 120, px: 92, chg: 100, con: 142,
+  pt: 130, up: 104, ss: 132, ai: 140, mc: 154, _go: 30,
 };
 
 interface StockTableProps {
@@ -34,10 +36,12 @@ interface StockTableProps {
   onMark: (t: string, v: Mark) => void;
 }
 
+/** Pulse Score as "7/10", tinted 8–10 good / 4–7 neutral / 1–3 weak. */
 export function Chip({ v }: { v: number | null }) {
   if (v == null) return <span className="dash">—</span>;
   const text = v % 1 ? v : v | 0;
-  return <span className="chip">{text}</span>;
+  const tone = v >= 8 ? "hi" : v >= 4 ? "mid" : "lo";
+  return <span className={`chip ${tone}`}>{text}<small>/10</small></span>;
 }
 
 // No consensus from the feed → the same neutral "—" the other missing values use
@@ -47,15 +51,12 @@ export function ConsPill({ con }: { con: string | null }) {
   return <span className={`pill ${consClass(con)}`}>{consLabel(con)}</span>;
 }
 
-/** Buy/hold/sell split as a thin bar (counts stay in the tooltip). */
+/** Buy/hold/sell split in words under the pill ("5 Buy · 2 Hold"): a bare bar left people
+ *  guessing what it measured. Nothing when no analyst covers the stock. */
 export function MiniSplit({ b, h, s }: { b: number; h: number; s: number }) {
-  return (
-    <div className="mini-split" role="img" aria-label={`${b} buy, ${h} hold, ${s} sell`} title={`${b} buy · ${h} hold · ${s} sell`}>
-      {b > 0 && <i className="b" style={{ flex: b }} />}
-      {h > 0 && <i className="h" style={{ flex: h }} />}
-      {s > 0 && <i className="s" style={{ flex: s }} />}
-    </div>
-  );
+  const parts = [b && `${b} Buy`, h && `${h} Hold`, s && `${s} Sell`].filter(Boolean) as string[];
+  if (!parts.length) return null;
+  return <small className="con-split" title={`${b + h + s} analysts`}>{parts.join(" · ")}</small>;
 }
 
 /** AI rating text -> tag tone (Outperform pos, Underperform neg, else mid). */
@@ -115,7 +116,8 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     const startX = e.clientX;
     const startW = th.offsetWidth;
     const move = (ev: PointerEvent) => {
-      const w = Math.max(56, startW + (ev.clientX - startX));
+      // never narrower than the default, which is sized so the header title fits whole
+      const w = Math.max(DEFAULT_W[key] ?? 56, startW + (ev.clientX - startX));
       setWidths((prev) => ({ ...prev, [key]: w }));
     };
     const up = () => {
@@ -134,11 +136,19 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     window.addEventListener("pointerup", up);
   }
 
+  // Every row renders at once (no "Load more" paging).
+  const shown = rows;
+
   // total = sum of column widths → table sizes to its content, no stretch, and
   // table-layout:fixed honors the per-column widths (so resize works).
   const totalW = COLS.reduce((s, c) => s + (widths[c.k] ?? DEFAULT_W[c.k]), 0);
 
   return (
+    <div className="tablebox">
+    <div className="table-count" aria-live="polite">
+      <b>{rows.length}</b> stock{rows.length === 1 ? "" : "s"}
+    </div>
+    <ScrollHint>
     <div className="tablewrap">
       <table style={{ width: totalW }}>
         <thead>
@@ -150,10 +160,11 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   key={c.k}
                   className={`${c.cls || ""} ${sorted ? "sorted" : ""}`}
                   data-k={c.k}
-                  style={{ width: widths[c.k] ?? DEFAULT_W[c.k] }}
+                  style={{ width: Math.max(widths[c.k] ?? 0, DEFAULT_W[c.k] ?? 0) || undefined }}
                   onClick={c.sortable ? () => onSort(c.k) : undefined}
                 >
                   {c.l}
+                  {c.tip && <Info tip={c.tip} label={c.l} />}
                   {c.sortable && (
                     <span className="ar">{sorted ? (dir < 0 ? "↓" : "↑") : "▾"}</span>
                   )}
@@ -170,12 +181,12 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
         <tbody id="body">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={11}>
+              <td colSpan={COLS.length}>
                 <div className="empty">No stocks match these filters.</div>
               </td>
             </tr>
           ) : (
-            rows.map((s, i) => {
+            shown.map((s, i) => {
               const isHl = hl === sort;
               return (
                 <tr
@@ -186,7 +197,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   {...warmChart(s.t)}
                   onClick={() => onOpen(s)}
                 >
-                  <td className="rank" data-label="Rank"><span className="rank-n">{i + 1}</span></td>
                   <td className="tk">
                     <div className="tk-inner">
                       <div className="tk-main">
@@ -209,6 +219,7 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                             type="button"
                           >
                             {s.t}
+                            <span className="sym-go" aria-hidden="true">›</span>
                           </button>
                           {isNew(s.t) && (
                             <span className="newtag" title="Recently added to the lists">NEW</span>
@@ -216,7 +227,6 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                         </span>
                         <div className="co" title={s.n || undefined}>{s.n || ""}</div>
                       </div>
-                      <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </div>
                   </td>
                   <td className="num" data-label="Price">
@@ -254,14 +264,22 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
                   <td data-label="AI Score">
                     <AiScore ai={s.ai} air={s.air} />
                   </td>
-                  <td className="sec" data-label="Sector">{s.sec || "—"}</td>
+                  <td className="sec" data-label="Sector">{secLabel(s.sec) || "—"}</td>
                   <td className="num" data-label="Market Cap">{fmtMc(s.mc)}</td>
+                  <td className="mk">
+                    <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                  </td>
+                  <td className="go" aria-hidden="true" title="Details">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                  </td>
                 </tr>
               );
             })
           )}
         </tbody>
       </table>
+    </div>
+    </ScrollHint>
     </div>
   );
 }

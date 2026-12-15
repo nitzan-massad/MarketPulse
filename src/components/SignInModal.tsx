@@ -40,12 +40,17 @@ function friendlyError(e: unknown): string {
 
 interface SignInModalProps {
   user: User | null;
+  /** the stock whose ★ / 👍 sent them here, if any */
+  ticker?: string | null;
+  markOnly?: boolean;
+  /** "alerts": opened from the signed-out bell, so explain what notifications are */
+  why?: "alerts" | null;
   signIn: (id: string) => Promise<void>;
   signOut: () => void;
   onClose: () => void;
 }
 
-export default function SignInModal({ user, signIn, signOut, onClose }: SignInModalProps) {
+export default function SignInModal({ user, ticker, markOnly, why, signIn, signOut, onClose }: SignInModalProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -80,9 +85,19 @@ export default function SignInModal({ user, signIn, signOut, onClose }: SignInMo
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="si-modal" role="dialog" aria-modal="true" aria-label="Sign in">
+      <div className={`si-modal${why === "alerts" && !user && !ticker ? " si-left" : ""}`} role="dialog" aria-modal="true" aria-label="Sign in">
         <CloseButton onClose={onClose} />
-        <div className="si-badge" aria-hidden="true">★</div>
+        <div className="si-badge" aria-hidden="true">
+          {why === "alerts" && !user ? (
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+            </svg>
+          )}
+        </div>
 
         {user ? (
           <>
@@ -98,8 +113,19 @@ export default function SignInModal({ user, signIn, signOut, onClose }: SignInMo
           </>
         ) : (
           <>
-            <h3>Sync your watchlist</h3>
-            <p>Sign in to track stocks and see them on every device: iPhone, iPad and PC.</p>
+            <h3>{ticker ? (markOnly ? `Sign in to save your vote on ${ticker}` : `Save ${ticker} to your watchlist`) : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
+            {why === "alerts" && !ticker ? (
+              <ul className="si-why">
+                <li><b>New</b> analyst rating</li>
+                <li><b>Tracked</b> stock is ready</li>
+              </ul>
+            ) : (
+            <p>
+              {ticker
+                ? "Sign in free to keep your picks on every device."
+                : "Keep your watchlist and likes on every device."}
+            </p>
+            )}
             <div className="si-provs">
               {AUTH_PROVIDERS.map((p) => (
                 <button

@@ -1,11 +1,13 @@
+import ScrollHint from "./ScrollHint";
 import { haptic } from "../haptics";
 import TapSwitch from "./TapSwitch";
 import type { User } from "firebase/auth";
 import { useMemo, useRef, useState } from "react";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
-import { fmtMc, stubStock } from "../lib";
-import { aiTone, Chip, ConsPill, UpBar } from "./StockTable";
+import { fmtMc, stubStock, TIPS } from "../lib";
+import Info from "./Info";
+import { aiTone, Chip, ConsPill, MiniSplit, UpBar } from "./StockTable";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
 import { LivePx } from "../LivePx";
@@ -19,6 +21,8 @@ interface WatchlistProps {
   user: User | null;
   syncReady: boolean;
   onSignInClick: () => void;
+  /** Takes the user to the stock lists, from the empty state. */
+  onBrowse: () => void;
   marks: Record<string, MarkEntry>;
   onMark: (t: string, v: Mark) => void;
   onReorder: (from: number, to: number) => void;
@@ -119,6 +123,7 @@ export default function Watchlist({
   user,
   syncReady,
   onSignInClick,
+  onBrowse,
   marks,
   onMark,
   onReorder,
@@ -139,10 +144,12 @@ export default function Watchlist({
   return (
     <div className="bob">
       <header className="bob-masthead">
-        <div className="bob-eyebrow">Tracking · {watchlist.length}</div>
-        <h2 className="bob-title">
-          Watch<span className="em">list</span>
-        </h2>
+        <h2 className="bob-title">Watchlist</h2>
+        <p className="bob-dek">
+          {watchlist.length === 1 ? "1 stock" : `${watchlist.length} stocks`} you follow.
+        </p>
+        {/* Signed out with an empty list: the card below makes the case, so no second sign-in row */}
+        {(user || !syncReady || watchlist.length > 0) && (
         <div className="wl-sync">
           {!syncReady ? (
             <span className="wl-syncnote">This device only — cloud sync isn't set up yet.</span>
@@ -152,21 +159,49 @@ export default function Watchlist({
               <b>{user.email ?? user.displayName ?? "your account"}</b>
             </span>
           ) : (
-            <span className="wl-syncnote">
-              Track stocks across your devices —
-              <button type="button" className="wl-authbtn primary" onClick={onSignInClick}>
-                Sign in to sync
-              </button>
-            </span>
+            <div className="wl-banner">
+              <div>
+                <b>Save your list and get alerts</b>
+                <small>Sign in so your stars follow you to every device.</small>
+              </div>
+              <button type="button" className="wl-authbtn primary" onClick={onSignInClick}>Sign in</button>
+            </div>
           )}
         </div>
+        )}
       </header>
 
       {watchlist.length === 0 ? (
-        <div className="bob-empty">
-          No tracked stocks yet. Tap the ☆ on any stock — in the table or its detail view — to track it.
+        <div className="bob-empty wl-empty wl-pitch">
+          <svg className="wl-bell" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <div className="wl-empty-h">Follow the stocks you care about</div>
+          <ul className="wl-how">
+            <li>
+              <b>Star</b> any stock with{" "}
+              <svg className="wl-star" viewBox="0 0 24 24" aria-label="the star">
+                <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+              </svg>
+            </li>
+            <li>See them all <b>in one list</b>, on every device</li>
+            <li>Get an alert on a <b>new analyst rating</b></li>
+            <li><b>Not in our lists?</b> Search any US ticker and track it</li>
+          </ul>
+          <div className="wl-cta">
+            {syncReady && !user ? (
+              <>
+                <button type="button" className="wl-btn pri" onClick={onSignInClick}>Sign in to start</button>
+                <button type="button" className="wl-btn sec" onClick={onBrowse}>Browse top stocks</button>
+              </>
+            ) : (
+              <button type="button" className="wl-btn pri" onClick={onBrowse}>Browse top stocks</button>
+            )}
+          </div>
+          {syncReady && !user && <small className="wl-fine">Free. Your list syncs across your devices.</small>}
         </div>
       ) : (
+        <ScrollHint>
         <div className="wl-wrap">
           <table className="wl-table">
             <colgroup>
@@ -179,18 +214,20 @@ export default function Watchlist({
               <col style={{ width: "104px" }} />
               <col style={{ width: "100px" }} />
               <col style={{ width: "104px" }} />
+              <col style={{ width: "88px" }} />
             </colgroup>
             <thead>
               <tr>
                 <th aria-label="Reorder" />
                 <th aria-label="Tracked" />
-                <th className="l">Ticker / Company</th>
-                <th>Price</th>
-                <th>Upside</th>
-                <th className="l">Consensus</th>
-                <th>Pulse Score</th>
-                <th>AI Score</th>
-                <th>Mkt Cap</th>
+                <th className="l">Stock</th>
+                <th>Price<Info tip={TIPS.price} label="Price" /></th>
+                <th>Upside<Info tip={TIPS.upside} label="Upside" /></th>
+                <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
+                <th>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></th>
+                <th>AI score<Info tip={TIPS.ai} label="AI score" /></th>
+                <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
+                <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
               </tr>
             </thead>
             <tbody>
@@ -245,15 +282,15 @@ export default function Watchlist({
                         </span>
                         <div className="co">{s.n || ""}</div>
                       </div>
-                      <ThumbMark mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
                     </div>
                   </td>
                   <td className="num"><LivePx t={s.t} px={s.px} /></td>
                   <td className="num">
                     <UpBar up={s.up} />
                   </td>
-                  <td className="l">
+                  <td className="con-cell">
                     <ConsPill con={s.con} />
+                    <MiniSplit b={s.b} h={s.h} s={s.s} />
                   </td>
                   <td className="ctr">
                     <Chip v={s.ss} />
@@ -269,11 +306,15 @@ export default function Watchlist({
                     )}
                   </td>
                   <td className="num">{fmtMc(s.mc)}</td>
+                  <td className="mk c">
+                    <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        </ScrollHint>
       )}
     </div>
   );

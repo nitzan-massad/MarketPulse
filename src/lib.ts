@@ -6,39 +6,77 @@ export const VIEWS: Record<ViewId, View> = {
   analyst: {
     title: 'Analyst <span class="em">Top</span>',
     dek: "The Street's highest-conviction calls — every name, price target and rating, ranked by upside to the top-analyst consensus target.",
-    tab: "Analyst Top Stocks", sub: "By price-target upside", sort: "up", dir: -1, hl: "up",
+    tab: "Analyst Top Stocks", sub: "Biggest gap to analysts' target", sort: "up", dir: -1, hl: "up",
   },
   smart: {
     title: 'Top <span class="em">Pulse Score</span>',
     dek: "Ranked by Pulse Score — an 8-factor quant model blending analysts, hedge funds, insiders, news and technicals into a 1–10 score.",
-    tab: "Top Pulse Score", sub: "By Pulse Score 1–10", sort: "ss", dir: -1, hl: "ss",
+    tab: "Best Pulse Score", sub: "Our 1–10 score, highest first", sort: "ss", dir: -1, hl: "ss",
   },
   ai: {
     title: 'AI Outlook <span class="em">Top</span>',
     dek: "Ranked by the AI Outlook — a model scoring financials, earnings calls and momentum from 0–100, with its own rating and target.",
-    tab: "AI Outlook Top Stocks", sub: "By AI score 0–100", sort: "ai", dir: -1, hl: "ai",
+    tab: "Top AI picks", sub: "AI rating 0–100, highest first", sort: "ai", dir: -1, hl: "ai",
   },
 };
 
+// ⓘ texts, written for someone who has never read a stock screen (owner-approved glossary,
+// docs/superpowers/specs/2026-12-12-ux-copy-overhaul.md). One place so the table, the modal
+// and the filters say the same thing.
+export const TIPS = {
+  price: "Latest trade price. Updates live while the market is open.",
+  today: "How much the price moved since the previous close.",
+  rating: "What most Wall Street analysts recommend. The bar shows how many say buy, hold or sell.",
+  target: "The average price analysts expect in 12 months.",
+  upside: "How much the stock would rise if it reached the analysts' target.",
+  pulse: "A 1–10 score combining 8 signals: analysts, hedge funds, company insiders, news and price trends. 10 is best.",
+  ai: "An AI model's 0–100 rating of the company's financials, earnings calls and momentum.",
+  aiVerdict: "Whether the AI expects the stock to do better than the market (Outperform), about the same (Neutral) or worse (Underperform).",
+  prevClose: "The price when the market last closed. After a weekend or holiday that is the last trading day.",
+  aiTarget: "The price the AI model expects in 12 months.",
+  sector: "The industry the company belongs to.",
+  mc: "Market cap: share price × number of shares. Shows how big the company is.",
+  size: "Small = $300M+, Mid = $2B+, Large = $10B+ in company value.",
+  updated: "We refresh the data every 3 hours.",
+  added: "When the stock joined our lists, or got its latest analyst review.",
+  changes: "Either an analyst published a new rating or price target, or the stock joined one of our lists (and why).",
+  yours: "Your own 👍 or 👎 on the stock. Only you see it, and you can filter the table by it.",
+  crown: "The strongest picks: analysts rate them Strong Buy, the Pulse Score is a perfect 10, and the AI score is in the top 10% of all stocks.",
+  tabAnalyst: "Stocks with the biggest gap between today's price and the analysts' target.",
+  tabPulse: "Stocks ranked by Pulse Score, highest first.",
+  tabAi: "Stocks ranked by the AI score, highest first.",
+  mood: "How nervous or confident investors are right now, from 0 (extreme fear) to 100 (extreme greed).",
+  split: "How many analysts say buy, hold or sell.",
+  avgVol: "Average shares traded per day over 3 months. A day well above average often means news.",
+  range52: "The highest and lowest price in the past year.",
+  beta: "1 = moves with the market. Above 1 = swings more, below 1 = calmer.",
+  pe: "Price ÷ yearly profit per share. Lower can mean cheaper. Blank when the company isn't profitable.",
+  fpe: "Price ÷ next year's expected profit per share.",
+  sectorPe: "The typical P/E in this industry, for comparison.",
+  track: "How accurate this analyst's past calls were, 1 to 5 stars.",
+  earnings: "When the company publishes its quarterly results. The stock often moves sharply around this date.",
+} as const;
+
 export const COLS: Col[] = [
-  { k: "_rank", l: "#", cls: "rank l", sortable: false },
-  { k: "_tk", l: "Ticker / Company", cls: "l", sortable: false },
-  { k: "px", l: "Price", sortable: true },
-  { k: "chg", l: "Day", sortable: true },
-  { k: "con", l: "Consensus", cls: "l", sortable: true },
-  { k: "pt", l: "Target", sortable: true },
-  { k: "up", l: "Upside", sortable: true },
-  { k: "ss", l: "Pulse", sortable: true },
-  { k: "ai", l: "AI Score", cls: "l", sortable: true },
-  { k: "sec", l: "Sector", cls: "sec l", sortable: true },
-  { k: "mc", l: "Mkt cap", sortable: true },
+  { k: "_tk", l: "Stock", cls: "l", sortable: false },
+  { k: "px", l: "Price", sortable: true, tip: TIPS.price },
+  { k: "chg", l: "Today", sortable: true, tip: TIPS.today },
+  { k: "con", l: "Analyst rating", cls: "l", sortable: true, tip: TIPS.rating },
+  { k: "pt", l: "Price target", sortable: true, tip: TIPS.target },
+  { k: "up", l: "Upside", sortable: true, tip: TIPS.upside },
+  { k: "ss", l: "Pulse Score", sortable: true, tip: TIPS.pulse },
+  { k: "ai", l: "AI score", cls: "l", sortable: true, tip: TIPS.ai },
+  { k: "sec", l: "Sector", cls: "sec l", sortable: true, tip: TIPS.sector },
+  { k: "mc", l: "Company value", sortable: true, tip: TIPS.mc },
+  { k: "_mk", l: "Yours", cls: "mk c", sortable: false, tip: TIPS.yours }, // your 👍/👎, last data column
+  { k: "_go", l: "", cls: "go", sortable: false }, // "Details ›" on row hover
 ];
 
-// dates follow the device locale; fall back to en-GB (dd/mm/yy) when unknown
-export const DATE_LOCALE: string[] =
-  typeof navigator !== "undefined" && navigator.languages?.length
-    ? [...navigator.languages, "en-GB"]
-    : ["en-GB"];
+// Every date in the app reads in English, month first ("Sep 16, 2026"), whatever the device
+// language is: following the device put Hebrew month names inside an English UI.
+export const DATE_LOCALE = "en-US";
+/** "Sep 16, 2026" */
+export const fmtLongDate = (d: Date): string => d.toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric", year: "numeric" });
 
 export const fmtMc = (m: number | null): string =>
   m == null ? "—" : m >= 1e6 ? "$" + (m / 1e6).toFixed(2) + "T" : m >= 1e3 ? "$" + (m / 1e3).toFixed(1) + "B" : "$" + Math.round(m) + "M";
@@ -67,6 +105,9 @@ export function consClass(c: string | null | undefined): string {
   return "h";
 }
 
+/** "CommunicationServices" -> "Communication Services" (the feed sends sectors camel-cased). */
+export const secLabel = (s: string | null | undefined): string => (s || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+
 export function consLabel(c: string | null | undefined): string {
   return (c || "—").replace(/([a-z])([A-Z])/g, "$1 $2");
 }
@@ -81,9 +122,10 @@ export function scoreColor(v: number | null, max: number): string | null {
 
 export interface FilterState {
   q: string;
-  sectors: string[]; // selected sectors (empty = all)
-  sectorNot: boolean; // true = exclude the selected sectors instead of only-showing them
-  consensuses: string[]; // selected consensus ratings (empty = all)
+  sectors: string[]; // included sectors (empty = all)
+  sectorsExc: string[]; // excluded sectors: a row in any of these is dropped
+  consensuses: string[]; // included consensus ratings (empty = all)
+  consensusesExc: string[]; // excluded consensus ratings
   cap: number;
 }
 
@@ -105,12 +147,14 @@ export function nameMatches(s: Stock, q: string): boolean {
 
 export function passes(s: Stock, state: FilterState): boolean {
   if (state.q && !nameMatches(s, state.q)) return false;
-  if (state.sectors.length && state.sectors.some((n) => inSector(s, n)) === state.sectorNot) return false;
+  if (state.sectors.length && !state.sectors.some((n) => inSector(s, n))) return false;
+  if (state.sectorsExc.some((n) => inSector(s, n))) return false;
   if (state.cap && (s.mc == null || s.mc < state.cap)) return false;
   // Consensus is a membership test over KNOWN ratings only: a row whose rating the feed
   // omitted (con null/"") is KEPT, not dropped, so it can't blink out of the table for a
   // refresh cycle. Its cell renders "—", so it never reads as a match for the selection.
   if (state.consensuses.length && s.con != null && s.con !== "" && !state.consensuses.includes(s.con)) return false;
+  if (s.con && state.consensusesExc.includes(s.con)) return false;
   return true;
 }
 

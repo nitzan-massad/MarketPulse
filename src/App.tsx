@@ -3,15 +3,16 @@ import { haptic } from "./haptics";
 import BestOfBest from "./components/BestOfBest";
 import NewArrivals from "./components/NewArrivals";
 import Masthead from "./components/Masthead";
-import NavMenu from "./components/NavMenu";
-import FearGreedGauge from "./components/FearGreedGauge";
+import SidePanel from "./components/SidePanel";
+import FearGreedGauge, { MoodChip } from "./components/FearGreedGauge";
 import NotificationBell from "./components/NotificationBell";
 import Search from "./components/Search";
 import StockTable from "./components/StockTable";
 import Toolbar from "./components/Toolbar";
 import Watchlist from "./components/Watchlist";
 import { flagOn } from "./featureFlags";
-import { passes, sortRows, stubStock, themeNames, VIEWS } from "./lib";
+import { passes, sortRows, stubStock, themeNames, TIPS, VIEWS } from "./lib";
+import Info from "./components/Info";
 import { currentStocks, stocksLoaded, stocksReady, useStocks } from "./stocks";
 import { buildShareUrl, normalizeTicker, panelTarget, tickerTarget, type PanelId, type TickerView } from "./share";
 import { parseRoute, routeUrl, type NavId } from "./route";
@@ -21,14 +22,17 @@ import { WORKER_URL } from "./workerUrl";
 import { LiveCtx } from "./LivePx";
 import { useNotifications, type Notification } from "./useNotifications";
 import { useReviewAlerts } from "./useReviewAlerts";
-import { loadFirebase, noteView, requestTracking, useWatchlist, type Mark } from "./watchlist";
+import { DEV_AUTH, loadFirebase, noteView, requestTracking, useWatchlist, type Mark } from "./watchlist";
 import { useSavedFilters, type SavedFilters } from "./savedFilters";
 import { initAnalytics, track, trackUser } from "./analytics";
 
-export type MarkFilter = "all" | "up" | "down" | "reviewed" | "unseen";
+/** "Show stocks you": liked, disliked, haven't rated. Any combination; none picked = all. */
+export type MarkPick = "up" | "down" | "none";
 /** Whitelist for the persisted value — a stale or hand-edited record must not set a
  *  filter the toolbar has no button for, which would hide rows with no way to clear it. */
-const MARK_FILTERS: MarkFilter[] = ["all", "up", "down", "reviewed", "unseen"];
+const MARK_PICKS: MarkPick[] = ["up", "down", "none"];
+// the old single-choice filter, still in records saved before the chips
+const LEGACY_MARKS: Record<string, MarkPick[]> = { up: ["up"], down: ["down"], reviewed: ["up", "down"], unseen: ["none"] };
 
 // Baked-in Finnhub key (injected at build from the FINNHUB_KEY Actions secret) — only the
 // FALLBACK live source now (CNBC is primary and keyless).
@@ -54,6 +58,7 @@ function readRoute() {
 const loadModal = () => import("./components/StockModal");
 const loadFeed = () => import("./components/PostFeed");
 const loadSignIn = () => import("./components/SignInModal");
+import LikeToast from "./components/LikeToast";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
 const SignInModal = lazy(loadSignIn);
@@ -90,9 +95,10 @@ export default function App() {
   const [sort, setSort] = useState<keyof Stock>("up");
   const [dir, setDir] = useState<number>(-1);
   const [sectors, setSectors] = useState<string[]>([]);
-  const [sectorNot, setSectorNot] = useState(false);
+  const [sectorsExc, setSectorsExc] = useState<string[]>([]);
   // analyst tab defaults to Strong Buy to match the real page
   const [consensuses, setConsensuses] = useState<string[]>(["StrongBuy"]);
+  const [consensusesExc, setConsensusesExc] = useState<string[]>([]);
   const [cap, setCap] = useState(0);
   // seeded here, not by the sync effect: the URL writer runs in the same commit and would
   // otherwise see "no panel" and strip it from a `#!feargreed` link
@@ -106,11 +112,14 @@ export default function App() {
   const [openList, setOpenList] = useState<Stock[]>([]);
   const { list: watchlist, toggle: toggleTrack, reorder: reorderWatchlist, marks, toggleMark, user, authReady, signIn, signOut, ready: syncReady } = useWatchlist();
   const [signInOpen, setSignInOpen] = useState(false);
+  const [signInWhy, setSignInWhy] = useState<"alerts" | null>(null);
+  const [likedToast, setLikedToast] = useState<string | null>(null);
+  const hideLikedToast = useCallback(() => setLikedToast(null), []);
   const [pendingTrack, setPendingTrack] = useState<string | null>(null);
   const [pendingMark, setPendingMark] = useState<{ ticker: string; v: Mark } | null>(null);
   const [pendingRequest, setPendingRequest] = useState<string | null>(null);
   const [confirmTicker, setConfirmTicker] = useState<string | null>(null); // "We're on it" sheet
-  const [markFilter, setMarkFilter] = useState<MarkFilter>("all");
+  const [markPicks, setMarkPicks] = useState<MarkPick[]>([]);
 
   // usage analytics (Firebase/GA4): init once, then attribute events to the
   // signed-in user when available
@@ -186,8 +195,9 @@ export default function App() {
   }
 
   // signed-out user hits the sign-in modal; `trigger` says what sent them (GA4 funnel)
-  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist") {
+  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist" | "bell") {
     track("signin_prompt", { trigger });
+    setSignInWhy(trigger === "bell" ? "alerts" : null);
     setSignInOpen(true);
   }
 
@@ -240,6 +250,7 @@ export default function App() {
     }
     haptic(marks[ticker]?.v === v ? "light" : "success");
     track(marks[ticker]?.v === v ? "unmark" : "mark", { ticker, v });
+    setLikedToast(v === "up" && marks[ticker]?.v !== "up" ? ticker : null);
     toggleMark(ticker, v);
   }
 
@@ -248,7 +259,7 @@ export default function App() {
   // and firing then reset the filter the saved record had just restored, which the save
   // effect then wrote back as "all". That is why this filter never survived a reload.
   useEffect(() => {
-    if (authReady && !user) setMarkFilter("all");
+    if (authReady && !user) setMarkPicks([]);
   }, [authReady, user]);
 
   // ---- the URL ------------------------------------------------------------
@@ -335,54 +346,56 @@ export default function App() {
   }, [STOCKS]);
 
   const rows = useMemo(() => {
-    let filtered = STOCKS.filter((s) => passes(s, { q: "", sectors, sectorNot, consensuses, cap }));
+    let filtered = STOCKS.filter((s) => passes(s, { q: "", sectors, sectorsExc, consensuses, consensusesExc, cap }));
     // Gated on `user` because the toolbar only shows this control when signed in. Now
     // that the value persists, a restored "Liked" would otherwise hide every row for a
     // signed-out visitor — who has no marks and no button to clear it with.
-    if (user && markFilter !== "all") {
-      filtered = filtered.filter((s) => {
-        const m = marks[s.t]?.v;
-        if (markFilter === "up") return m === "up";
-        if (markFilter === "down") return m === "down";
-        if (markFilter === "reviewed") return !!m;
-        return !m; // "unseen"
-      });
+    if (user && markPicks.length) {
+      filtered = filtered.filter((s) => markPicks.includes(marks[s.t]?.v ?? "none"));
     }
     return sortRows(filtered, sort, dir);
-  }, [STOCKS, sectors, sectorNot, consensuses, cap, sort, dir, markFilter, marks, user]);
+  }, [STOCKS, sectors, sectorsExc, consensuses, consensusesExc, cap, sort, dir, markPicks, marks, user]);
 
   // "clean" filter state = the view's own default (analyst view starts on Strong Buy)
   const consensusDefault = useMemo(() => (view === "analyst" ? ["StrongBuy"] : []), [view]);
   const sameSet = (a: string[], b: string[]) =>
     a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
   const activeCount =
-    (sectors.length ? 1 : 0) +
-    (sameSet(consensuses, consensusDefault) ? 0 : 1) +
+    (sectors.length || sectorsExc.length ? 1 : 0) +
+    (sameSet(consensuses, consensusDefault) && !consensusesExc.length ? 0 : 1) +
     (cap !== 0 ? 1 : 0) +
-    (user && markFilter !== "all" ? 1 : 0);
+    (user && markPicks.length ? 1 : 0);
   const filtersActive = activeCount > 0;
   function resetFilters() {
     setSectors([]);
-    setSectorNot(false);
+    setSectorsExc([]);
     setCap(0);
     setConsensuses(consensusDefault);
-    setMarkFilter("all");
+    setConsensusesExc([]);
+    setMarkPicks([]);
   }
 
   // filters follow the user across sessions/devices (DB when signed in, else
   // localStorage). Restored on load; written on every change.
   const filters = useMemo<SavedFilters>(
-    () => ({ q: "", sectors, sectorNot, consensuses, cap, markFilter }),
-    [sectors, sectorNot, consensuses, cap, markFilter],
+    () => ({ q: "", sectors, sectorsExc, consensuses, consensusesExc, cap, marks: markPicks }),
+    [sectors, sectorsExc, consensuses, consensusesExc, cap, markPicks],
   );
   const applyFilters = useCallback((f: SavedFilters) => {
     // migrate the older single-select shape (sector / consensus strings)
-    setSectors(f.sectors ?? (f.sector ? [f.sector] : []));
-    setSectorNot(!!f.sectorNot);
+    const secs = f.sectors ?? (f.sector ? [f.sector] : []);
+    // legacy "Not" toggle: the picked sectors were the excluded ones
+    setSectors(f.sectorNot ? [] : secs);
+    setSectorsExc(f.sectorsExc ?? (f.sectorNot ? secs : []));
     setConsensuses(f.consensuses ?? bucketToList(f.consensus));
+    setConsensusesExc(f.consensusesExc ?? []);
     setCap(f.cap ?? 0);
-    // absent in records written before this filter was saved — fall back to "all"
-    setMarkFilter(MARK_FILTERS.includes(f.markFilter as MarkFilter) ? (f.markFilter as MarkFilter) : "all");
+    // absent in older records — fall back to all; the single-choice filter maps onto the chips
+    setMarkPicks(
+      Array.isArray(f.marks)
+        ? (f.marks.filter((m) => MARK_PICKS.includes(m as MarkPick)) as MarkPick[])
+        : LEGACY_MARKS[f.markFilter ?? ""] ?? [],
+    );
   }, []);
   useSavedFilters(user, filters, applyFilters);
 
@@ -478,6 +491,7 @@ export default function App() {
     setSort(v.sort);
     setDir(v.dir);
     setConsensuses(id === "analyst" ? ["StrongBuy"] : []);
+    setConsensusesExc([]);
   }
 
   function handleSort(k: string) {
@@ -491,12 +505,44 @@ export default function App() {
 
   return (
     <div className="wrap">
-      <header className={`sitehead${nav === "feed" ? " sitehead--stuck" : ""}`}>
-        <h1 id="title">Market <span className="em">Pulse</span></h1>
-        <div className="site-right">
-          <FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />
-          <Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />
-          {authReady && user && (
+      {/* localhost only: flip between signed out and a fake signed-in Google user, to see
+          the app as either. Never on the deployed site (DEV_AUTH is a hostname check). */}
+      {DEV_AUTH && authReady && (
+        <button type="button" className="dev-auth" onClick={() => (user ? signOut() : void signIn("google"))}
+                title="Local only: preview the app signed in or signed out">
+          <span className={`dev-dot${user ? " on" : ""}`} aria-hidden="true" />
+          {user ? "Viewing as signed in" : "Viewing as signed out"}
+          <b>{user ? "Sign out" : "Sign in"}</b>
+        </button>
+      )}
+      <SidePanel
+        nav={nav}
+        onNav={handleNav}
+        closeKey={openStock?.t ?? ""}
+        search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
+        mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
+        topMood={<MoodChip onOpen={() => setPanelOpen(true)} />}
+        topAccount={authReady && user ? (
+          <button className="acctchip acct-top" type="button" title={`Signed in as ${user.email ?? user.displayName ?? "you"}`}
+                  aria-label="Account" onClick={() => setSignInOpen(true)}>
+            {user.photoURL ? (
+              <img src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="acctini">{(user.email || user.displayName || "?").slice(0, 1).toUpperCase()}</span>
+            )}
+          </button>
+        ) : null}
+        bell={authReady && !user && syncReady ? (
+            // signed out: the same bell, empty; it explains alerts and offers sign-in
+            <div className="nb-root">
+              <button className="nb-bell nb-bell-out" type="button" aria-label="Notifications (sign in to get alerts)" title="Notifications" onClick={() => promptSignIn("bell")}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </button>
+            </div>
+          ) : authReady && user && (
             <NotificationBell
               notifications={notif.notifications}
               unreadCount={notif.unreadCount}
@@ -506,6 +552,9 @@ export default function App() {
               reopenKey={bellReopen}
             />
           )}
+        meta={<Masthead poolN={STOCKS.length} />}
+        account={
+          <>
           {syncReady && (
             // fixed-width slot reserved up-front so the account control fades in
             // without reflowing the header once auth resolves (~1–2s)
@@ -529,57 +578,66 @@ export default function App() {
                     )}
                   </button>
                 ) : (
-                  <button className="acctbtn" type="button" onClick={() => promptSignIn("header")}>
-                    Sign in
+                  <button className="acctbtn" type="button" title="Sign in" onClick={() => promptSignIn("header")}>
+                    <svg className="acct-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                    </svg>
+                    <span className="acct-lb">Sign in</span>
                   </button>
                 ))}
             </div>
           )}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <LiveCtx.Provider value={liveCtx}>
       {!STOCKS.length ? (
         <p className="empty" role="status">Loading stocks…</p>
       ) : nav === "table" ? (
         <>
-          <Masthead
-            poolN={STOCKS.length}
-          />
-
-          <div className="tabs" id="tabs">
-            {(Object.entries(VIEWS) as [ViewId, (typeof VIEWS)[ViewId]][]).map(([id, v]) => (
-              <button
-                key={id}
-                className={`tab ${id === view ? "on" : ""}`}
-                data-v={id}
-                onClick={() => selectView(id)}
-              >
-                <span>{v.tab}</span>
-                <small>{v.sub}</small>
-              </button>
-            ))}
-          </div>
+          <header className="bob-masthead page-head">
+            <h2 className="bob-title">Stocks</h2>
+            <p className="bob-dek">US stocks ranked by what analysts, our Pulse Score and AI expect next.</p>
+          </header>
 
           <Toolbar
             sectors={sectors}
+            sectorsExc={sectorsExc}
             sectorOptions={sectorOptions}
-            sectorNot={sectorNot}
             consensuses={consensuses}
+            consensusesExc={consensusesExc}
             consensusOptions={consensusOptions}
             cap={cap}
-            count={rows.length}
             activeCount={activeCount}
             canReset={filtersActive}
             onReset={resetFilters}
-            onSectors={setSectors}
-            onSectorNot={setSectorNot}
-            onConsensuses={setConsensuses}
+            onSectors={(inc, exc) => { setSectors(inc); setSectorsExc(exc); }}
+            onConsensuses={(inc, exc) => { setConsensuses(inc); setConsensusesExc(exc); }}
             onCap={setCap}
-            markFilter={markFilter}
-            onMarkFilter={setMarkFilter}
+            markPicks={markPicks}
+            onMarkPicks={setMarkPicks}
             showMarkFilter={!!user}
           />
+
+          <div className="tabs" id="tabs" role="tablist" aria-label="Rank stocks by">
+            {(Object.entries(VIEWS) as [ViewId, (typeof VIEWS)[ViewId]][]).map(([id, v]) => (
+              <div key={id} className={`tab ${id === view ? "on" : ""}`}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={id === view}
+                  className="tab-btn"
+                  data-v={id}
+                  onClick={() => selectView(id)}
+                >
+                  <span>{v.tab}</span>
+                  <small>{v.sub}</small>
+                </button>
+                <Info tip={id === "analyst" ? TIPS.tabAnalyst : id === "smart" ? TIPS.tabPulse : TIPS.tabAi} label={v.tab} />
+              </div>
+            ))}
+          </div>
 
           <StockTable
             rows={rows}
@@ -615,6 +673,7 @@ export default function App() {
           user={user}
           syncReady={syncReady}
           onSignInClick={() => promptSignIn("watchlist")}
+          onBrowse={() => handleNav("table")}
           marks={marks}
           onMark={requestMark}
           onReorder={(from, to) => {
@@ -659,6 +718,9 @@ export default function App() {
       {signInOpen && syncReady && (
         <SignInModal
           user={user}
+          ticker={pendingTrack ?? pendingMark?.ticker ?? null}
+          markOnly={!pendingTrack && !!pendingMark}
+          why={signInWhy}
           signIn={(id) =>
             signIn(id, pendingTrack ? [pendingTrack] : [], pendingMark ?? undefined).then(() =>
               track("sign_in", { provider: id }),
@@ -675,7 +737,8 @@ export default function App() {
       )}
       </Suspense>
 
-      <NavMenu nav={nav} onNav={handleNav} />
+      {likedToast && <LikeToast ticker={likedToast} onDone={hideLikedToast} />}
+
     </div>
   );
 }

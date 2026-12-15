@@ -5,9 +5,10 @@ import { alertView } from "../alertEngine";
 import type { Notification } from "../useNotifications";
 import { fmtMarkDate } from "./ThumbMark";
 import { DATE_LOCALE } from "../lib";
+import { ago } from "./Masthead";
 
 // "10/03" — the row's gray "since" date; the group header (Today / Earlier) carries the year
-const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "2-digit", day: "2-digit" });
+const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
 
 interface Props {
   notifications: Notification[];
@@ -29,17 +30,20 @@ const TrashIcon = (
     <path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
   </svg>
 );
-const DocIcon = (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" />
-  </svg>
-);
 
-const CheckIcon = (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12l5 5L19 7" />
+// one icon per notification kind
+const svg = (paths: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {paths}
   </svg>
 );
+const PriceUpIcon = svg(<><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></>);
+const PriceDownIcon = svg(<><path d="M3 7l6 6 4-4 8 8" /><path d="M15 17h6v-6" /></>);
+// an analyst's rating: a speech bubble with a star
+const RatingIcon = svg(<><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M12 8.2l1.1 2.2 2.4.3-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z" /></>);
+// a tracking request that landed: a radar target
+const TrackedIcon = svg(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>);
+
 
 function sameDay(ms: number, now: Date): boolean {
   const d = new Date(ms);
@@ -79,6 +83,7 @@ export default function NotificationBell({
     setDragY(0);
   }
   const savedScroll = useRef(0);
+  const swallowClick = useRef(false);
 
   // reopen without re-marking: the session's "new" dots and scroll position are kept
   useEffect(() => {
@@ -92,18 +97,21 @@ export default function NotificationBell({
     if (!open) return;
     // A stock modal opened from a notification sits on top of the panel; clicks and Escape
     // inside it belong to the modal, and closing it lands back here with the panel still open.
+    // Capture phase: runs before the modal's own mousedown closes it. The click that follows
+    // that mousedown lands on .nb-scrim once the modal is gone, so it is swallowed too.
     const modalUp = () => !!document.querySelector(".mkm-scrim");
     const onDoc = (e: MouseEvent) => {
-      if (modalUp()) return;
+      swallowClick.current = modalUp();
+      if (swallowClick.current) return;
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !modalUp()) setOpen(false);
     };
-    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("mousedown", onDoc, true);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("mousedown", onDoc, true);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -193,14 +201,16 @@ export default function NotificationBell({
     if (n.type === "tracked") {
       return (
         <button key={n.id} className={`nb-row${cls}`} style={style} role="menuitem" onClick={open}>
-          <span className="nb-ico review">{CheckIcon}</span>
+          <span className="nb-ico tracked" title="Now tracking">{TrackedIcon}</span>
           <span className="nb-mid">
             <span className="nb-msg">
-              <span className="nb-tk">{n.ticker}</span> is now tracked
+              <span className="nb-tk">{n.ticker}</span>
+              {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
-            <span className="nb-rev">full analyst data is in</span>
-            <span className="nb-date">{fmtMarkDate(n.at)}</span>
+            <span className="nb-rev">Analyst ratings, targets and scores are now available</span>
           </span>
+          <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
+          {isNew && <i className="nb-dot" aria-label="Unread" />}
         </button>
       );
     }
@@ -208,15 +218,16 @@ export default function NotificationBell({
       const count = n.keys?.length ?? 1;
       return (
         <button key={n.id} className={`nb-row${cls}`} style={style} role="menuitem" onClick={open}>
-          <span className="nb-ico review">{DocIcon}</span>
+          <span className="nb-ico review" title="New analyst rating">{RatingIcon}</span>
           <span className="nb-mid">
             <span className="nb-msg">
               <span className="nb-tk">{n.ticker}</span>
               {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
-            <span className="nb-rev">{count === 1 ? "new analyst review" : `${count} new analyst reviews`}</span>
-            <span className="nb-date">{fmtMarkDate(n.at)}</span>
+            <span className="nb-rev">{count === 1 ? "New analyst rating" : `${count} new analyst ratings`}</span>
           </span>
+          <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
+          {isNew && <i className="nb-dot" aria-label="Unread" />}
         </button>
       );
     }
@@ -232,6 +243,7 @@ export default function NotificationBell({
         title={fmtMarkDate(n.at)}
         onClick={open}
       >
+        <span className={`nb-ico ${up ? "price-up" : "price-dn"}`} title={up ? "Price up" : "Price down"}>{up ? PriceUpIcon : PriceDownIcon}</span>
         <span className={`nb-blk ${up ? "up" : "dn"}`}>{view.pct}</span>
         <span className="nb-mid">
           <span className="nb-tk">{n.ticker}</span>
@@ -243,7 +255,7 @@ export default function NotificationBell({
 
   return (
     <div className="nb-root" ref={rootRef}>
-      {open && <div className="nb-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
+      {open && <div className="nb-scrim" aria-hidden="true" onClick={() => (swallowClick.current ? (swallowClick.current = false) : setOpen(false))} />}
       <button
         className="nb-bell"
         type="button"
@@ -272,6 +284,11 @@ export default function NotificationBell({
           <div className="nb-head">
             <span className="nb-htitle">Notifications</span>
             {groups.fresh.length > 0 && <span className="nb-count">{groups.fresh.length} new</span>}
+            {groups.fresh.length > 0 && (
+              <button className="nb-markall" type="button" onClick={() => setSessionNew(new Set())}>
+                Mark all as read
+              </button>
+            )}
             <button className="nb-x" type="button" aria-label="Close notifications" onClick={() => setOpen(false)}>
               ×
             </button>
@@ -281,7 +298,7 @@ export default function NotificationBell({
             <div className="nb-empty">
               <div className="nb-medallion">{BellIcon}</div>
               <div className="nb-empty-h">No alerts yet</div>
-              <div className="nb-empty-s">We'll ping you when a watchlist stock moves 5% or more, or a new analyst review lands.</div>
+              <div className="nb-empty-s">We'll let you know when a new analyst rating comes in for a stock you follow.</div>
             </div>
           ) : (
             <>

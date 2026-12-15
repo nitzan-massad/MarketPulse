@@ -5,7 +5,7 @@ import type { Mark, MarkEntry } from "../watchlist";
 import { DATE_LOCALE } from "../lib";
 
 export function fmtMarkDate(ms: number): string {
-  return new Date(ms).toLocaleDateString(DATE_LOCALE, { year: "numeric", month: "numeric", day: "numeric" });
+  return new Date(ms).toLocaleDateString(DATE_LOCALE, { year: "numeric", month: "short", day: "numeric" });
 }
 
 const UP = (
@@ -122,6 +122,12 @@ interface Props {
   /** modal: keep both thumbs visible. table/rows: hide the unpicked one (but
    *  still reserve its space) once a choice is made. */
   both?: boolean;
+  /** table: ONE icon; tapping it opens a small Like / Dislike popover */
+  compact?: boolean;
+  /** for the compact trigger's accessible name ("Rate SOC") */
+  ticker?: string;
+  /** both thumbs in one split pill, icons only, with a hover note on what each does */
+  split?: boolean;
 }
 
 interface Burst { x: number; y: number; dir: Mark; anim: number; k: number }
@@ -129,10 +135,30 @@ interface Burst { x: number; y: number; dir: Mark; anim: number; k: number }
 // Thumbs-up/down "read & liked it" control. Both thumb slots and a date line are
 // ALWAYS rendered (the unpicked thumb is only made invisible in row mode, never
 // removed), so pressing colours + dates in place without any layout jump.
-export default function ThumbMark({ mark, onMark, both }: Props) {
+export default function ThumbMark({ mark, onMark, both, compact, ticker, split }: Props) {
   const v = mark?.v;
   const [burst, setBurst] = useState<Burst | null>(null);
   const kRef = useRef(0);
+  const trig = useRef<HTMLButtonElement>(null);
+  const [pop, setPop] = useState<{ left: number; top: number } | null>(null);
+  const [tip, setTip] = useState<{ which: Mark; x: number; y: number; below: boolean } | null>(null);
+  useEffect(() => {
+    if (!pop) return;
+    const close = (e: Event) => {
+      if (e.type === "keydown" && (e as KeyboardEvent).key !== "Escape") return;
+      const t = e.target as HTMLElement;
+      if (e.type === "pointerdown" && (t.closest?.(".tmk-pop") || trig.current?.contains(t))) return;
+      setPop(null);
+    };
+    addEventListener("pointerdown", close, true);
+    addEventListener("keydown", close);
+    addEventListener("scroll", close, true);
+    return () => {
+      removeEventListener("pointerdown", close, true);
+      removeEventListener("keydown", close);
+      removeEventListener("scroll", close, true);
+    };
+  }, [pop]);
 
   // clear the overlay after the longest animation (~1.2s) finishes
   useEffect(() => {
@@ -145,6 +171,7 @@ export default function ThumbMark({ mark, onMark, both }: Props) {
     // pressing the already-picked thumb clears the colour — no animation for that
     const setting = v !== which;
     onMark(which);
+    setPop(null);
     if (!setting) return;
     const r = e.currentTarget.getBoundingClientRect();
     let n = Math.floor(Math.random() * ANIMS.length);
@@ -172,6 +199,108 @@ export default function ThumbMark({ mark, onMark, both }: Props) {
       </span>
     );
   };
+  const overlay =
+    burst &&
+    createPortal(
+      <div
+        key={burst.k}
+        className={`tf-layer play ${ANIMS[burst.anim].cls} ${burst.dir}`}
+        style={{ left: burst.x, top: burst.y }}
+        aria-hidden="true"
+      >
+        {layers(ANIMS[burst.anim], burst.dir)}
+      </div>,
+      document.body,
+    );
+
+  if (split) {
+    // what pressing does, in plain words; once set, when you did it and how to undo
+    const tipText = (which: Mark) => {
+      const word = which === "up" ? "Like" : "Dislike";
+      if (v === which && mark) return `You ${which === "up" ? "liked" : "disliked"} ${ticker ?? "this stock"} on ${fmtMarkDate(mark.d)}. Click again to remove it.`;
+      return `${word} ${ticker ?? "this stock"}: a private note for you. Only you see it, and you can filter the table by it.`;
+    };
+    const showTip = (which: Mark, el: HTMLElement) => {
+      if (!matchMedia("(hover: hover)").matches) return; // phones: no hover, the press says it
+      const r = el.getBoundingClientRect();
+      const below = r.top < 90;
+      setTip({ which, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below });
+    };
+    const btn = (which: Mark, icon: React.ReactNode) => (
+      <button
+        type="button"
+        className={`tmk-sb ${which} ${v === which ? "on" : ""}`}
+        aria-label={`${which === "up" ? "Like" : "Dislike"} ${ticker ?? "this stock"}`}
+        aria-pressed={v === which}
+        aria-describedby={tip?.which === which ? "tmk-tip" : undefined}
+        onClick={(e) => { setTip(null); press(which, e); }}
+        onMouseEnter={(e) => showTip(which, e.currentTarget)}
+        onMouseLeave={() => setTip(null)}
+        onFocus={(e) => showTip(which, e.currentTarget)}
+        onBlur={() => setTip(null)}
+      >
+        {icon}
+        <TapSwitch />
+      </button>
+    );
+    return (
+      <span className={`tmk-split ${v ?? ""}`} onClick={(e) => e.stopPropagation()}>
+        {btn("up", UP)}
+        {btn("down", DOWN)}
+        {tip &&
+          createPortal(
+            <div id="tmk-tip" role="tooltip" className={`tmk-tip${tip.below ? " below" : ""}`} style={{ left: tip.x, top: tip.y }}>
+              {tipText(tip.which)}
+            </div>,
+            document.body,
+          )}
+        {overlay}
+      </span>
+    );
+  }
+
+  if (compact) {
+    const pick = (which: Mark, label: string, icon: React.ReactNode) => (
+      <button
+        type="button"
+        className={`tmk-pick ${which} ${v === which ? "on" : ""}`}
+        aria-pressed={v === which}
+        onClick={(e) => press(which, e)}
+      >
+        {icon}
+        {v === which ? `${label}d` : label}
+      </button>
+    );
+    return (
+      <span className="tmk-one" onClick={(e) => e.stopPropagation()}>
+        <button
+          ref={trig}
+          type="button"
+          className={`tmk-trig ${v ?? "none"}`}
+          aria-label={`${v === "up" ? "You liked" : v === "down" ? "You disliked" : "Rate"} ${ticker ?? "this stock"}`}
+          aria-expanded={!!pop}
+          title={v && mark ? `${v === "up" ? "Liked" : "Disliked"} on ${fmtMarkDate(mark.d)}` : "Like or dislike"}
+          onClick={() => {
+            if (pop) return setPop(null);
+            const r = trig.current!.getBoundingClientRect();
+            setPop({ left: Math.min(r.left, window.innerWidth - 190), top: r.bottom + 6 });
+          }}
+        >
+          {v === "down" ? DOWN : UP}
+        </button>
+        {pop &&
+          createPortal(
+            <span className="tmk-pop" style={{ left: pop.left, top: pop.top }} onClick={(e) => e.stopPropagation()}>
+              {pick("up", "Like", UP)}
+              {pick("down", "Dislike", DOWN)}
+            </span>,
+            document.body,
+          )}
+        {overlay}
+      </span>
+    );
+  }
+
   return (
     <span className={`tmk ${v ? "set" : ""} ${both ? "both" : ""}`} onClick={(e) => e.stopPropagation()}>
       {col("up", UP)}
