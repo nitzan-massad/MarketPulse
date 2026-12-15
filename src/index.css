@@ -3008,3 +3008,9 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
   --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C;
   --t-gold:#1E3A6E;
 }
+
+/* Market mood popup: scroll stays inside the popup (the page behind is locked in JS);
+   the body takes the space left under the header so it can always scroll back to the top. */
+.fg-pop .fg-body{flex:1 1 auto; min-height:0; max-height:none; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+.fg-pop .fg-head{flex:none}
+.fg-scrim, .fg-pop .fg-head{touch-action:none}
