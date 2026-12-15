@@ -413,5 +413,10 @@
     "name": "Monolithic Power",
     "descriptor": "Power Semiconductor Maker",
     "scene": "tuning a circuit board with precision tweezers and a soldering iron nearby"
+  },
+  "COP": {
+    "name": "Conocophillips",
+    "descriptor": "Global Oil Producer",
+    "scene": "inspecting drilling equipment on a rig in a desert oil field"
   }
 }

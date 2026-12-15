@@ -1,5 +1,38 @@
 [
   {
+    "id": "COP-2026-12-15T12:56:45.091Z",
+    "ts": "2026-12-15T12:56:45.091Z",
+    "kind": "movement",
+    "ticker": "COP",
+    "name": "Conocophillips",
+    "sector": "Energy",
+    "text": "26% upside, up from 24%, today.",
+    "score": 34,
+    "reasons": [
+      "4 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 23.7,
+      "upsideTo": 26.1,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "Buy",
+      "price": 125.27,
+      "priceTarget": 157.92,
+      "analysts": 20,
+      "sector": "Energy",
+      "pulseScoreFrom": 5,
+      "pulseScoreTo": 6
+    },
+    "descriptor": "Global Oil Producer",
+    "image": "COP-2026-12-15T12-56-45-091Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "Public domain",
+    "imageAttribution": "United States Geological Survey (USGS) — Wikimedia Commons (Public domain)"
+  },
+  {
     "id": "ENTX-2026-12-14T19:59:16.719Z",
     "ts": "2026-12-14T19:59:16.719Z",
     "kind": "list",
@@ -5405,35 +5438,6 @@
     },
     "descriptor": "Cloud Security Provider",
     "image": "NET-2026-09-27T22-49-33-719Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CGEM-2026-09-27T18:55:32.285Z",
-    "ts": "2026-09-27T18:55:32.285Z",
-    "kind": "record",
-    "ticker": "CGEM",
-    "name": "Cullinan Management",
-    "sector": "Healthcare",
-    "text": "~141% upside, window high, more than tripled from 49%.",
-    "score": 36,
-    "reasons": [
-      "5 digits of concrete detail",
-      "too long (9 words > 8)",
-      "CGEM appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 140.6,
-      "windowLow": 49.3,
-      "windowHigh": 140.6,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 14.81,
-      "priceTarget": 35.63,
-      "analysts": 12,
-      "sectorMedianUpside": 42.6
-    },
-    "descriptor": "Biopharmaceutical Developer",
-    "image": "CGEM-2026-09-27T18-55-32-285Z.jpg",
     "imageSource": "flux"
   }
 ]
