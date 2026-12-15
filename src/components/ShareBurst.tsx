@@ -34,8 +34,8 @@ const px = (n: number): string => n.toFixed(1) + "px";
 const many = (n: number, f: (i: number) => ReactNode): ReactNode[] => Array.from({ length: n }, (_, i) => f(i));
 
 // The modal's own palette (src/index.css --t-*), inlined because these land on CSS vars.
-const NAVY = "#0F766E";
-const NAVY2 = "#14918A";
+const NAVY = "#1E3A6E";
+const NAVY2 = "#2A4C86";
 const TEAL = "#0E7466";
 const GREEN = "#16803C";
 const RED = "#B42318";

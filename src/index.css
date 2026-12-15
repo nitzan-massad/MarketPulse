@@ -2992,3 +2992,19 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .mkm-modal-fc .mkm-fctitle{margin:0}
 .mkm-modal-fc .mkm-titlebar{padding:16px 20px 14px}
 @media(max-width:640px){.mkm-modal-fc .mkm-titlebar{padding:14px 14px 12px}}
+
+/* ============================================================
+   DESIGN 5 — "White & Navy" (color look 1, 2026-12-15)
+   White ground, deep-navy side panel, navy brand. Only brand/surface tokens change:
+   rating, up/down and Fear & Greed colours keep their own tokens.
+   ============================================================ */
+:root{
+  --bg:#FFFFFF; --panel:#FFFFFF; --panel-2:#F3F6FA; --line:#E3E8F0;
+  --ink:#0F1B2D; --muted:#5E6A7C; --faint:#8E99AA;
+  --gold:#1E3A6E; --gold-soft:#2A4C86;
+  --side:#14284B; --side-2:#1C3560; --mint:#8FB4FF;
+  --shadow-hover:0 8px 24px -12px rgba(15,27,45,.25);
+  --t-bg:#FFFFFF; --t-panel:#F3F6FA; --t-line:#E3E8F0; --t-line-2:#EAEEF4;
+  --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C;
+  --t-gold:#1E3A6E;
+}

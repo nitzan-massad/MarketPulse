@@ -599,7 +599,7 @@ function buildChart(
 
 // Confetti rain over the "We're on it" sheet: 40 pieces, fixed once so a re-render doesn't
 // reshuffle them mid-fall. Position, size, colour, delay, sway and spin per piece.
-const CONFETTI_COLORS = ["#0F766E", "#14918A", "#7FD8CB", "#e0a43a", "#2e9e6e", "#e56b6f", "#7c5cbf"];
+const CONFETTI_COLORS = ["#1E3A6E", "#2A4C86", "#8FB4FF", "#e0a43a", "#2e9e6e", "#e56b6f", "#7c5cbf"];
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
   left: `${Math.random() * 96}%`,
   width: `${5 + (i % 3)}px`,
