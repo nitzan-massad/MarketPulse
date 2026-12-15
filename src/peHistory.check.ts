@@ -1,5 +1,5 @@
 // Checks for src/peHistory.ts — run by `npm test`.
-import { adjustSplits, closeAt, hasPeHistory, lastYears, logTicks, niceTicks, parseEps, peSeries, peStats, quarterTtm, ttmSum } from "./peHistory";
+import { adjustSplits, closeAt, hasPeHistory, lastYears, parseEps, peColumns, peSeries, peUsual, quarterTtm, ttmSum, type PePoint } from "./peHistory";
 
 let n = 0;
 function eq(actual: unknown, expected: unknown, msg: string) {
@@ -56,9 +56,6 @@ const tall = peSeries(wk, px.map(() => 1500), eps).find((p) => p.d >= "2026-02-0
 near(tall.v, 300, "300x is a real value now (it was hidden as 'over 200x')");
 eq(tall.high, undefined, "…and not flagged");
 eq(hasPeHistory(wk.map((d) => ({ d, v: null, high: true as const }))), true, "a stock always over 1000x still has a history");
-eq(logTicks(26, 244), [20, 50, 100, 200, 500], "log ticks bracket the range on 1-2-5");
-eq(logTicks(50, 50), [50], "a flat series is one tick");
-eq(logTicks(3.2, 980), [2, 5, 10, 20, 50, 100, 200, 500, 1000], "every decade in between");
 // a spin-off: price halves with no new quarter -> blank until the next report
 const spin = px.map((v, i) => (wk[i] >= "2026-03-02" ? 10 : v));
 const sp = peSeries(wk, spin, eps);
@@ -88,15 +85,26 @@ eq(closeAt(["2025-03-24", "2025-03-31"], [10, 7], "2025-04-04"), 7, "on the Frid
 eq(closeAt(["2025-01-06"], [10], "2025-03-31"), null, "no bar near the date, no close");
 
 eq(lastYears([{ d: "2020-01-01", v: 1 }, { d: "2025-06-01", v: 2 }, { d: "2026-01-01", v: 3 }], 1).length, 2, "1Y keeps the last year");
-eq(peStats([{ d: "a", v: 3 }, { d: "b", v: null }, { d: "c", v: 1 }, { d: "d", v: 2 }, { d: "e", v: 10 }]), { lo: 1, hi: 10, med: 2.5, avg: 4 }, "stats skip gaps (avg = mean of the values)");
-eq(peStats([{ d: "a", v: null }]), null, "no data, no stats");
+eq(peUsual([5, 1, 3, 2, 4].map((v) => ({ d: "a", v }))), { lo: 2, med: 3, hi: 4 }, "usual = the median and the middle half");
+eq(peUsual([{ d: "a", v: null }]), null, "no data, nothing is usual");
+
+// columns: 5Y by year, 2Y by quarter, 1Y by two months, always ending with the current period
+const weeks: PePoint[] = [];
+for (let t = Date.parse("2021-12-20"); t <= Date.parse("2026-12-14"); t += 7 * 864e5) {
+  const d = new Date(t).toISOString().slice(0, 10);
+  weeks.push(d.startsWith("2024") ? { d, v: null, loss: true } : { d, v: d.startsWith("2023") ? 20 : 10 });
+}
+const yr = peColumns(weeks, "5Y");
+eq(yr.map((c) => c.label), ["2022", "2023", "2024", "2025", "2026"], "5Y is five calendar years");
+eq(yr.map((c) => c.v), [10, 20, null, 10, 10], "each column is its period's median");
+eq(yr[2].state, "loss", "a loss year is marked, not drawn as zero");
+eq(peColumns(weeks, "2Y").map((c) => c.label + " " + c.year), ["Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025", "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"], "2Y is eight quarters");
+eq(peColumns(weeks, "1Y").map((c) => c.label), ["Jan–Feb", "Mar–Apr", "May–Jun", "Jul–Aug", "Sep–Oct", "Nov–Dec"], "1Y is six two-month periods");
+eq(peColumns(weeks.filter((p) => p.d < "2026-02-01"), "1Y").map((c) => c.label + c.year), ["Mar–Apr2025", "May–Jun2025", "Jul–Aug2025", "Sep–Oct2025", "Nov–Dec2025", "Jan–Feb2026"], "periods cross the new year in order");
+eq(peColumns([{ d: "2026-05-04", v: 7 }, { d: "2026-06-01", v: null, high: true }, { d: "2026-07-06", v: null, high: true }], "2Y").map((c) => c.state), ["ok", "high"], "a young stock has fewer columns; over 1000x is its own state");
+eq(peColumns([], "5Y"), [], "no points, no columns");
 const filled = wk.map((d) => ({ d, v: 10 }));
 eq(hasPeHistory(filled), true, "a year of real weeks is a history");
 eq(hasPeHistory(filled.slice(0, 20)), false, "under half a year of real weeks is not");
-
-const t1 = niceTicks(25, 243);
-eq(t1.length >= 4 && t1.length <= 7, true, `25-243 gets a handful of ticks, not 24 (${t1})`);
-eq(t1[0] <= 25 && t1[t1.length - 1] >= 243, true, "ticks cover the range");
-eq(niceTicks(30, 30).length > 1, true, "a flat series still gets an axis");
 
 console.log(`peHistory.check OK — ${n} assertions`);

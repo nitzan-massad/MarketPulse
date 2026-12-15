@@ -40,11 +40,9 @@ const MAX_QUARTER_GAP_DAYS = 120;
  *  0.04x from a one-off gain; earnings a hair above zero make 10,000x+). Shown as a gap.
  *  This was 200 once, which hid real, sustained valuations (a stock at 244x for two years drew
  *  no line at all, and its median/range came from the years before). 200-1000x is now a value,
- *  drawn on a log scale (LOG_FROM) so it doesn't flatten the rest of the line.
+ *  and the chart cuts a column that tall short so it doesn't flatten the rest.
  *  ponytail: fixed bounds; a per-stock percentile clip if these ever hide something real. */
 export const PE_MAX = 1000;
-/** Above this the chart switches to a log axis: 30x and 300x then both read clearly. */
-export const LOG_FROM = 200;
 export const PE_MIN = 3; // loss-makers with a one-off gain otherwise chart a "median" of 2-3x
 /** US filers' summed-EPS P/E sits within ~5% of Finnhub's; beyond this it is a currency gap. */
 const CURRENCY_TOLERANCE = 0.07;
@@ -207,36 +205,61 @@ export function lastYears(pts: PePoint[], years: number): PePoint[] {
   return pts.filter((p) => end - Date.parse(p.d) <= years * 365.25 * DAY);
 }
 
-export interface PeStats { lo: number; hi: number; med: number; avg: number }
-export function peStats(pts: PePoint[]): PeStats | null {
-  const v = pts.map((p) => p.v).filter((x): x is number => x != null);
+const quantile = (sorted: number[], f: number) => {
+  const k = f * (sorted.length - 1), i = Math.floor(k);
+  return sorted[i] + ((sorted[i + 1] ?? sorted[i]) - sorted[i]) * (k - i);
+};
+
+/** What is normal for this stock: its median P/E, and the middle half of its weeks around it. */
+export interface PeUsual { lo: number; med: number; hi: number }
+export function peUsual(pts: PePoint[]): PeUsual | null {
+  const v = pts.map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
   if (v.length < 2) return null;
-  return { lo: Math.min(...v), hi: Math.max(...v), med: median(v), avg: v.reduce((a, b) => a + b, 0) / v.length };
+  return { lo: quantile(v, 0.25), med: quantile(v, 0.5), hi: quantile(v, 0.75) };
+}
+
+export type PeRange = "1Y" | "2Y" | "5Y";
+/** One column of the chart: a calendar period and what its weeks say. */
+export interface PeColumn {
+  label: string; // "2025", "Q1", "Jan–Feb"
+  year: string;
+  state: "ok" | "loss" | "high" | "none"; // loss / over PE_MAX / no figure for most of the period
+  v: number | null; // the period's median P/E
+  lo: number | null;
+  hi: number | null;
+}
+const PAIRS = ["Jan–Feb", "Mar–Apr", "May–Jun", "Jul–Aug", "Sep–Oct", "Nov–Dec"];
+// months per column, columns shown: 5 years, 8 quarters, 6 two-month periods
+const COLS: Record<PeRange, [number, number]> = { "5Y": [12, 5], "2Y": [3, 8], "1Y": [2, 6] };
+
+/** Whole calendar periods, oldest first, ending with the one in progress. A period with
+ *  no weeks in the middle of the series stays as "none", so time never skips. */
+export function peColumns(pts: PePoint[], range: PeRange): PeColumn[] {
+  if (!pts.length) return [];
+  const [months, count] = COLS[range];
+  const slot = (d: string) => Math.floor((+d.slice(0, 4) * 12 + +d.slice(5, 7) - 1) / months);
+  const last = slot(pts[pts.length - 1].d);
+  const out: PeColumn[] = [];
+  for (let k = Math.max(slot(pts[0].d), last - count + 1); k <= last; k++) {
+    const wk = pts.filter((p) => slot(p.d) === k);
+    const v = wk.map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
+    const loss = wk.filter((p) => p.loss).length, high = wk.filter((p) => p.high).length;
+    // whichever covers the most weeks speaks for the period; a tie goes to the real numbers
+    const top = Math.max(v.length, loss, high);
+    const state = !top ? "none" : v.length === top ? "ok" : loss === top ? "loss" : "high";
+    const year = Math.floor((k * months) / 12), part = k % (12 / months);
+    out.push({
+      label: months === 12 ? String(year) : months === 3 ? `Q${part + 1}` : PAIRS[part],
+      year: String(year),
+      state,
+      v: state === "ok" ? quantile(v, 0.5) : null,
+      lo: state === "ok" ? v[0] : null,
+      hi: state === "ok" ? v[v.length - 1] : null,
+    });
+  }
+  return out;
 }
 
 /** Worth a chart: at least half a year of weeks with a P/E (counting "over 200x" weeks, so a
  *  richly valued grower like DDOG still gets one). */
 export const hasPeHistory = (pts: PePoint[]): boolean => pts.filter((p) => p.v != null || p.high).length >= 26;
-
-/** Log-axis ticks: the 1-2-5 sequence from the largest value <= lo to the smallest >= hi
- *  (26-244x -> 20, 50, 100, 200, 500). */
-export function logTicks(lo: number, hi: number): number[] {
-  const cand: number[] = [];
-  for (let e = Math.floor(Math.log10(lo)) - 1; e <= Math.ceil(Math.log10(hi)); e++)
-    for (const m of [1, 2, 5]) cand.push(+(m * 10 ** e).toPrecision(6));
-  const first = Math.max(...cand.filter((c) => c <= lo));
-  const last = Math.min(...cand.filter((c) => c >= hi));
-  return cand.filter((c) => c >= first && c <= last);
-}
-
-/** Axis ticks: a "nice" step giving ~4-6 lines across [lo, hi] (NVDA's 25-243 got 24 before). */
-export function niceTicks(lo: number, hi: number): number[] {
-  if (!(hi > lo)) [lo, hi] = [lo - 1, hi + 1];
-  const raw = (hi - lo) / 5;
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
-  const out: number[] = [];
-  for (let v = Math.floor(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(6));
-  if (out[out.length - 1] < hi) out.push(+(out[out.length - 1] + step).toFixed(6));
-  return out;
-}
