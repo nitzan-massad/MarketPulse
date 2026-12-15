@@ -122,6 +122,20 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
     };
   }, [open, onOpenChange]);
 
+  // Lock the page behind the popup: on a phone a swipe that reached the end of the popup's
+  // body (or started on its header or the scrim) scrolled the page underneath instead.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement;
+    const prev = [document.body.style.overflow, html.style.overflow];
+    document.body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev[0];
+      html.style.overflow = prev[1];
+    };
+  }, [open]);
+
   const band = bandOf(fg.score);
   const [rangeKey, setRangeKey] = useState("1W"); // 1W by default
   const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[0];

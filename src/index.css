@@ -2088,28 +2088,8 @@ body:has(.nb-scrim){overflow:hidden}
 .mkm-pe{padding:16px 18px 18px}
 /* Share sits on the right of the titlebar, followed by the close button */
 .mkm-modal-fc .mkm-titlebar .mp-share{margin-left:auto; flex:none}
-.mkm-pe-cmd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px}
-.mkm-pe-legend{margin-left:auto; display:flex; gap:12px; font-size:10.5px; color:var(--t-faint)}
-.mkm-pe-legend i{display:inline-block; width:16px; vertical-align:middle; margin-right:5px; border-top:3px solid}
-.mkm-pe-legend .ln{border-color:var(--t-gold)} .mkm-pe-legend .md{border-color:var(--t-amber); border-top-style:dashed}
-.mkm-pe-legend .sc{border-color:var(--t-teal); border-top-style:dotted}
-.mkm-pe-legend .ls{height:8px; border:0; border-radius:2px; background:color-mix(in srgb,var(--t-red) 16%,transparent); vertical-align:-1px}
-/* loss weeks: a P/E there is meaningless (negative or infinite), so the line breaks and this
-   strip says why, instead of plotting a negative number or a misleading zero */
-.mkm-pe-loss{fill:var(--t-red); fill-opacity:.14}
-.mkm-pe-losst{font-family:var(--t-head); font-size:10px; font-weight:700; letter-spacing:.06em; fill:var(--t-red); text-anchor:middle}
-.mkm-pe-high{fill:var(--t-gold); fill-opacity:.1}
-.mkm-pe-hight{font-family:var(--t-head); font-size:10px; font-weight:700; letter-spacing:.06em; fill:var(--t-gold); text-anchor:middle}
-.mkm-pe-legend .hs{height:8px; border:0; border-radius:2px; background:color-mix(in srgb,var(--t-gold) 14%,transparent); vertical-align:-1px}
-.mkm-pe-plot{min-height:0; cursor:crosshair}
-.mkm-pe-plot svg{display:block; width:100%; height:auto; touch-action:pan-y}
-.mkm-pe-ax{font-family:var(--t-head); font-size:11px; font-weight:700; fill:var(--t-ink)}
-.mkm-pe-yr{font-size:10px; fill:var(--t-faint); text-anchor:middle}
-.mkm-pe-kv{grid-template-columns:repeat(4,1fr); margin-top:14px}
 .mkm-kv .v.teal{color:var(--t-teal)}
 .mkm-kv .v.amber{color:var(--t-amber)}
-/* the chart scales down ~2x on a phone, so its labels are drawn bigger to land near 10px */
-@media(max-width:640px){.mkm-pe-kv{grid-template-columns:repeat(2,1fr)} .mkm-pe-ax{font-size:18px} .mkm-pe-yr{font-size:17px} .mkm-pe-losst{font-size:16px} .mkm-pe-hight{font-size:16px}}
 .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
 /* iPhone haptics (TapSwitch): an invisible native switch over the button takes the real tap */
@@ -3008,3 +2988,45 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
   --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C;
   --t-gold:#1E3A6E;
 }
+
+/* Market mood popup: scroll stays inside the popup (the page behind is locked in JS);
+   the body takes the space left under the header so it can always scroll back to the top. */
+.fg-pop .fg-body{flex:1 1 auto; min-height:0; max-height:none; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+.fg-pop .fg-head{flex:none}
+.fg-scrim, .fg-pop .fg-head{touch-action:none}
+
+/* P/E window: the answer in words, then one column per year / quarter / two
+   months over lower / usual / higher bands */
+.mkm-pe-say h3{margin:0; font-size:19px; font-weight:800; line-height:1.3; letter-spacing:-.01em; color:var(--t-ink)}
+.mkm-pe-say p{margin:3px 0 16px; font-size:15px; line-height:1.45; color:var(--t-muted)}
+.mkm-pe .mkm-plot-msg{position:static; min-height:210px}
+.pe-chart{position:relative; margin-top:34px}
+.pe-chart.zoned{padding-right:62px}
+.pe-zones{position:absolute; top:0; left:0; right:62px; height:190px}
+.pe-zones i{position:absolute; left:0; right:0}
+.pe-zones i.lo{background:#DDF0ED} .pe-zones i.mid{background:#EDF1F6} .pe-zones i.hi{background:#FBE9D8}
+.pe-zones span{position:absolute; left:calc(100% + 8px); transform:translateY(50%); font-size:13px; font-weight:800; line-height:1}
+.pe-zones span.lo{color:#14635D} .pe-zones span.mid{color:var(--t-ink)} .pe-zones span.hi{color:#8A4A12}
+.pe-cols{position:relative; display:flex}
+.pe-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; padding:0; border:0; background:none; font:inherit; color:inherit}
+button.pe-col{cursor:pointer}
+.pe-col:focus-visible{outline:2px solid var(--t-gold); outline-offset:2px; border-radius:6px}
+.pe-track{position:relative; display:block; height:190px; width:100%}
+.pe-track i{position:absolute; bottom:0; left:50%; width:62%; max-width:46px; transform:translateX(-50%); border-radius:4px 4px 0 0; background:#7F97C4}
+.pe-track b{position:absolute; left:50%; transform:translateX(-50%); margin-bottom:6px; font-size:14px; font-weight:800; line-height:1; color:var(--t-ink); white-space:nowrap}
+.pe-track b.nil{margin-bottom:9px; font-size:13px; font-weight:600; color:var(--t-muted)}
+.pe-col.on .pe-track i{background:#5F7BB0}
+.pe-col.now .pe-track i{background:var(--t-gold)}
+.pe-track i.nil, .pe-col.on .pe-track i.nil, .pe-col.now .pe-track i.nil{height:4px; border-radius:2px; background:var(--t-faint)}
+/* cut short: a break near the top, the real number above it */
+.pe-track i.cut{-webkit-mask:linear-gradient(170deg,#000 16px,transparent 16px 21px,#000 21px); mask:linear-gradient(170deg,#000 16px,transparent 16px 21px,#000 21px)}
+.pe-lab{margin-top:7px; font-size:13px; font-weight:600; color:var(--t-muted); white-space:nowrap}
+.pe-col.now .pe-lab{font-weight:800; color:var(--t-ink)}
+.pe-yr{font-size:12px; line-height:16px; min-height:16px; color:var(--t-faint)}
+.pe-read{margin:10px 0 0; min-height:40px; font-size:14px; line-height:20px; color:var(--t-muted)}
+.pe-facts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 0; padding:12px 0; border-top:1px solid var(--t-line)}
+.pe-facts div{min-width:0} .pe-facts dt{font-size:13px; color:var(--t-faint)} .pe-facts dd{margin:1px 0 0; font-size:17px; font-weight:800; color:var(--t-ink)}
+.pe-note{margin:0; font-size:13px; line-height:1.45; color:var(--t-faint)}
+.pe-lab em{font-style:normal}
+@media(max-width:640px){.pe-lab em{display:none} .pe-track b{font-size:13px}}
+.mkm-pe .mkm-ranges button{min-height:36px; min-width:46px; font-size:13px}
