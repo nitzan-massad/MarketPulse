@@ -1,5 +1,31 @@
 [
   {
+    "id": "ORLY-2026-12-15T14:29:48.054Z",
+    "ts": "2026-12-15T14:29:48.054Z",
+    "kind": "contrarian",
+    "ticker": "ORLY",
+    "name": "O'Reilly Auto",
+    "sector": "ConsumerCyclical",
+    "text": "20% upside, AI says outperform, Pulse says no.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "ORLY appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 1,
+      "aiScore": 73,
+      "aiRating": "Outperform",
+      "consensus": "StrongBuy",
+      "upside": 20,
+      "price": 89.97,
+      "analysts": 16,
+      "bullish": "ai"
+    },
+    "descriptor": "Auto Parts Supplier"
+  },
+  {
     "id": "COP-2026-12-15T12:56:45.091Z",
     "ts": "2026-12-15T12:56:45.091Z",
     "kind": "movement",
@@ -5411,33 +5437,6 @@
     },
     "descriptor": "Metabolic Therapy Developer",
     "image": "VKTX-2026-09-28T02-54-36-757Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "NET-2026-09-27T22:49:33.719Z",
-    "ts": "2026-09-27T22:49:33.719Z",
-    "kind": "newcomer",
-    "ticker": "NET",
-    "name": "Cloudflare Inc",
-    "sector": "Technology",
-    "text": "27 analysts, just 19 days on board.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "NET appeared in a recent post"
-    ],
-    "facts": {
-      "seenIn": 69,
-      "windowSnapshots": 145,
-      "days": 19,
-      "upside": 0.2,
-      "consensus": "Buy",
-      "analysts": 27,
-      "pulseScore": 6
-    },
-    "descriptor": "Cloud Security Provider",
-    "image": "NET-2026-09-27T22-49-33-719Z.jpg",
     "imageSource": "flux"
   }
 ]
