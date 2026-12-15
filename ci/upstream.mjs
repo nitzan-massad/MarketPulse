@@ -90,7 +90,12 @@ export function toAnalysis(r, T) {
   };
   const sk = src("profileScore");
   if (sk in p) row[src("stockScore")] = p[sk] == null ? null : { value: p[sk] };
-  return { models: { stocks: [row] } };
+  // Upside / Risks: page.positives / negatives -> the old stocks_extra keyPoints. Both lists missing =
+  // reshape: no entry, so parseBullBearPayload throws (a failure, never "no thesis").
+  const { positives: up, negatives: down } = r.page || {};
+  const kp = (list, sentiment) => (Array.isArray(list) ? list : []).map((x) => ({ sentiment, title: x?.title, description: x?.description }));
+  const extra = up === undefined && down === undefined ? [] : [{ _id: T, aiAnalysis: { keyPoints: [...kp(up, "bullish"), ...kp(down, "bearish")] } }];
+  return { models: { stocks: [row], stocks_extra: extra } };
 }
 
 const SHAPE = { forecast: toForecast, analysis: toAnalysis };

@@ -5,9 +5,9 @@
 // Strictly additive + per-ticker failure-tolerant: a bad ticker is skipped, never fatal.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { nearEarningsNow } from "./scrape-earnings.mjs";
-import { extractJson, parseBullBearPayload } from "./bullbear-payload.mjs";
-import { getText, makeBreaker, health } from "./src-fetch.mjs";
-import { srcUrl } from "./source.mjs";
+import { parseBullBearPayload } from "./bullbear-payload.mjs";
+import { makeBreaker, health } from "./src-fetch.mjs";
+import { getPayload } from "./upstream.mjs";
 
 const FS_URL = process.env.FLARESOLVERR_URL || "http://localhost:8191/v1";
 const LIMIT = Number(process.env.LIMIT || 90);
@@ -20,8 +20,7 @@ const OUT = "public/bullbear";
 // rest of the run after 3 in a row (no file written, so the tickers keep their place in the queue).
 // The lite run (ONLY) has a user waiting: 3 tries, not 6 x (up to 60s) per URL.
 const pageBreaker = makeBreaker();
-const parses = (h) => { try { extractJson(h); return true; } catch { return false; } };
-const flareGet = (url, tries = ONLY ? 3 : 6) => getText(url, { flareUrl: FS_URL, tries, ok: parses, breaker: pageBreaker });
+const analysis = (t) => getPayload("analysis", t, { flareUrl: FS_URL, tries: ONLY ? 3 : 6, breaker: pageBreaker });
 
 // the payload carries no content date, so stamp when WE refreshed it
 const ASOF = new Date().toISOString().slice(0, 10);
@@ -58,8 +57,7 @@ for (const t of targets) {
     skipped++; continue;
   }
   try {
-    const url = srcUrl("analysis", t);
-    const bb = parseBullBearPayload(extractJson(await flareGet(url)), t);
+    const bb = parseBullBearPayload(await analysis(t), t);
     if (bb.bull.length || bb.bear.length) {
       writeFileSync(`${OUT}/${t}.json`, JSON.stringify({ ...bb, asOf: ASOF }));
       ok++;

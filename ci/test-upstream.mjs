@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { decode, encode, toForecast, toAnalysis } from "./upstream.mjs";
 import { forecastsFromPayload } from "./forecast-merge.mjs";
 import { rowFromOutlook, forecastFields } from "./keep.mjs";
+import { parseBullBearPayload } from "./bullbear-payload.mjs";
 import { src } from "./source.mjs";
 
 // --- decode: objects, arrays, strings, numbers, constants, back-references
@@ -50,4 +51,10 @@ assert.deepEqual([bare.ss, bare.ai, bare.air, bare.aipt, bare.con], [null, null,
 const absent = rowFromOutlook(toAnalysis({ shell: { profile: { name: "Abc" } }, page: {} }, "ABC"), "ABC");
 assert.deepEqual([absent.ss, absent.ai, absent.con], [undefined, undefined, undefined], "absent keys: carry");
 assert.throws(() => toAnalysis({ page: { headline } }, "ABC"), /no profile/);
+// Upside / Risks: positives/negatives -> stocks_extra keyPoints -> parseBullBearPayload
+const pt = (t) => ({ title: t, description: `${t} body` });
+assert.deepEqual(parseBullBearPayload(toAnalysis({ shell: { profile }, page: { positives: [pt("Up")], negatives: [pt("Down")] } }, "ABC"), "ABC"),
+  { bull: [{ t: "Up", b: "Up body" }], bear: [{ t: "Down", b: "Down body" }] });
+assert.deepEqual(parseBullBearPayload(toAnalysis({ shell: { profile }, page: { positives: [], negatives: [] } }, "ABC"), "ABC"), { bull: [], bear: [] }, "empty lists: no thesis");
+assert.throws(() => parseBullBearPayload(toAnalysis({ shell: { profile }, page: {} }, "ABC"), "ABC"), /ticker not in payload/, "both lists missing: reshape -> failure");
 console.log("upstream: decode + forecast/analysis mapping ok");

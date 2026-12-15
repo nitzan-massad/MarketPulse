@@ -27,8 +27,8 @@ uses whatever is on `main`.
   (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
   **The function ids in SRC_MAP change when upstream redeploys** — every ticker then fails and the health
   gate trips; refresh the two ids from the site's JS bundle (`handler(x("<64-hex id>"))` in the
-  forecast / AI-outlook route chunks). The Upside / Risks points are no longer in either call, so
-  `scrape-bullbear.mjs` still reads the dead payload and keeps the last files.
+  forecast / AI-outlook route chunks). The Upside / Risks points come from the analysis call's
+  `page.positives` / `negatives`, mapped to the old `stocks_extra` keyPoints for `scrape-bullbear.mjs`.
 - **`ci/refresh-data-ci.mjs`** pulls the three sorted screener calls (`srcUrl("screener")`), then backfills kept
   tickers that fell out of them from the full-universe screener call (`srcUrl("universe")`), else the
   per-ticker analysis call (`getPayload("analysis")`; else carries the last row), then enriches the AI
