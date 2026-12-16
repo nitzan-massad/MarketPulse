@@ -32,7 +32,11 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-html{touch-action:manipulation} /* no double-tap zoom (iOS) */
+html{touch-action:manipulation; scrollbar-gutter:stable} /* no double-tap zoom (iOS); gutter: modals lock body overflow, keep its width so the page does not jump */
+/* the gutter sits outside the fixed scrims: tint it like --bg under one rgba(5,10,20,.5) scrim so it doesn't show as a light strip */
+html:has(.mkm-scrim, .si-scrim, .nb-scrim){background:color-mix(in srgb, var(--bg) 50%, rgb(5,10,20))}
+/* two stacked scrims (forecasts/P-E over the card, sign-in over the card) = 75% dark; a bare card's top scrim is transparent */
+html:has(.mkm-scrim-top:not(.mkm-under)):not(:has(.mkm-bare)), html:has(.mkm-scrim):has(.si-scrim){background:color-mix(in srgb, var(--bg) 25%, rgb(5,10,20))}
 body{
   background:var(--bg); color:var(--ink);
   font-family:var(--f-body);
