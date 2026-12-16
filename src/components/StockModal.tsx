@@ -1930,7 +1930,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       <PeHistory
         ticker={stock.t}
         name={stock.n || name || stock.t}
-        sector={stock.sec || sector || ""}
         eps={metric?.epsQ ?? NO_EPS}
         nowPe={peLive}
         peq={metric?.peQ ?? NO_EPS}
