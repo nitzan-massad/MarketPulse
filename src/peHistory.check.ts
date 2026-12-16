@@ -1,5 +1,5 @@
 // Checks for src/peHistory.ts — run by `npm test`.
-import { adjustSplits, closeAt, hasPeHistory, lastYears, parseEps, peColumns, peSeries, peUsual, quarterTtm, ttmSum, type PePoint } from "./peHistory";
+import { adjustSplits, closeAt, hasPeHistory, lastYears, parseEps, peColumns, peLevels, peSeries, peStats, quarterTtm, ttmSum, type PePoint } from "./peHistory";
 
 let n = 0;
 function eq(actual: unknown, expected: unknown, msg: string) {
@@ -85,8 +85,8 @@ eq(closeAt(["2025-03-24", "2025-03-31"], [10, 7], "2025-04-04"), 7, "on the Frid
 eq(closeAt(["2025-01-06"], [10], "2025-03-31"), null, "no bar near the date, no close");
 
 eq(lastYears([{ d: "2020-01-01", v: 1 }, { d: "2025-06-01", v: 2 }, { d: "2026-01-01", v: 3 }], 1).length, 2, "1Y keeps the last year");
-eq(peUsual([5, 1, 3, 2, 4].map((v) => ({ d: "a", v }))), { lo: 2, med: 3, hi: 4 }, "usual = the median and the middle half");
-eq(peUsual([{ d: "a", v: null }]), null, "no data, nothing is usual");
+eq(peLevels([1, 4, 2, 3].map((v) => ({ d: "a", v }))), { lo: 2, hi: 3 }, "low / medium / high split the weeks in three");
+eq(peLevels([{ d: "a", v: null }]), null, "no data, no levels");
 
 // columns: 5Y by year, 2Y by quarter, 1Y by two months, always ending with the current period
 const weeks: PePoint[] = [];
@@ -103,6 +103,10 @@ eq(peColumns(weeks, "1Y").map((c) => c.label), ["Jan–Feb", "Mar–Apr", "May�
 eq(peColumns(weeks.filter((p) => p.d < "2026-02-01"), "1Y").map((c) => c.label + c.year), ["Mar–Apr2025", "May–Jun2025", "Jul–Aug2025", "Sep–Oct2025", "Nov–Dec2025", "Jan–Feb2026"], "periods cross the new year in order");
 eq(peColumns([{ d: "2026-05-04", v: 7 }, { d: "2026-06-01", v: null, high: true }, { d: "2026-07-06", v: null, high: true }], "2Y").map((c) => c.state), ["ok", "high"], "a young stock has fewer columns; over 1000x is its own state");
 eq(peColumns([], "5Y"), [], "no points, no columns");
+const jump = [{ d: "2024-03-04", v: 900 }, { d: "2026-02-02", v: 10 }, { d: "2026-05-04", v: null, loss: true as const }, { d: "2026-08-03", v: 12 }, { d: "2026-11-02", v: 38 }];
+eq(peStats(jump, "1Y"), { med: 12, avg: 20 }, "median and average cover the weeks on screen, skipping losses");
+eq(peStats(jump, "5Y"), { med: 25, avg: 240 }, "a longer range brings the older weeks in");
+eq(peStats([{ d: "2026-01-05", v: null, loss: true }], "1Y"), null, "only losses: no median, no average");
 const filled = wk.map((d) => ({ d, v: 10 }));
 eq(hasPeHistory(filled), true, "a year of real weeks is a history");
 eq(hasPeHistory(filled.slice(0, 20)), false, "under half a year of real weeks is not");

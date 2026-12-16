@@ -3005,32 +3005,43 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .mkm-pe-say p{margin:3px 0 16px; font-size:15px; line-height:1.45; color:var(--t-muted)}
 .mkm-pe .mkm-plot-msg{position:static; min-height:210px}
 .pe-chart{position:relative; margin-top:34px}
-.pe-chart.zoned{padding-right:62px}
-.pe-zones{position:absolute; top:0; left:0; right:62px; height:190px}
+.pe-chart.zoned{padding:0 62px 0 60px}
+.pe-zones{position:absolute; top:0; left:60px; right:62px; height:190px}
 .pe-zones i{position:absolute; left:0; right:0}
 .pe-zones i.lo{background:#DDF0ED} .pe-zones i.mid{background:#EDF1F6} .pe-zones i.hi{background:#FBE9D8}
 .pe-zones span{position:absolute; left:calc(100% + 8px); transform:translateY(50%); font-size:13px; font-weight:800; line-height:1}
 .pe-zones span.lo{color:#14635D} .pe-zones span.mid{color:var(--t-ink)} .pe-zones span.hi{color:#8A4A12}
+/* the average and sector lines run behind the columns, named at their left end */
+.pe-zones u{position:absolute; left:0; right:0; height:0; border-top:2.5px dashed; transform:translateY(50%)}
+.pe-zones em{position:absolute; right:calc(100% + 7px); transform:translateY(50%); font-size:13px; font-style:normal; font-weight:800; line-height:1}
+.pe-chart .avg, .pe-facts .avg{color:#B4641E} .pe-chart .sec, .pe-facts .sec{color:#1F7F77}
 .pe-cols{position:relative; display:flex}
 .pe-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; padding:0; border:0; background:none; font:inherit; color:inherit}
 button.pe-col{cursor:pointer}
 .pe-col:focus-visible{outline:2px solid var(--t-gold); outline-offset:2px; border-radius:6px}
 .pe-track{position:relative; display:block; height:190px; width:100%}
 .pe-track i{position:absolute; bottom:0; left:50%; width:62%; max-width:46px; transform:translateX(-50%); border-radius:4px 4px 0 0; background:#7F97C4}
-.pe-track b{position:absolute; left:50%; transform:translateX(-50%); margin-bottom:6px; font-size:14px; font-weight:800; line-height:1; color:var(--t-ink); white-space:nowrap}
+.pe-track b{position:absolute; left:50%; transform:translateX(-50%); margin-bottom:6px; font-size:14px; font-weight:800; line-height:1; color:var(--t-ink); white-space:nowrap;
+  text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}
+.pe-track s{text-decoration:none}
 .pe-track b.nil{margin-bottom:9px; font-size:13px; font-weight:600; color:var(--t-muted)}
 .pe-col.on .pe-track i{background:#5F7BB0}
 .pe-col.now .pe-track i{background:var(--t-gold)}
 .pe-track i.nil, .pe-col.on .pe-track i.nil, .pe-col.now .pe-track i.nil{height:4px; border-radius:2px; background:var(--t-faint)}
-/* cut short: a break near the top, the real number above it */
-.pe-track i.cut{-webkit-mask:linear-gradient(170deg,#000 16px,transparent 16px 21px,#000 21px); mask:linear-gradient(170deg,#000 16px,transparent 16px 21px,#000 21px)}
 .pe-lab{margin-top:7px; font-size:13px; font-weight:600; color:var(--t-muted); white-space:nowrap}
 .pe-col.now .pe-lab{font-weight:800; color:var(--t-ink)}
 .pe-yr{font-size:12px; line-height:16px; min-height:16px; color:var(--t-faint)}
-.pe-read{margin:10px 0 0; min-height:40px; font-size:14px; line-height:20px; color:var(--t-muted)}
-.pe-facts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 0; padding:12px 0; border-top:1px solid var(--t-line)}
-.pe-facts div{min-width:0} .pe-facts dt{font-size:13px; color:var(--t-faint)} .pe-facts dd{margin:1px 0 0; font-size:17px; font-weight:800; color:var(--t-ink)}
+.pe-read{margin:10px 0 0; min-height:20px; font-size:14px; line-height:20px; color:var(--t-muted)}
+.pe-facts{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 12px; padding:14px 0; border:solid var(--t-line); border-width:1px 0}
+.pe-facts dt{font-size:13.5px; color:var(--t-faint); white-space:nowrap} .pe-facts dd{margin:3px 0 0; font-size:19px; font-weight:800; color:var(--t-ink)}
+.pe-facts dt i{display:inline-block; width:20px; margin-right:6px; border-top:2.5px dashed; vertical-align:4px}
 .pe-note{margin:0; font-size:13px; line-height:1.45; color:var(--t-faint)}
-.pe-lab em{font-style:normal}
-@media(max-width:640px){.pe-lab em{display:none} .pe-track b{font-size:13px}}
+.pe-lab em{font-style:normal} .pe-lab q{display:none; quotes:none}
+@media(max-width:640px){
+  .pe-lab em{display:none} .pe-lab q{display:inline} .pe-track b{font-size:13px}
+  .pe-facts{grid-template-columns:1fr 1fr}
+  .pe-chart.zoned{padding:0 54px 0 54px} .pe-zones{left:54px; right:54px}
+  .pe-zones span, .pe-zones em{font-size:12px} .pe-zones span{left:calc(100% + 5px)} .pe-zones em{right:calc(100% + 5px)}
+  .pe-chart.many s{display:none} .pe-chart.many .pe-lab{font-size:11.5px}
+}
 .mkm-pe .mkm-ranges button{min-height:36px; min-width:46px; font-size:13px}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { secLabel } from "../lib";
-import { hasPeHistory, PE_MAX, peColumns, peSeries, peUsual, type EpsPoint, type PePoint, type PeRange } from "../peHistory";
+import { hasPeHistory, PE_MAX, peColumns, peLevels, peSeries, peStats, type EpsPoint, type PePoint, type PeRange } from "../peHistory";
 import { tickerTarget } from "../share";
 import { trackedPayload } from "../stocks";
 import { useShare } from "../useShare";
@@ -13,12 +12,11 @@ import ShareButton, { ShareFail } from "./ShareButton";
 // profit?), then one column per period with its typical P/E. Same portalled shell as the
 // analyst-forecasts overlay (StockModal.tsx).
 
-const RANGES: [PeRange, string][] = [["1Y", "two months"], ["2Y", "quarter"], ["5Y", "year"]];
+const RANGES: [PeRange, string][] = [["1Y", "2 months"], ["2Y", "quarter"], ["5Y", "year"]];
 
 interface Props {
   ticker: string;
   name: string;
-  sector: string;
   eps: EpsPoint[];
   nowPe: number | null;
   /** Finnhub's quarterly peTTM — the listing-currency anchor for foreign filers and banks. */
@@ -51,7 +49,7 @@ async function loadStatic(t: string): Promise<{ asOf: string | null; pts: PePoin
   return { asOf: j.asOf ?? null, pts: j.pts.map(([d, v, f]) => (f === 1 ? { d, v, loss: true as const } : f === 2 ? { d, v, high: true as const } : { d, v })) };
 }
 
-export default function PeHistory({ ticker, name, sector, eps, nowPe, peq, sectorPe, pending, loadSeries, onClose }: Props) {
+export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pending, loadSeries, onClose }: Props) {
   const [all, setAll] = useState<PePoint[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [range, setRange] = useState<PeRange>("5Y");
@@ -81,52 +79,50 @@ export default function PeHistory({ ticker, name, sector, eps, nowPe, peq, secto
   }, [ticker, loadSeries, eps, peq, pending]);
 
   const cols = useMemo(() => (all ? peColumns(all, range) : []), [all, range]);
-  const usual = useMemo(() => (all ? peUsual(all) : null), [all]);
-  const now = nowPe != null && nowPe > 0 ? nowPe : null;
-  const losing = now == null && !!all?.[all.length - 1]?.loss;
+  const levels = useMemo(() => (all ? peLevels(all) : null), [all]);
+  const stats = useMemo(() => (all ? peStats(all, range) : null), [all, range]);
+  // live P/E when the modal has one; until it loads (or if it never does) the newest week's
+  const newest = all?.[all.length - 1];
+  const now = nowPe != null ? (nowPe > 0 ? nowPe : null) : newest?.v ?? null;
+  const losing = now == null && ((nowPe != null && nowPe <= 0) || !!newest?.loss);
   const hasCols = cols.some((c) => c.state !== "none");
 
-  // The scale runs a little past "higher than usual" (and past now). A freak period (172x after a
-  // loss year) would flatten the rest, so it is cut there, with a break and its real number.
-  const cap = usual
-    ? Math.max(usual.hi * 1.6, (now ?? 0) * 1.12)
-    : Math.max(...cols.map((c) => c.v ?? 0), now ?? 0) * 1.1 || 1;
-  const pct = (v: number) => Math.max(2, (Math.min(v, cap) / cap) * 100);
-  // zone names sit beside their band; a thin band pushes its neighbours' names 10% (~18px) away
-  const mid = usual ? ((usual.lo + usual.hi) / 2 / cap) * 100 : 0;
-  const zones = usual && [
-    { k: "hi", name: "Higher", from: usual.hi, to: cap, at: Math.max(((usual.hi + cap) / 2 / cap) * 100, mid + 10) },
-    { k: "mid", name: "Usual", from: usual.lo, to: usual.hi, at: mid },
-    { k: "lo", name: "Lower", from: 0, to: usual.lo, at: Math.min((usual.lo / 2 / cap) * 100, mid - 10) },
+  // the scale always fits the tallest column and both lines; nothing is cut off
+  const cap = Math.max(levels ? levels.hi * 1.4 : 0, 1.12 * Math.max(now ?? 0, stats?.avg ?? 0, sectorPe ?? 0, ...cols.map((c) => c.v ?? 0))) || 1;
+  const at = (v: number) => (Math.min(v, cap) / cap) * 100;
+  const pct = (v: number) => Math.max(2, at(v));
+  const GAP = 9; // % of the plot (~17px): the least distance between two names on the same side
+  // zone names sit beside their band; a thin band pushes its neighbours' names away
+  const mid = levels ? Math.max(at((levels.lo + levels.hi) / 2), GAP + 3) : 0;
+  const zones = levels && [
+    { k: "hi", name: "High", from: levels.hi, to: cap, y: Math.max(at((levels.hi + cap) / 2), mid + GAP) },
+    { k: "mid", name: "Medium", from: levels.lo, to: levels.hi, y: mid },
+    { k: "lo", name: "Low", from: 0, to: levels.lo, y: Math.min(at(levels.lo / 2), mid - GAP) },
   ];
+  const lines = [
+    { k: "avg", name: "Average", v: stats?.avg ?? null },
+    { k: "sec", name: "Sector", v: sectorPe },
+  ].filter((l): l is { k: string; name: string; v: number } => l.v != null && l.v > 0)
+    .sort((a, b) => a.v - b.v).map((l) => ({ ...l, y: at(l.v) }));
+  if (lines.length === 2 && lines[1].y - lines[0].y < GAP) {
+    const c = Math.max((lines[0].y + lines[1].y) / 2, GAP / 2 + 3);
+    lines[0].y = c - GAP / 2;
+    lines[1].y = c + GAP / 2;
+  }
 
-  const headline = losing
-    ? `No P/E right now: ${name} is losing money`
-    : now == null
-      ? "No P/E right now"
-      : !usual
-        ? `${name}'s P/E is ${x1(now)}`
-        : now < usual.lo
-          ? "The price is lower than usual for its profit"
-          : now > usual.hi
-            ? "The price is higher than usual for its profit"
-            // just inside the band reads as a contradiction ("$10, usually $21"), so name the edge
-            : now < usual.lo + (usual.med - usual.lo) / 3
-              ? "The price is at the low end of its usual range"
-              : now > usual.hi - (usual.hi - usual.med) / 3
-                ? "The price is at the high end of its usual range"
-                : "The price is in its usual range for its profit";
-  const explain = now == null
-    ? "P/E only works when a company makes a profit."
-    : `You pay $${short(now)} for every $1 ${name} earns in a year.${usual ? ` Usually it is about $${short(usual.med)}.` : ""}`;
+  const headline = losing ? "No P/E: losing money"
+    : now == null ? "No P/E right now"
+      : !levels ? `P/E is ${x1(now)}`
+        : now < levels.lo ? "P/E is low" : now > levels.hi ? "P/E is high" : "P/E is medium";
+  const explain = now == null ? "P/E needs a profit." : `You pay $${short(now)} for $1 of yearly profit.`;
 
   const per = RANGES.find(([k]) => k === range)![1];
   const when = (c: (typeof cols)[number]) => (c.label === c.year ? c.year : `${c.label} ${c.year}`);
   const told = (c: (typeof cols)[number]) =>
-    c.state === "ok" ? `${when(c)}: typically ${x1(c.v!)}, between ${x1(c.lo!)} and ${x1(c.hi!)}`
-      : c.state === "loss" ? `${when(c)}: losing money, so there is no P/E`
-        : c.state === "high" ? `${when(c)}: above ${PE_MAX}×`
-          : `${when(c)}: no figure`;
+    c.state === "ok" ? `${when(c)}: ${x1(c.v!)} (from ${x1(c.lo!)} to ${x1(c.hi!)})`
+      : c.state === "loss" ? `${when(c)}: losing money`
+        : c.state === "high" ? `${when(c)}: over ${PE_MAX}×`
+          : `${when(c)}: no data`;
   const hit = picked != null ? cols[picked] : undefined;
 
   return createPortal(
@@ -138,7 +134,7 @@ export default function PeHistory({ ticker, name, sector, eps, nowPe, peq, secto
               <span className="mkm-tkchip">{ticker}</span>
               <span className="mkm-fcco">{name}</span>
             </div>
-            <div className="mkm-fcsub">Price compared with profit (P/E)</div>
+            <div className="mkm-fcsub">P/E: price vs. profit</div>
           </div>
           <ShareButton what={`${ticker} P/E history`} onShare={share.onShare} />
           <CloseButton what={`${ticker} P/E history`} onClose={onClose} />
@@ -166,31 +162,38 @@ export default function PeHistory({ ticker, name, sector, eps, nowPe, peq, secto
             {((failed && !pending) || (all && !hasCols)) && <div className="mkm-plot-msg">No P/E history for {ticker}.</div>}
             {all && hasCols && (
               <>
-                <div className={`pe-chart${zones ? " zoned" : ""}`}>
+                <div className={`pe-chart${zones ? " zoned" : ""}${range === "2Y" ? " many" : ""}`}>
                   {zones && (
                     <div className="pe-zones" aria-hidden="true">
                       {zones.map((z) => (
                         <div key={z.k}>
-                          <i className={z.k} style={{ bottom: `${(z.from / cap) * 100}%`, height: `${((z.to - z.from) / cap) * 100}%` }} />
-                          <span className={z.k} style={{ bottom: `${z.at}%` }}>{z.name}</span>
+                          <i className={z.k} style={{ bottom: `${at(z.from)}%`, height: `${at(z.to) - at(z.from)}%` }} />
+                          <span className={z.k} style={{ bottom: `${z.y}%` }}>{z.name}</span>
+                        </div>
+                      ))}
+                      {lines.map((l) => (
+                        <div key={l.k}>
+                          <u className={l.k} style={{ bottom: `${at(l.v)}%` }} />
+                          <em className={l.k} style={{ bottom: `${l.y}%` }}>{l.name}</em>
                         </div>
                       ))}
                     </div>
                   )}
-                  <div className="pe-cols" role="group" aria-label={`Typical P/E per ${per}`} onPointerLeave={() => setPicked(null)}>
+                  <div className="pe-cols" role="group" aria-label={`Median P/E per ${per}`} onPointerLeave={() => setPicked(null)}>
                     {cols.map((c, i) => {
                       const h = c.state === "ok" ? pct(c.v!) : c.state === "high" ? 100 : 0;
                       return (
                         <button key={c.label + c.year} type="button" className={`pe-col${picked === i ? " on" : ""}`} aria-label={told(c)}
                           onPointerEnter={() => setPicked(i)} onFocus={() => setPicked(i)} onClick={() => setPicked(i)}>
                           <span className="pe-track">
-                            <i className={!h ? "nil" : c.state === "high" || c.v! > cap ? "cut" : undefined} style={h ? { height: `${h}%` } : undefined} />
+                            <i className={h ? undefined : "nil"} style={h ? { height: `${h}%` } : undefined} />
                             <b className={h ? undefined : "nil"} style={{ bottom: `${h}%` }}>
-                              {c.state === "ok" ? short(c.v!) + "×" : c.state === "loss" ? "Loss" : c.state === "high" ? `${PE_MAX}×+` : "—"}
+                              {c.state === "ok" ? <>{short(c.v!)}<s>×</s></> : c.state === "loss" ? "Loss" : c.state === "high" ? `${PE_MAX}×+` : "—"}
                             </b>
                           </span>
-                          {/* a phone has room for the first month only: "Jan" */}
-                          <span className="pe-lab">{c.label.slice(0, range === "1Y" ? 3 : undefined)}{range === "1Y" && <em>{c.label.slice(3)}</em>}</span>
+                          {/* a phone has room for "Jan" and "’25" only */}
+                          <span className="pe-lab">{range === "1Y" ? <>{c.label.slice(0, 3)}<em>{c.label.slice(3)}</em></>
+                            : range === "5Y" ? <><em>20</em><q>’</q>{c.label.slice(2)}</> : c.label}</span>
                           {range !== "5Y" && <span className="pe-yr">{i === 0 || cols[i - 1].year !== c.year ? c.year : ""}</span>}
                         </button>
                       );
@@ -198,22 +201,24 @@ export default function PeHistory({ ticker, name, sector, eps, nowPe, peq, secto
                     <div className="pe-col now">
                       <span className="pe-track">
                         <i className={now != null ? undefined : "nil"} style={now != null ? { height: `${pct(now)}%` } : undefined} />
-                        <b className={now != null ? undefined : "nil"} style={{ bottom: now != null ? `${pct(now)}%` : 0 }}>{now != null ? short(now) + "×" : losing ? "Loss" : "—"}</b>
+                        <b className={now != null ? undefined : "nil"} style={{ bottom: now != null ? `${pct(now)}%` : 0 }}>{now != null ? <>{short(now)}<s>×</s></> : losing ? "Loss" : "—"}</b>
                       </span>
                       <span className="pe-lab">Now</span>
                       {range !== "5Y" && <span className="pe-yr" />}
                     </div>
                   </div>
                 </div>
-                <p className="pe-read" aria-live="polite">{hit ? told(hit) : `Each column is the typical P/E for that ${per === "two months" ? "two-month period" : per}.`}</p>
+                <p className="pe-read" aria-live="polite">{hit ? told(hit) : `Median P/E per ${per}`}</p>
               </>
             )}
 
             <dl className="pe-facts">
-              <div><dt>Usually</dt><dd>{usual ? x1(usual.med) : "—"}</dd></div>
-              <div><dt>{sector ? `${secLabel(sector)} average` : "Sector average"}</dt><dd>{sectorPe != null ? x1(sectorPe) : "—"}</dd></div>
+              <div><dt>Now</dt><dd>{now != null ? x1(now) : "—"}</dd></div>
+              <div><dt>{range} median</dt><dd>{stats ? x1(stats.med) : "—"}</dd></div>
+              <div><dt><i className="avg" />{range} average</dt><dd>{stats ? x1(stats.avg) : "—"}</dd></div>
+              <div><dt><i className="sec" />Sector average</dt><dd>{sectorPe != null ? x1(sectorPe) : "—"}</dd></div>
             </dl>
-            <p className="pe-note">“Usual” is the middle half of the past 5 years. A low P/E is not always a bargain: it can mean investors expect profits to fall.</p>
+            <p className="pe-note">Low, medium, high: vs. its own past 5 years. Low isn’t always a bargain.</p>
           </div>
         </div>
         {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}

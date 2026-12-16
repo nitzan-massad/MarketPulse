@@ -40,7 +40,7 @@ const MAX_QUARTER_GAP_DAYS = 120;
  *  0.04x from a one-off gain; earnings a hair above zero make 10,000x+). Shown as a gap.
  *  This was 200 once, which hid real, sustained valuations (a stock at 244x for two years drew
  *  no line at all, and its median/range came from the years before). 200-1000x is now a value,
- *  and the chart cuts a column that tall short so it doesn't flatten the rest.
+ *  and the chart's scale grows to fit it.
  *  ponytail: fixed bounds; a per-stock percentile clip if these ever hide something real. */
 export const PE_MAX = 1000;
 export const PE_MIN = 3; // loss-makers with a one-off gain otherwise chart a "median" of 2-3x
@@ -210,12 +210,12 @@ const quantile = (sorted: number[], f: number) => {
   return sorted[i] + ((sorted[i + 1] ?? sorted[i]) - sorted[i]) * (k - i);
 };
 
-/** What is normal for this stock: its median P/E, and the middle half of its weeks around it. */
-export interface PeUsual { lo: number; med: number; hi: number }
-export function peUsual(pts: PePoint[]): PeUsual | null {
+/** Low / medium / high for this stock: the edges that split its own weeks into three equal parts. */
+export interface PeLevels { lo: number; hi: number }
+export function peLevels(pts: PePoint[]): PeLevels | null {
   const v = pts.map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
   if (v.length < 2) return null;
-  return { lo: quantile(v, 0.25), med: quantile(v, 0.5), hi: quantile(v, 0.75) };
+  return { lo: quantile(v, 1 / 3), hi: quantile(v, 2 / 3) };
 }
 
 export type PeRange = "1Y" | "2Y" | "5Y";
@@ -232,15 +232,29 @@ const PAIRS = ["Jan–Feb", "Mar–Apr", "May–Jun", "Jul–Aug", "Sep–Oct", 
 // months per column, columns shown: 5 years, 8 quarters, 6 two-month periods
 const COLS: Record<PeRange, [number, number]> = { "5Y": [12, 5], "2Y": [3, 8], "1Y": [2, 6] };
 
+const slotOf = (d: string, months: number) => Math.floor((+d.slice(0, 4) * 12 + +d.slice(5, 7) - 1) / months);
+const firstSlot = (pts: PePoint[], range: PeRange) => {
+  const [months, count] = COLS[range];
+  return Math.max(slotOf(pts[0].d, months), slotOf(pts[pts.length - 1].d, months) - count + 1);
+};
+
+/** Median and average over exactly the weeks the columns of this range cover. */
+export function peStats(pts: PePoint[], range: PeRange): { med: number; avg: number } | null {
+  if (!pts.length) return null;
+  const from = firstSlot(pts, range), [months] = COLS[range];
+  const v = pts.filter((p) => slotOf(p.d, months) >= from).map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
+  return v.length ? { med: quantile(v, 0.5), avg: v.reduce((a, b) => a + b, 0) / v.length } : null;
+}
+
 /** Whole calendar periods, oldest first, ending with the one in progress. A period with
  *  no weeks in the middle of the series stays as "none", so time never skips. */
 export function peColumns(pts: PePoint[], range: PeRange): PeColumn[] {
   if (!pts.length) return [];
-  const [months, count] = COLS[range];
-  const slot = (d: string) => Math.floor((+d.slice(0, 4) * 12 + +d.slice(5, 7) - 1) / months);
+  const [months] = COLS[range];
+  const slot = (d: string) => slotOf(d, months);
   const last = slot(pts[pts.length - 1].d);
   const out: PeColumn[] = [];
-  for (let k = Math.max(slot(pts[0].d), last - count + 1); k <= last; k++) {
+  for (let k = firstSlot(pts, range); k <= last; k++) {
     const wk = pts.filter((p) => slot(p.d) === k);
     const v = wk.map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
     const loss = wk.filter((p) => p.loss).length, high = wk.filter((p) => p.high).length;
