@@ -1,5 +1,32 @@
 [
   {
+    "id": "CAT-2026-12-16T09:08:52.832Z",
+    "ts": "2026-12-16T09:08:52.832Z",
+    "kind": "newcomer",
+    "ticker": "CAT",
+    "name": "Caterpillar",
+    "sector": "Industrials",
+    "text": "~52% upside, 15 analysts, new here 20 days.",
+    "score": 60,
+    "reasons": [
+      "6 digits of concrete detail",
+      "length in band",
+      "CAT appeared in a recent post"
+    ],
+    "facts": {
+      "seenIn": 44,
+      "windowSnapshots": 241,
+      "days": 19.7,
+      "upside": 52.2,
+      "consensus": "Buy",
+      "analysts": 15,
+      "pulseScore": 6
+    },
+    "descriptor": "Heavy Equipment Maker",
+    "image": "CAT-2026-12-16T09-08-52-832Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "ORLY-2026-12-15T14:29:48.054Z",
     "ts": "2026-12-15T14:29:48.054Z",
     "kind": "contrarian",
@@ -5413,30 +5440,6 @@
     },
     "descriptor": "Metabolic Therapy Developer",
     "image": "VKTX-2026-09-28T11-47-18-420Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "VKTX-2026-09-28T02:54:36.757Z",
-    "ts": "2026-09-28T02:54:36.757Z",
-    "kind": "list",
-    "ticker": "VKTX",
-    "name": "Viking Therapeutics",
-    "sector": "Healthcare",
-    "text": "166% upside, tops a 5-name list.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "VKTX appeared in a recent post"
-    ],
-    "facts": {
-      "members": "Viking Therapeutics (166.2% to $94.67), Praxis Precision Medicines (160.2% to $730.58), Fervo Energy Company Class A (152.3% to $38.3), Opus Genetics (152.1% to $12), Vera Therapeutics (141.6% to $78.63)",
-      "count": 5,
-      "leader": "Viking Therapeutics",
-      "leaderUpside": 166.2
-    },
-    "descriptor": "Metabolic Therapy Developer",
-    "image": "VKTX-2026-09-28T02-54-36-757Z.jpg",
     "imageSource": "flux"
   }
 ]
