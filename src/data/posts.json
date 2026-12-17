@@ -1,5 +1,33 @@
 [
   {
+    "id": "DASH-2026-12-17T22:39:52.503Z",
+    "ts": "2026-12-17T22:39:52.503Z",
+    "kind": "contrarian",
+    "ticker": "DASH",
+    "name": "DoorDash",
+    "sector": "ConsumerCyclical",
+    "text": "47% upside, AI neutral, analysts bullish.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "DASH appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 1,
+      "aiScore": 69,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 47.4,
+      "price": 166.06,
+      "analysts": 20,
+      "bullish": "ai"
+    },
+    "descriptor": "Food Delivery Service",
+    "image": "DASH-2026-12-17T22-39-52-503Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "COP-2026-12-17T18:29:25.500Z",
     "ts": "2026-12-17T18:29:25.500Z",
     "kind": "movement",
@@ -5408,35 +5436,6 @@
     },
     "descriptor": "Digital Platform Provider",
     "image": "GOOGL-2026-09-29T19-54-49-148Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "MDB-2026-09-29T11:08:34.199Z",
-    "ts": "2026-09-29T11:08:34.199Z",
-    "kind": "movement",
-    "ticker": "MDB",
-    "name": "Mongodb, Inc.",
-    "sector": "Technology",
-    "text": "~43% upside now, was 17% five hours ago.",
-    "score": 68,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "upsideFrom": 17.1,
-      "upsideTo": 43.7,
-      "consensusFrom": "StrongBuy",
-      "consensusTo": "StrongBuy",
-      "price": 334.68,
-      "priceTarget": 480.83,
-      "analysts": 25,
-      "sector": "Technology",
-      "pulseScoreFrom": 8,
-      "pulseScoreTo": 6
-    },
-    "descriptor": "Database Platform Provider",
-    "image": "MDB-2026-09-29T11-08-34-199Z.jpg",
     "imageSource": "flux"
   }
 ]
