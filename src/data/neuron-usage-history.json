@@ -1,45 +1,5 @@
 [
   {
-    "ts": "2026-10-12T22:30:35.460Z",
-    "date": "2026-10-12",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 20,
-      "descriptor": 0,
-      "image": 1
-    },
-    "measuredNeurons": 848.63,
-    "estimatedNeurons": 57.6,
-    "totalNeurons": 906.23,
-    "publishedCount": 1,
-    "stageMs": {
-      "writer": 6375,
-      "descriptor": 0,
-      "image": 1487,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 20,
-      "used": 1,
-      "outscored": 0,
-      "rejected": 19
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 17,
-      "fabricated number": 2
-    },
-    "hookOutcomes": {
-      "record": {
-        "attempted": 2,
-        "published": 0
-      },
-      "surprise": {
-        "attempted": 2,
-        "published": 1
-      }
-    }
-  },
-  {
     "ts": "2026-10-13T04:52:33.391Z",
     "date": "2026-10-13",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9502,6 +9462,58 @@
       "list": {
         "attempted": 1,
         "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-17T18:29:28.805Z",
+    "date": "2026-12-17",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 40,
+      "descriptor": 0,
+      "image": 1
+    },
+    "measuredNeurons": 1676.7,
+    "estimatedNeurons": 57.6,
+    "totalNeurons": 1734.3,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 10326,
+      "descriptor": 0,
+      "image": 3008,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 40,
+      "used": 1,
+      "outscored": 2,
+      "rejected": 37
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 36,
+      "fabricated number": 1
+    },
+    "hookOutcomes": {
+      "record": {
+        "attempted": 2,
+        "published": 0
+      },
+      "steady": {
+        "attempted": 2,
+        "published": 0
+      },
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "movement": {
+        "attempted": 2,
+        "published": 1
+      },
+      "surprise": {
+        "attempted": 1,
+        "published": 0
       }
     }
   }
