@@ -1,5 +1,29 @@
 [
   {
+    "id": "CMPS-2026-12-17T10:25:36.751Z",
+    "ts": "2026-12-17T10:25:36.751Z",
+    "kind": "list",
+    "ticker": "CMPS",
+    "name": "COMPASS Pathways",
+    "sector": "Healthcare",
+    "text": "197% upside leads the pack.",
+    "score": 34,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "members": "COMPASS Pathways (196.6% to $28.5), Rapport Therapeutics (186.9% to $68), D-Wave Quantum (186.5% to $24.9), Intuitive Machines (181.3% to $24.25), Viking Therapeutics (165.6% to $104)",
+      "count": 5,
+      "leader": "COMPASS Pathways",
+      "leaderUpside": 196.6
+    },
+    "descriptor": "Psilocybin Therapy Developer",
+    "image": "CMPS-2026-12-17T10-25-36-751Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "RAPP-2026-12-16T20:02:14.090Z",
     "ts": "2026-12-16T20:02:14.090Z",
     "kind": "surprise",
@@ -5413,33 +5437,6 @@
     },
     "descriptor": "Antibody Therapies",
     "image": "CLDX-2026-09-29T03-39-17-645Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "BA-2026-09-28T21:15:11.875Z",
-    "ts": "2026-09-28T21:15:11.875Z",
-    "kind": "contrarian",
-    "ticker": "BA",
-    "name": "Boeing Company",
-    "sector": "Industrials",
-    "text": "16 analysts agree, quant loves it, AI doesn't.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "aiScore": 49,
-      "aiRating": "Neutral",
-      "consensus": "StrongBuy",
-      "upside": 38.1,
-      "price": 198.07,
-      "analysts": 16,
-      "bullish": "quant"
-    },
-    "descriptor": "Aircraft Manufacturer",
-    "image": "BA-2026-09-28T21-15-11-875Z.jpg",
     "imageSource": "flux"
   }
 ]
