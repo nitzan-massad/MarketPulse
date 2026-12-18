@@ -1,5 +1,31 @@
 [
   {
+    "id": "LLY-2026-12-18T13:21:11.458Z",
+    "ts": "2026-12-18T13:21:11.458Z",
+    "kind": "steady",
+    "ticker": "LLY",
+    "name": "Eli Lilly & Co",
+    "sector": "Healthcare",
+    "text": "21 analysts: Strong Buy held for 74 days.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "LLY appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 10,
+      "snapshots": 241,
+      "days": 74.2,
+      "upside": 20.4,
+      "consensus": "StrongBuy",
+      "analysts": 21
+    },
+    "descriptor": "Diabetes Medicine Developer",
+    "image": "LLY-2026-12-18T13-21-11-458Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "ORLY-2026-12-18T05:58:22.370Z",
     "ts": "2026-12-18T05:58:22.370Z",
     "kind": "contrarian",
@@ -5413,33 +5439,6 @@
     },
     "descriptor": "Rail Cargo Transport",
     "image": "CSX-2026-09-30T03-02-14-985Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-09-29T23:24:49.574Z",
-    "ts": "2026-09-29T23:24:49.574Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~172% upside, 12 analysts agree.",
-    "score": 38,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (40% word overlap)"
-    ],
-    "facts": {
-      "upside": 171.6,
-      "price": 14.1,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 34.3
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-09-29T23-24-49-574Z.jpg",
     "imageSource": "flux"
   }
 ]

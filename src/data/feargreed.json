@@ -1,7 +1,7 @@
 {
- "score": 32,
+ "score": 33.7,
  "rating": "fear",
- "asOf": "2026-12-18T01:00:00",
+ "asOf": "2026-12-18T13:00:26",
  "previous": {
   "close": 32,
   "week": 27.8,
@@ -30,8 +30,8 @@
   {
    "key": "put_call_options",
    "label": "Put / call ratio",
-   "score": 16.8,
-   "rating": "extreme fear"
+   "score": 34,
+   "rating": "fear"
   },
   {
    "key": "market_volatility_vix",
@@ -1055,11 +1055,11 @@
   },
   {
    "d": "2026-12-17",
-   "v": 32
+   "v": 33.7
   },
   {
    "d": "2026-12-18",
-   "v": 32
+   "v": 33.7
   }
  ]
 }
