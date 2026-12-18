@@ -1,5 +1,35 @@
 [
   {
+    "id": "ORLY-2026-12-18T05:58:22.370Z",
+    "ts": "2026-12-18T05:58:22.370Z",
+    "kind": "contrarian",
+    "ticker": "ORLY",
+    "name": "O'Reilly Auto",
+    "sector": "ConsumerCyclical",
+    "text": "15 analysts say buy, AI says outperform.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "ORLY appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 73,
+      "aiRating": "Outperform",
+      "consensus": "StrongBuy",
+      "upside": 25.7,
+      "price": 85.93,
+      "analysts": 15,
+      "bullish": "ai"
+    },
+    "descriptor": "Auto Parts Supplier",
+    "image": "ORLY-2026-12-18T05-58-22-370Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 2.0",
+    "imageAttribution": "Greg Gjerdingen from Willmar, USA — Wikimedia Commons (CC BY 2.0)"
+  },
+  {
     "id": "DASH-2026-12-17T22:39:52.503Z",
     "ts": "2026-12-17T22:39:52.503Z",
     "kind": "contrarian",
@@ -5410,32 +5440,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-09-29T23-24-49-574Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "GOOGL-2026-09-29T19:54:49.148Z",
-    "ts": "2026-09-29T19:54:49.148Z",
-    "kind": "steady",
-    "ticker": "GOOGL",
-    "name": "Alphabet Inc. Class A",
-    "sector": "General",
-    "text": "9 Pulse Score, 30 days straight unchanged.",
-    "score": 54,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band",
-      "GOOGL appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 9,
-      "snapshots": 145,
-      "days": 30.2,
-      "upside": 25.3,
-      "consensus": "StrongBuy",
-      "analysts": 25
-    },
-    "descriptor": "Digital Platform Provider",
-    "image": "GOOGL-2026-09-29T19-54-49-148Z.jpg",
     "imageSource": "flux"
   }
 ]

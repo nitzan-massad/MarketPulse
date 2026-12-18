@@ -1,12 +1,12 @@
 {
  "score": 32,
  "rating": "fear",
- "asOf": "2026-12-17T22:19:05",
+ "asOf": "2026-12-18T01:00:00",
  "previous": {
-  "close": 22.6,
-  "week": 24.5,
-  "month": 26,
-  "year": 37.7
+  "close": 32,
+  "week": 27.8,
+  "month": 29.9,
+  "year": 42.4
  },
  "components": [
   {
@@ -42,7 +42,7 @@
   {
    "key": "junk_bond_demand",
    "label": "Junk bond demand",
-   "score": 15.8,
+   "score": 15.4,
    "rating": "extreme fear"
   },
   {
@@ -53,10 +53,6 @@
   }
  ],
  "history": [
-  {
-   "d": "2025-12-17",
-   "v": 37.7
-  },
   {
    "d": "2025-12-18",
    "v": 42.4
@@ -1059,6 +1055,10 @@
   },
   {
    "d": "2026-12-17",
+   "v": 32
+  },
+  {
+   "d": "2026-12-18",
    "v": 32
   }
  ]
