@@ -1,5 +1,34 @@
 [
   {
+    "id": "EQT-2026-12-18T20:19:33.377Z",
+    "ts": "2026-12-18T20:19:33.377Z",
+    "kind": "movement",
+    "ticker": "EQT",
+    "name": "EQT",
+    "sector": "Energy",
+    "text": "39% to 38% upside, downgraded today.",
+    "score": 34,
+    "reasons": [
+      "4 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 39.8,
+      "upsideTo": 37.7,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "Buy",
+      "price": 45.74,
+      "priceTarget": 63,
+      "analysts": 20,
+      "sector": "Energy"
+    },
+    "descriptor": "Natural Gas Extractor",
+    "image": "EQT-2026-12-18T20-19-33-377Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "LLY-2026-12-18T13:21:11.458Z",
     "ts": "2026-12-18T13:21:11.458Z",
     "kind": "steady",
@@ -5413,32 +5442,6 @@
     },
     "descriptor": "Medical Device Maker",
     "image": "ABT-2026-09-30T11-02-51-413Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CSX-2026-09-30T03:02:14.985Z",
-    "ts": "2026-09-30T03:02:14.985Z",
-    "kind": "newcomer",
-    "ticker": "CSX",
-    "name": "CSX",
-    "sector": "Industrials",
-    "text": "16 days in, 15.9% upside, 21 analysts.",
-    "score": 74,
-    "reasons": [
-      "7 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "seenIn": 74,
-      "windowSnapshots": 145,
-      "days": 15.4,
-      "upside": 15.9,
-      "consensus": "Buy",
-      "analysts": 21,
-      "pulseScore": 6
-    },
-    "descriptor": "Rail Cargo Transport",
-    "image": "CSX-2026-09-30T03-02-14-985Z.jpg",
     "imageSource": "flux"
   }
 ]
