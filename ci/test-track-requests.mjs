@@ -97,6 +97,8 @@ assert.equal(planFold({ BRK_B: entry }, { ...base, has: () => true }).files.leng
 const junk = planFold({ A: { row: "{", asOf: AS }, B: trackedEntry({ t: "C" }, {}, T0, AS), D: { row: '{"t":"D"}' } }, base);
 assert.deepEqual([junk.stocks.length, junk.folded], [1, {}]);
 assert.deepEqual(planFold(null, base).folded, {});
+assert.equal(trackedEntry({ t: "X" }, { tldr: "Makes things." }, T0, AS).tldr, "Makes things.");
+assert.equal(trackedEntry({ t: "X" }, {}, T0, AS).tldr, null);
 
 console.log("track-requests: ok");
 

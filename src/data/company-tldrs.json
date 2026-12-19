@@ -1,0 +1,2362 @@
+{
+ "NVDA": [
+  "ccda5f2c6a",
+  "Develops graphics and computing solutions for gaming and artificial intelligence applications."
+ ],
+ "GOOGL": [
+  "dfe2603f58",
+  "Provides various digital products and services to consumers and businesses globally."
+ ],
+ "LLY": [
+  "3cec21cbb9",
+  "Develops and commercializes various human medicines for diabetes and cancer treatments."
+ ],
+ "ABEO": [
+  "c41856e12c",
+  "Develops gene and cell therapies for severe genetic diseases treatment."
+ ],
+ "ENVX": [
+  "0aa6f886e0",
+  "Develops innovative lithium-ion battery technology for various applications and industries."
+ ],
+ "A": [
+  "d1f02ddfb8",
+  "Develops analytical instruments and services for life sciences industries worldwide."
+ ],
+ "ALLY": [
+  "9f77ee0a31",
+  "Provides financial services and products to consumers and businesses digitally."
+ ],
+ "AMT": [
+  "ba8f94b1fb",
+  "Owns and leases communication sites to various service providers worldwide."
+ ],
+ "BA": [
+  "c71d24a236",
+  "Manufactures commercial and military aircraft, satellites, and space technologies globally."
+ ],
+ "BABA": [
+  "d99cc26d27",
+  "Operates various online marketplaces and digital services for businesses worldwide."
+ ],
+ "KAPA": [
+  "f244a05759",
+  "Develops innovative treatments for individuals battling various types of cancer."
+ ],
+ "FBLG": [
+  "0b10113d56",
+  "Develops therapies using fibroblasts to treat various medical conditions internally."
+ ],
+ "ACTU": [
+  "dceec54552",
+  "Develops innovative treatments for various types of cancer and related diseases."
+ ],
+ "BCDA": [
+  "9fe5221834",
+  "Develops cell therapies and delivery systems for cardiac and respiratory diseases."
+ ],
+ "PMN": [
+  "3d5827348c",
+  "Develops targeted therapies for neurodegenerative diseases like Alzheimer's disease."
+ ],
+ "DARE": [
+  "7b04dcc97e",
+  "Develops therapies for women's reproductive and sexual health issues naturally."
+ ],
+ "MTVA": [
+  "197b072046",
+  "Develops novel pharmaceutical solutions for cardiometabolic disorders and related conditions."
+ ],
+ "TPST": [
+  "352f5050af",
+  "Develops small molecule drugs to combat various types of cancer tumors."
+ ],
+ "NMRA": [
+  "9bac256b9a",
+  "Develops therapies for neurological and psychiatric conditions and disorders."
+ ],
+ "KLRS": [
+  "c48a3b080b",
+  "Develops treatments for prevalent retinal diseases and related conditions affecting vision."
+ ],
+ "ONCY": [
+  "bf935c21d8",
+  "Develops immunotherapies for treating various types of cancer in patients."
+ ],
+ "IVVD": [
+  "02eaaf5f37",
+  "Develops antibody treatments for various infectious diseases and viruses."
+ ],
+ "ELTX": [
+  "bacdd3330a",
+  "Develops innovative immunotherapies for treating various cancers and diseases."
+ ],
+ "ACET": [
+  "84eae733c7",
+  "Develops innovative cell therapies to treat various types of cancer diseases."
+ ],
+ "CHRS": [
+  "3e7f266425",
+  "Develops and commercializes cancer immunotherapies and biosimilar treatments for various diseases."
+ ],
+ "ZEPP": [
+  "7fc446fbc5",
+  "Develops wearable devices that track and analyze user health metrics daily."
+ ],
+ "SOC": [
+  "d3a9f5392c",
+  "Explores and produces oil and natural gas across the United States."
+ ],
+ "ALT": [
+  "ec81341891",
+  "Develops treatments for obesity and various liver diseases and conditions."
+ ],
+ "MGX": [
+  "2eecd05e6a",
+  "Develops therapeutic solutions using advanced genome editing technologies for patients."
+ ],
+ "ALGS": [
+  "213754de1a",
+  "Develops innovative treatments for viral and liver diseases and conditions."
+ ],
+ "VERU": [
+  "3229d61b36",
+  "Develops therapeutic agents for various types of cancer and reproductive health."
+ ],
+ "TNYA": [
+  "7607465d9b",
+  "Develops gene therapies and treatments for various types of heart disease."
+ ],
+ "VYGR": [
+  "56df3e5dd0",
+  "Develops innovative gene therapies for various neurological diseases and disorders."
+ ],
+ "MDXH": [
+  "97621f8efd",
+  "Develops genomic tests to diagnose and manage prostate cancer accurately."
+ ],
+ "CNTB": [
+  "29fdef2654",
+  "Develops treatments for autoimmune diseases and inflammatory conditions internally."
+ ],
+ "AUTL": [
+  "c7b8ac7366",
+  "Develops immunotherapies to treat various types of cancer and blood diseases."
+ ],
+ "DFNS": [
+  "e8d3410c4d",
+  "Acquires and oversees enterprises providing advanced defense technologies and services."
+ ],
+ "OCGN": [
+  "325b2d8cdb",
+  "Develops gene therapies to treat various ophthalmic conditions leading to blindness."
+ ],
+ "MRKR": [
+  "6d44c5edf7",
+  "Develops immunotherapies and vaccines to treat various types of cancer conditions."
+ ],
+ "CAN": [
+  "7990f96ac5",
+  "Designs and produces hardware for mining the Bitcoin cryptocurrency network."
+ ],
+ "NRXP": [
+  "d1ce5a0fff",
+  "Develops innovative therapies for central nervous system and lung disorders."
+ ],
+ "ATCX": [
+  "457afc50a1",
+  "Develops vital mineral resources including rare earths and other critical minerals."
+ ],
+ "CRDF": [
+  "ca7d6f586c",
+  "Develops novel therapies for treating various types of cancer diseases."
+ ],
+ "MIST": [
+  "9dd354339f",
+  "Develops innovative cardiovascular treatments for various heart conditions and disorders."
+ ],
+ "IBIO": [
+  "09cbfa9f38",
+  "Develops and manufactures biopharmaceuticals and vaccines for various diseases internally."
+ ],
+ "EQ": [
+  "df29d162fe",
+  "Develops treatments for severe autoimmune and inflammatory disorders."
+ ],
+ "ANVS": [
+  "3d4720b54a",
+  "Develops treatments for various neurodegenerative disorders and brain injuries."
+ ],
+ "UPB": [
+  "e54c555898",
+  "Develops innovative therapies for inflammatory conditions affecting the respiratory system."
+ ],
+ "KYNB": [
+  "ac72ae54ec",
+  "Develops innovative treatments for various diseases and medical conditions."
+ ],
+ "BDTX": [
+  "26c3bf0983",
+  "Develops therapeutic agents for patients with genetically characterized tumors."
+ ],
+ "NKTX": [
+  "c2d97abfbd",
+  "Develops natural killer cell therapies for cancer and autoimmune diseases treatment."
+ ],
+ "EYPT": [
+  "f6bf3a41ef",
+  "Develops ophthalmic solutions for various eye ailments and conditions naturally."
+ ],
+ "MREO": [
+  "2fb82b2914",
+  "Develops innovative therapies for rare conditions and various types of cancer."
+ ],
+ "CRBP": [
+  "42cbd92fa6",
+  "Develops therapeutic treatments for cancer and obesity in various stages."
+ ],
+ "ZURA": [
+  "3dd1906899",
+  "Develops therapeutic solutions for immune system and inflammatory diseases treatments."
+ ],
+ "BMEA": [
+  "26e8f00bd0",
+  "Develops oral medicines to treat diabetes and obesity in patients."
+ ],
+ "NBP": [
+  "2238dd0aee",
+  "Develops innovative cancer treatments using immune system targeting therapies."
+ ],
+ "ATLX": [
+  "6228a25d8d",
+  "Explores and develops mineral properties primarily in Brazil for lithium production."
+ ],
+ "CMPX": [
+  "8b7d658480",
+  "Develops antibody-based medicines to treat various human health conditions and cancers."
+ ],
+ "AKBA": [
+  "9eb873d208",
+  "Develops treatments for patients suffering from kidney diseases and related conditions."
+ ],
+ "STEX": [
+  "d4c212b79a",
+  "Develops infrastructure for tokenizing tangible assets like gold and commodities."
+ ],
+ "IPHA": [
+  "7237f16574",
+  "Develops innovative antibody-based therapies primarily for cancer indications internationally."
+ ],
+ "TLSA": [
+  "0586eee366",
+  "Develops novel therapies for various human diseases and conditions."
+ ],
+ "GMTL": [
+  "6d5aa6511a",
+  "Explores and develops mineral resources across various global projects."
+ ],
+ "FBIO": [
+  "0335f9c328",
+  "Develops and commercializes pharmaceutical products for various medical conditions."
+ ],
+ "APRE": [
+  "0ef88092dd",
+  "Develops innovative cancer treatments targeting DNA damage response pathways."
+ ],
+ "RANI": [
+  "d2e6f7d84a",
+  "Develops oral biologic therapies to replace injectable treatments for various diseases."
+ ],
+ "DCGO": [
+  "eeac3a23f3",
+  "Provides mobile healthcare and medical transportation services to various organizations."
+ ],
+ "HIT": [
+  "3509c7f809",
+  "Provides insurance solutions and technology for smaller businesses and enterprises."
+ ],
+ "TARA": [
+  "b1484fd97c",
+  "Develops innovative therapies for rare diseases and certain types of cancer."
+ ],
+ "PROK": [
+  "0f717af354",
+  "Develops cell-based treatments for various kidney diseases and disorders naturally."
+ ],
+ "PALI": [
+  "c6392b3927",
+  "Develops oral treatments for inflammatory bowel diseases and related conditions."
+ ],
+ "PDSB": [
+  "e24cb296ca",
+  "Develops innovative immunotherapies to combat various types of cancer and diseases."
+ ],
+ "USGO": [
+  "14dd09cf36",
+  "Explores and develops mineral resources across the United States territory."
+ ],
+ "LCTX": [
+  "431b1ce246",
+  "Develops cell replacement therapies to treat various serious medical conditions internationally."
+ ],
+ "FLD": [
+  "24e1c16802",
+  "Provides bitcoin access through various consumer financial products and services."
+ ],
+ "IVA": [
+  "5fcc31646d",
+  "Develops oral treatments for various diseases and medical conditions internally."
+ ],
+ "CRVO": [
+  "d2ac274317",
+  "Develops treatments for age-related neurologic disorders and diseases affecting brain health."
+ ],
+ "CITR": [
+  "9090138f30",
+  "Provides environmental solutions and waste management services to clients nationwide."
+ ],
+ "NEOV": [
+  "c083328c8f",
+  "Manufactures energy storage systems for residential and commercial sites nationwide."
+ ],
+ "INAB": [
+  "83fce9afa8",
+  "Develops gamma-delta T cell-based treatments for various forms of cancer."
+ ],
+ "AGMB": [
+  "e7e6b3b005",
+  "Develops novel therapies for chronic inflammatory and fibrotic diseases treatments."
+ ],
+ "CLNN": [
+  "3bbffb748f",
+  "Develops therapeutic agents using nanotechnology to treat various diseases."
+ ],
+ "ACRV": [
+  "ba7a79067d",
+  "Develops personalized cancer treatments using advanced proteomics technology platforms."
+ ],
+ "TCRX": [
+  "e686eb7f53",
+  "Develops therapies that use engineered T cells to treat various cancers."
+ ],
+ "CABA": [
+  "2df42ce47e",
+  "Develops engineered T cell therapies to treat various autoimmune diseases."
+ ],
+ "GOSS": [
+  "b725045a6a",
+  "Develops treatments for pulmonary hypertension and related cardiovascular diseases."
+ ],
+ "ABAT": [
+  "670881fb24",
+  "Develops innovative technologies for extracting and recycling critical battery metals."
+ ],
+ "SLNH": [
+  "eb230025ea",
+  "Develops modular data centers for cryptocurrency mining and blockchain technology."
+ ],
+ "HURA": [
+  "cefcb279e9",
+  "Develops innovative treatments to combat cancer resistance mechanisms effectively."
+ ],
+ "CTXR": [
+  "2500c8290f",
+  "Develops critical care pharmaceutical products for cancer and infectious diseases treatment."
+ ],
+ "DTIL": [
+  "14adc71685",
+  "Develops gene editing and cell therapies to treat genetic diseases and cancer."
+ ],
+ "RCAT": [
+  "81b9b1b1a6",
+  "Develops unmanned aerial vehicle technology for commercial and government sectors."
+ ],
+ "CALC": [
+  "acd75df106",
+  "Develops treatments for severe inflammatory diseases using calcium channel blockers."
+ ],
+ "FTH": [
+  "ea1b59847d",
+  "Develops oral therapies targeting critical pathways to treat various cancers."
+ ],
+ "HYFT": [
+  "4491f1a4fa",
+  "Develops software infrastructure for life sciences research and drug discovery applications."
+ ],
+ "LUCD": [
+  "689e933751",
+  "Develops diagnostic solutions for patients with gastroesophageal reflux disease conditions."
+ ],
+ "BRUN": [
+  "19c5f64632",
+  "Delivers scalable cloud infrastructure for artificial intelligence workloads."
+ ],
+ "TVRD": [
+  "e800948df6",
+  "Develops oral therapies targeting inflammatory and proliferative diseases treatments."
+ ],
+ "BTBT": [
+  "8f35a1d5cf",
+  "Mines bitcoin and manages digital treasury operations globally online."
+ ],
+ "NAMM": [
+  "a6070db3c2",
+  "Extracts gold from mines and explores new deposits in Zimbabwe."
+ ],
+ "ANNX": [
+  "830a4a600c",
+  "Develops therapies for autoimmune and neurodegenerative diseases and conditions."
+ ],
+ "EVAX": [
+  "56556759f4",
+  "Develops artificial intelligence-driven immunotherapies for cancers and infectious diseases treatment."
+ ],
+ "SKYX": [
+  "a046907a42",
+  "Develops intelligent platforms for simplifying electrical device installations and enhancing safety."
+ ],
+ "CEPL": [
+  "a236cd2346",
+  "Manufactures microturbine power systems for commercial and industrial applications."
+ ],
+ "TE": [
+  "29c62d5af9",
+  "Develops and distributes battery cells for various global industrial applications."
+ ],
+ "BAER": [
+  "298a84ee37",
+  "Provides aerial services for managing and suppressing wildfires nationwide."
+ ],
+ "OTLK": [
+  "83cefb05a0",
+  "Develops monoclonal antibody treatments for various serious eye conditions naturally."
+ ],
+ "KYTX": [
+  "857c271425",
+  "Develops cell therapies for patients with various autoimmune diseases treatments."
+ ],
+ "LXEO": [
+  "1cc017f3f1",
+  "Develops gene therapies for inherited and acquired medical conditions treatment."
+ ],
+ "WVE": [
+  "12a9f42a5b",
+  "Develops innovative RNA medicines to treat rare and prevalent genetic disorders."
+ ],
+ "RNAC": [
+  "e01896b0e3",
+  "Develops mRNA cell therapies to treat various autoimmune diseases effectively."
+ ],
+ "CAPR": [
+  "051c26dd0a",
+  "Develops cell and exosome-based treatments for muscular dystrophy and diseases."
+ ],
+ "PRQR": [
+  "9436fe9048",
+  "Develops RNA-based therapies to treat various genetic disorders and diseases."
+ ],
+ "BTDR": [
+  "75138bca76",
+  "Operates cryptocurrency mining facilities and delivers mining solutions worldwide."
+ ],
+ "EIKN": [
+  "2a95bd2e63",
+  "Develops innovative medicines to treat various types of cancer and diseases."
+ ],
+ "VNET": [
+  "e9b3bd6ab6",
+  "Provides hosting and digital infrastructure services throughout China securely online."
+ ],
+ "ENSC": [
+  "ffd0c0c4ea",
+  "Develops prescription drugs to treat severe pain and prevent opioid abuse."
+ ],
+ "BGDE": [
+  "c2e67ca5bf",
+  "Develops and operates digital infrastructure platforms for enterprise computing applications."
+ ],
+ "GAME": [
+  "4f672cb53b",
+  "Connects brands with younger audiences through media and entertainment services."
+ ],
+ "AGIG": [
+  "9c977d7646",
+  "Extracts crude oil and natural gas from global energy reserves."
+ ],
+ "KZIA": [
+  "3a68e98be4",
+  "Develops treatments for various types of cancer and brain tumors."
+ ],
+ "SPRO": [
+  "535373ecdc",
+  "Develops innovative treatments for multi-drug resistant bacterial infections and diseases."
+ ],
+ "CTMX": [
+  "b139fd7676",
+  "Develops targeted antibody treatments for various types of cancer therapies."
+ ],
+ "BLRX": [
+  "15f01533d6",
+  "Develops therapeutics for treating various types of cancer and rare diseases."
+ ],
+ "ADAG": [
+  "1c1bba0fd2",
+  "Develops monoclonal antibody treatments for various types of cancer diseases."
+ ],
+ "LONA": [
+  "5cd7c033ca",
+  "Develops small molecule therapies for neurodegenerative conditions and disorders."
+ ],
+ "RNXT": [
+  "7d34d22802",
+  "Develops innovative therapies for treating solid tumor malignancies effectively."
+ ],
+ "AMZN": [
+  "ebd8de34f4",
+  "Operates a global retail platform selling various consumer goods and services."
+ ],
+ "META": [
+  "a7ce5de866",
+  "Develops platforms that help people connect and share with others globally."
+ ],
+ "MSFT": [
+  "e1bce8c7c4",
+  "Develops software, digital services, and computing devices for various users worldwide."
+ ],
+ "ANT": [
+  "64135b599e",
+  "Develops advanced artificial intelligence systems and applications for various users."
+ ],
+ "PANW": [
+  "4789da53c4",
+  "Develops advanced cybersecurity solutions to protect computer networks and devices."
+ ],
+ "CRWD": [
+  "b5b7dbd7cc",
+  "Delivers cloud-native cybersecurity solutions to safeguard critical data and user identities."
+ ],
+ "DDOG": [
+  "24ef79a052",
+  "Monitors and analyzes cloud-based technology environments for various stakeholders."
+ ],
+ "NOW": [
+  "96ba55b966",
+  "Delivers cloud-based solutions to automate and streamline business services globally."
+ ],
+ "ORCL": [
+  "b72a5dee7d",
+  "Develops enterprise software and cloud solutions for global business management."
+ ],
+ "AMD": [
+  "feeb785f76",
+  "Develops microprocessors and graphics processing units for computers and servers."
+ ],
+ "MU": [
+  "1cda251fcf",
+  "Manufactures advanced memory and storage solutions for various electronics devices."
+ ],
+ "WMT": [
+  "79ec433c05",
+  "Operates retail stores and e-commerce platforms selling various consumer goods."
+ ],
+ "SNOW": [
+  "4d2afb0379",
+  "Delivers a cloud-centric data platform to unify disparate data sources securely."
+ ],
+ "MA": [
+  "83048d9d12",
+  "Processes transactions and provides payment solutions for individuals and businesses worldwide."
+ ],
+ "V": [
+  "8492e2d628",
+  "Facilitates secure digital transfer of funds among consumers and businesses globally."
+ ],
+ "AVGO": [
+  "a5f5dceee0",
+  "Develops advanced semiconductor solutions and infrastructure software products."
+ ],
+ "OKTA": [
+  "26080661fb",
+  "Provides secure identity and access management solutions for various organizations."
+ ],
+ "MDB": [
+  "14ccbf94cc",
+  "Provides a versatile database platform for various computing environments worldwide."
+ ],
+ "MRVL": [
+  "92783c59dd",
+  "Develops semiconductor solutions for data infrastructure and networking applications worldwide."
+ ],
+ "XYZ": [
+  "c4afd70b0d",
+  "Develops innovative payment tools and hardware for merchants and businesses."
+ ],
+ "EW": [
+  "68e17eec8a",
+  "Develops medical technologies for treating structural heart conditions and critical care."
+ ],
+ "DT": [
+  "2bbe38b057",
+  "Provides software intelligence for complex multi-cloud applications and infrastructure."
+ ],
+ "AFRM": [
+  "b5a0f23604",
+  "Provides financing options to consumers for online and in-store purchases."
+ ],
+ "NET": [
+  "be1a380dfe",
+  "Protects and accelerates online applications and digital services globally always."
+ ],
+ "KTOS": [
+  "64ed941d44",
+  "Develops advanced defense systems and unmanned platforms for government clients."
+ ],
+ "SPOT": [
+  "baec77f1ea",
+  "Streams music and podcasts to subscribers worldwide through various services."
+ ],
+ "RVMD": [
+  "5b29a461e4",
+  "Develops innovative treatments targeting novel pathways for various cancers."
+ ],
+ "RBRK": [
+  "885d2e4768",
+  "Provides advanced data security solutions for various industries and businesses."
+ ],
+ "AMAT": [
+  "3cf6df4ade",
+  "Develops equipment and provides services to manufacture semiconductor chips globally."
+ ],
+ "VRTX": [
+  "0874700936",
+  "Develops innovative treatments for genetic diseases and related conditions."
+ ],
+ "DASH": [
+  "2e6e52d1ba",
+  "Connects consumers with merchants and delivery personnel for food ordering."
+ ],
+ "ONON": [
+  "111db67f2a",
+  "Develops performance sports products for running and outdoor activities worldwide."
+ ],
+ "NXT": [
+  "89beacb281",
+  "Develops solar tracking systems to optimize energy production from solar panels."
+ ],
+ "HOOD": [
+  "b7233c0f0e",
+  "Operates a financial services platform for investing and learning online freely."
+ ],
+ "HUT": [
+  "0b30ff50ad",
+  "Operates energy infrastructure and compute services for various intensive applications."
+ ],
+ "DAL": [
+  "e783f84143",
+  "Operates scheduled air transportation for passengers and cargo internationally."
+ ],
+ "ADSK": [
+  "74a53617fc",
+  "Develops software for designing and engineering various products and infrastructure."
+ ],
+ "LRCX": [
+  "40d97ce09b",
+  "Manufactures equipment used to create and process semiconductor materials."
+ ],
+ "ISRG": [
+  "9e85dc16a0",
+  "Develops robotic systems for performing complex minimally invasive surgical procedures."
+ ],
+ "FSLR": [
+  "5a864e6acd",
+  "Manufactures solar modules that convert sunlight into electricity globally."
+ ],
+ "DIS": [
+  "5c526f6b41",
+  "Produces and distributes entertainment content through various media channels worldwide."
+ ],
+ "DLR": [
+  "468880e2d0",
+  "Operates data centers for various industries worldwide through partnerships."
+ ],
+ "BKNG": [
+  "bf0d765972",
+  "Provides online travel and dining reservation services globally through various platforms."
+ ],
+ "AZO": [
+  "b08deba854",
+  "Sells automotive replacement parts and accessories for various vehicles nationwide."
+ ],
+ "ARGX": [
+  "4f15a89381",
+  "Develops therapeutic agents for various autoimmune conditions and diseases."
+ ],
+ "WMB": [
+  "1da4d1630e",
+  "Operates natural gas pipelines and processing facilities across the United States."
+ ],
+ "TEAM": [
+  "e651dc3c62",
+  "Develops software solutions for team collaboration and project management purposes."
+ ],
+ "RCL": [
+  "856f6fc547",
+  "Operates cruise lines that offer voyages to various global destinations worldwide."
+ ],
+ "IONS": [
+  "04def1e931",
+  "Develops RNA-targeted therapies for various rare genetic diseases and disorders."
+ ],
+ "HUM": [
+  "2c658a37ed",
+  "Provides medical and supplementary insurance plans to individuals nationwide."
+ ],
+ "HD": [
+  "4023e0c849",
+  "Sells building materials and home improvement products to consumers nationwide."
+ ],
+ "GILD": [
+  "763bf1616e",
+  "Develops innovative medications to address critical health needs worldwide constantly."
+ ],
+ "BROS": [
+  "e0431798c5",
+  "Operates drive-thru coffee establishments throughout the United States directly and through franchises."
+ ],
+ "AXSM": [
+  "521cd255a4",
+  "Develops treatments for central nervous system disorders and diseases."
+ ],
+ "ABT": [
+  "1863b11cb8",
+  "Develops and distributes various healthcare products and diagnostic solutions globally."
+ ],
+ "WULF": [
+  "9290a263d2",
+  "Operates digital infrastructure and bitcoin mining facilities using clean energy sources."
+ ],
+ "PRAX": [
+  "56eee4e001",
+  "Develops innovative treatments for central nervous system conditions and disorders."
+ ],
+ "EQIX": [
+  "f0e4ac5ddd",
+  "Connects organizations and communities through digital infrastructure worldwide seamlessly."
+ ],
+ "DXCM": [
+  "296f9c6a10",
+  "Develops continuous glucose monitoring systems for diabetes management worldwide."
+ ],
+ "ADI": [
+  "1816052b34",
+  "Develops integrated circuits and software for various industrial applications worldwide."
+ ],
+ "ABBV": [
+  "89599d1350",
+  "Develops and manufactures medicines for various chronic and autoimmune diseases."
+ ],
+ "SAIL": [
+  "d3640c1ca4",
+  "Delivers comprehensive identity security platforms to organizations worldwide securely."
+ ],
+ "MDLN": [
+  "3439ea9b35",
+  "Manufactures medical and surgical products for healthcare providers worldwide."
+ ],
+ "VRT": [
+  "1a7dc90328",
+  "Designs and manufactures critical systems for data centers and networks worldwide."
+ ],
+ "TWLO": [
+  "45dc371839",
+  "Provides cloud-based tools for developers to build customer communication features."
+ ],
+ "TTWO": [
+  "31bbd67d5a",
+  "Develops and publishes interactive entertainment experiences for consumers worldwide."
+ ],
+ "TMO": [
+  "c5af785864",
+  "Develops scientific instruments and supplies for research and medical applications."
+ ],
+ "PCTY": [
+  "912065d032",
+  "Develops software solutions for managing payroll and human capital operations."
+ ],
+ "NBIX": [
+  "dfc6861da7",
+  "Develops medicines for neurological and psychiatric disorders and conditions."
+ ],
+ "MTZ": [
+  "e569d2c0bb",
+  "Builds infrastructure for communications, energy, and utility systems nationwide."
+ ],
+ "MCHP": [
+  "c13f80f3b3",
+  "Develops embedded control solutions for various industrial and consumer applications."
+ ],
+ "FROG": [
+  "d1296ea29e",
+  "Develops software tools to streamline development and delivery processes."
+ ],
+ "P": [
+  "5638be9015",
+  "Provides cutting-edge data storage solutions and services to clients worldwide."
+ ],
+ "VST": [
+  "4dc3bc94b1",
+  "Generates and supplies electricity and natural gas to various customers nationwide."
+ ],
+ "WAT": [
+  "8ae5cc0214",
+  "Develops analytical instruments for measuring materials and biological samples precisely."
+ ],
+ "VKTX": [
+  "92b85ba470",
+  "Develops novel treatments for metabolic and endocrine disorders and diseases."
+ ],
+ "ULTA": [
+  "b94020e4e0",
+  "Sells cosmetics, skincare, and haircare products through stores and online platforms."
+ ],
+ "UNH": [
+  "1a2e366125",
+  "Provides health insurance and healthcare services to various clients nationwide."
+ ],
+ "U": [
+  "f8e5190048",
+  "Develops software for creating interactive 3D content and applications."
+ ],
+ "UAL": [
+  "8dba7cd7f7",
+  "Operates a global network of air travel and freight services internationally."
+ ],
+ "TRGP": [
+  "bc59cb28d9",
+  "Operates energy infrastructure for gathering and transporting natural gas liquids."
+ ],
+ "C": [
+  "c596a91264",
+  "Provides financial products and services to individuals and institutions globally."
+ ],
+ "CCL": [
+  "6c5aac8579",
+  "Operates a large fleet of cruise ships to various global destinations."
+ ],
+ "SPGI": [
+  "e4e59dca8e",
+  "Provides data and analytics to global financial and corporate professionals."
+ ],
+ "SNPS": [
+  "2d72fc4ba5",
+  "Develops software used to design and validate electronic integrated circuits."
+ ],
+ "RIOT": [
+  "e886dce8e4",
+  "Operates Bitcoin mining facilities and designs specialized power distribution equipment."
+ ],
+ "PWR": [
+  "e00fbc869e",
+  "Constructs and maintains infrastructure for electric power and telecommunications systems."
+ ],
+ "PR": [
+  "ff91763337",
+  "Extracts crude oil and natural gas from United States land holdings."
+ ],
+ "PCOR": [
+  "f22da0de71",
+  "Develops cloud-based construction management software for global building projects."
+ ],
+ "KVYO": [
+  "be455a0ac6",
+  "Provides personalized marketing automation services through various digital channels effectively."
+ ],
+ "JAZZ": [
+  "c93ed68b16",
+  "Develops pharmaceutical products to treat various rare and serious diseases internationally."
+ ],
+ "IQV": [
+  "d89a5be8b5",
+  "Provides analytical insights and technology solutions to life sciences companies globally."
+ ],
+ "GH": [
+  "fecf7c3409",
+  "Develops diagnostic blood tests for cancer detection and treatment guidance."
+ ],
+ "FANG": [
+  "a6f47724af",
+  "Explores and produces oil and natural gas reserves onshore domestically."
+ ],
+ "DVN": [
+  "e5f42edf72",
+  "Extracts oil and natural gas from wells across the United States territory."
+ ],
+ "EAT": [
+  "68368dcf1c",
+  "Operates casual dining restaurants under several brand names internationally."
+ ],
+ "CYTK": [
+  "62675ccdde",
+  "Develops treatments for debilitating muscle and heart diseases and conditions."
+ ],
+ "DHR": [
+  "20645922ca",
+  "Develops and manufactures scientific instruments and equipment for research purposes."
+ ],
+ "CVNA": [
+  "73dab362f6",
+  "Operates a digital platform for buying and selling pre-owned vehicles online."
+ ],
+ "BMRN": [
+  "81bdab289a",
+  "Develops treatments for rare and often fatal genetic disorders and conditions."
+ ],
+ "ASND": [
+  "e96928b934",
+  "Develops therapies for critical medical conditions lacking effective treatments currently."
+ ],
+ "APP": [
+  "acc234fa1d",
+  "Empowers mobile app developers to market and monetize their products effectively."
+ ],
+ "ANET": [
+  "2ba36239a3",
+  "Develops innovative cloud networking solutions for global technology customers."
+ ],
+ "ARM": [
+  "56bc98e329",
+  "Develops core processing unit designs and complementary technologies globally."
+ ],
+ "XPO": [
+  "5c0312f48a",
+  "Provides freight shipping solutions across North America and globally always."
+ ],
+ "XENE": [
+  "52236d7493",
+  "Develops innovative treatments for individuals with neurological disorders."
+ ],
+ "WDC": [
+  "430b937487",
+  "Manufactures data storage devices for various electronic applications worldwide."
+ ],
+ "VEEV": [
+  "e7a818d546",
+  "Develops cloud-based software solutions for the global life sciences industry."
+ ],
+ "VNOM": [
+  "7d0ff96ef9",
+  "Owns and develops oil and natural gas assets across North America."
+ ],
+ "UTHR": [
+  "12138920f8",
+  "Develops medical treatments for severe and life-threatening illnesses worldwide slowly."
+ ],
+ "TKO": [
+  "e024bda6c8",
+  "Produces entertainment content and live events for global audiences worldwide."
+ ],
+ "STX": [
+  "67f524bc9c",
+  "Manufactures advanced data storage solutions for various industries worldwide."
+ ],
+ "SMTC": [
+  "e2ab69f9a7",
+  "Develops advanced semiconductor components for various industrial and infrastructure applications."
+ ],
+ "UBER": [
+  "835e4e8c42",
+  "Connects consumers with transportation and delivery services worldwide instantly."
+ ],
+ "COST": [
+  "dfc2d7ea31",
+  "Operates membership-based warehouses selling wide range of consumer products internationally."
+ ],
+ "NTRA": [
+  "7046e2b701",
+  "Develops molecular tests for genetic disorders and cancer screening globally."
+ ],
+ "ALNY": [
+  "efa778a20a",
+  "Develops innovative therapies using RNA interference technology to treat diseases."
+ ],
+ "NTSK": [
+  "849f7ce640",
+  "Secures cloud services and applications for businesses and organizations worldwide."
+ ],
+ "VMC": [
+  "04b3c826fb",
+  "Produces construction materials like stone, sand, and asphalt for building projects."
+ ],
+ "ALAB": [
+  "88e254a470",
+  "Develops semiconductor solutions for cloud computing and artificial intelligence infrastructure systems."
+ ],
+ "LOW": [
+  "ab387ab763",
+  "Sells products and services for home construction and renovation projects."
+ ],
+ "KLAC": [
+  "08605fe971",
+  "Develops equipment and software for inspecting and optimizing semiconductor production."
+ ],
+ "FIVE": [
+  "63f94b70f9",
+  "Sells affordable variety of products including toys, clothing, and home goods."
+ ],
+ "FDX": [
+  "6979652c99",
+  "Delivers packages and freight to businesses and households worldwide quickly."
+ ],
+ "CVX": [
+  "0492e21250",
+  "Extracts and refines crude oil and natural gas into various products."
+ ],
+ "SNDK": [
+  "f8fc8610cf",
+  "Manufactures storage solutions using advanced flash technology devices and components."
+ ],
+ "SLB": [
+  "9128ae7da8",
+  "Provides technology and services for the global energy industry operations."
+ ],
+ "RSG": [
+  "90504357b3",
+  "Collects and processes recyclable materials and non-hazardous solid waste nationwide."
+ ],
+ "RAPP": [
+  "ac6963ae15",
+  "Develops innovative therapeutics for central nervous system disorders treatment."
+ ],
+ "PVLA": [
+  "7a1d081881",
+  "Develops treatments for rare and severe inherited skin conditions."
+ ],
+ "NDAQ": [
+  "407a2ae3ab",
+  "Operates global markets and provides financial technology solutions worldwide."
+ ],
+ "GEV": [
+  "2e193436e3",
+  "Generates electricity from various sources including hydroelectric and nuclear power."
+ ],
+ "GE": [
+  "e3336b8e21",
+  "Manufactures jet and turboprop engines for various aircraft applications worldwide."
+ ],
+ "FITB": [
+  "dd946362d5",
+  "Provides financial products and services to individuals and businesses nationwide."
+ ],
+ "CVS": [
+  "db67c26f79",
+  "Provides healthcare services and products through pharmacies and medical clinics nationwide."
+ ],
+ "CRDO": [
+  "69adaeace6",
+  "Develops high-speed connectivity solutions for optical and electrical Ethernet applications."
+ ],
+ "CFG": [
+  "8d6ee8b6a6",
+  "Provides banking and financial services to consumers and businesses nationwide."
+ ],
+ "CHRW": [
+  "ed698c71fc",
+  "Manages freight transportation and logistics solutions for various industries globally."
+ ],
+ "CAH": [
+  "9c2c790b6c",
+  "Delivers pharmaceutical and medical products to healthcare providers worldwide."
+ ],
+ "BAC": [
+  "48cc9acaab",
+  "Provides banking and financial services to individuals and institutions worldwide."
+ ],
+ "ZYME": [
+  "f20ea2fad2",
+  "Develops biological therapies to combat various types of cancer diseases."
+ ],
+ "VIK": [
+  "42239b0ebf",
+  "Operates passenger transportation services through river and ocean travel worldwide."
+ ],
+ "SRRK": [
+  "000321c6ee",
+  "Develops treatments for severe medical conditions by targeting protein growth factors."
+ ],
+ "QBTS": [
+  "867801b1a5",
+  "Develops quantum computing systems and software for various industries globally."
+ ],
+ "ORKA": [
+  "6d7dca43d3",
+  "Develops novel antibody treatments for inflammatory and immunology conditions."
+ ],
+ "MCK": [
+  "227d8c0363",
+  "Distributes pharmaceutical and medical products to healthcare providers globally."
+ ],
+ "GNLX": [
+  "8886ab87cc",
+  "Develops innovative viral immunotherapies to treat various types of cancer effectively."
+ ],
+ "WAY": [
+  "05ce421c4d",
+  "Develops software to streamline healthcare financial transactions and billing processes."
+ ],
+ "KDK": [
+  "e837aa2058",
+  "Develops software that enables vehicles to navigate independently outdoors."
+ ],
+ "CRL": [
+  "1a92f013a6",
+  "Provides research services and support to pharmaceutical and biotechnology companies."
+ ],
+ "XNDU": [
+  "9c32073fea",
+  "Develops photonic quantum computing hardware and software solutions."
+ ],
+ "NSPR": [
+  "824209ac25",
+  "Develops medical devices to treat vascular and coronary diseases worldwide."
+ ],
+ "HLT": [
+  "45ebe109a1",
+  "Manages and franchises hotels and resorts under various brand names worldwide."
+ ],
+ "AIB": [
+  "59b2e51bd8",
+  "Develops digital infrastructure for artificial intelligence computing and hosting workloads nationwide."
+ ],
+ "OKUR": [
+  "561fe1555e",
+  "Develops precise therapeutic agents to combat various types of cancer effectively."
+ ],
+ "AAPL": [
+  "d9932b2d52",
+  "Develops and sells a wide range of electronic devices and services."
+ ],
+ "TER": [
+  "b743a9b4e3",
+  "Develops automated testing solutions for semiconductor and electronics industries worldwide."
+ ],
+ "FWONK": [
+  "8384dacf68",
+  "Manages the commercial rights to a major global motor racing series."
+ ],
+ "PGY": [
+  "5361e3144e",
+  "Develops artificial intelligence systems for originating financial assets and loans."
+ ],
+ "HROW": [
+  "c1b863a614",
+  "Develops and commercializes ophthalmic solutions and pharmaceutical products nationally."
+ ],
+ "DLO": [
+  "96bd4fd317",
+  "Processes payments for global merchants and various international industries online."
+ ],
+ "TMDX": [
+  "464686d0ee",
+  "Develops innovative systems to preserve and monitor donor organs for transplants."
+ ],
+ "IBM": [
+  "7859647fef",
+  "Develops and delivers comprehensive technology solutions and services globally."
+ ],
+ "IONQ": [
+  "f8c353b855",
+  "Develops advanced general-purpose quantum computing systems for customer access."
+ ],
+ "RGTI": [
+  "22d90a51b1",
+  "Develops and manufactures quantum computers and their enabling processors."
+ ],
+ "TSM": [
+  "69e03044ca",
+  "Manufactures integrated circuits and various semiconductor devices worldwide."
+ ],
+ "OVV": [
+  "cc9bf12d37",
+  "Extracts natural gas, crude oil, and other energy resources from underground."
+ ],
+ "LNG": [
+  "121d2c1947",
+  "Operates liquefied natural gas terminals and related energy infrastructure facilities nationwide."
+ ],
+ "COP": [
+  "828baf87be",
+  "Explores and produces various energy resources worldwide continuously."
+ ],
+ "TENX": [
+  "64c251d609",
+  "Develops treatments for cardiovascular and pulmonary conditions and diseases."
+ ],
+ "PLTR": [
+  "0575c4c626",
+  "Develops software platforms for analyzing and integrating complex data sets."
+ ],
+ "BBOT": [
+  "7df40351da",
+  "Develops small-molecule therapeutics for treating various types of cancer malignancies."
+ ],
+ "TYGO": [
+  "d4def03454",
+  "Develops solar and energy storage solutions for homes and businesses worldwide."
+ ],
+ "NKLR": [
+  "53a7e0b687",
+  "Develops micro-modular nuclear reactors for various industrial power applications globally."
+ ],
+ "BKR": [
+  "63fa8fd18b",
+  "Provides oilfield products and services for energy and industrial customers."
+ ],
+ "RYTM": [
+  "614c07fbc7",
+  "Develops therapies for rare genetic obesity conditions and related disorders."
+ ],
+ "MPLT": [
+  "43f16f59fa",
+  "Develops innovative treatments for severe central nervous system disorders."
+ ],
+ "SYK": [
+  "07ba9a8098",
+  "Develops medical implants and equipment for various surgical specialties worldwide."
+ ],
+ "MOVE": [
+  "f6184c51c7",
+  "Provides GPU-accelerated infrastructure for artificial intelligence workloads worldwide securely."
+ ],
+ "IFRX": [
+  "c67a0abf2f",
+  "Develops innovative treatments for autoimmune and inflammatory diseases primarily."
+ ],
+ "HAL": [
+  "03b9665bf5",
+  "Provides products and services to enhance oil and gas well operations globally."
+ ],
+ "MBOT": [
+  "a2af6a5fe9",
+  "Develops robotic instruments for minimally invasive surgical procedures internally."
+ ],
+ "GANX": [
+  "e5b3eb499e",
+  "Develops treatments for diseases caused by improperly folded proteins naturally."
+ ],
+ "BBIO": [
+  "71d9d52cd1",
+  "Develops treatments for various genetic conditions and rare diseases."
+ ],
+ "TNXP": [
+  "e09779ad06",
+  "Develops therapeutic agents and diagnostic tools for various human illnesses."
+ ],
+ "VERI": [
+  "0f8ebcf8a9",
+  "Develops artificial intelligence solutions to extract insights from large data sets."
+ ],
+ "LENZ": [
+  "54f6b09310",
+  "Develops new treatments to enhance vision for individuals with presbyopia conditions."
+ ],
+ "SRFM": [
+  "814f21197b",
+  "Operates electric aviation and air travel services across various routes nationwide."
+ ],
+ "ROLR": [
+  "0fe942db91",
+  "Operates online casino games and related advertising services worldwide."
+ ],
+ "NEM": [
+  "e5b6ef7bee",
+  "Extracts gold and other precious metals from mines worldwide operations."
+ ],
+ "BIOA": [
+  "39a12368a7",
+  "Develops therapeutic products to treat metabolic diseases related to aging."
+ ],
+ "GDTC": [
+  "2b6ea1653c",
+  "Develops advanced cellular immunotherapies to combat various human cancers effectively."
+ ],
+ "RKLB": [
+  "3031ddea60",
+  "Launches small satellites and spacecraft into orbit for various industries."
+ ],
+ "NTHI": [
+  "9df1f66097",
+  "Develops novel treatments for central nervous system diseases and disorders."
+ ],
+ "EXE": [
+  "c424782c92",
+  "Extracts crude oil and natural gas from geological formations nationwide."
+ ],
+ "IMA": [
+  "5563f0c02c",
+  "Develops therapeutics for patients with immunological and inflammatory diseases treatments."
+ ],
+ "IMUX": [
+  "d5528fb1f0",
+  "Develops oral treatments for chronic inflammatory and autoimmune conditions."
+ ],
+ "URI": [
+  "942f9bc2b4",
+  "Rents construction and industrial equipment to various businesses and individuals."
+ ],
+ "SPCX": [
+  "b1cd30a0f6",
+  "Develops and launches rockets and spacecraft for various orbital missions."
+ ],
+ "RUM": [
+  "aade599d22",
+  "Provides video sharing and cloud services to creators and audiences worldwide."
+ ],
+ "CHYM": [
+  "7865296979",
+  "Provides digital consumer banking and payment solutions internationally online."
+ ],
+ "ATHE": [
+  "ec4d48a392",
+  "Develops treatments for various neurological conditions and diseases naturally."
+ ],
+ "CNTX": [
+  "cd695b1130",
+  "Develops treatments for solid tumors using targeted antibody therapies."
+ ],
+ "ALLO": [
+  "6349262844",
+  "Develops genetically engineered cell therapies to treat various types of cancer."
+ ],
+ "LIN": [
+  "90e76f3d28",
+  "Produces industrial gases and designs process plants for various industries worldwide."
+ ],
+ "ETR": [
+  "8b42a70689",
+  "Generates and distributes electricity to customers across several southern states."
+ ],
+ "GM": [
+  "4893bbec0e",
+  "Manufactures and distributes vehicles and related parts and accessories globally."
+ ],
+ "GNRC": [
+  "1153fbbb46",
+  "Manufactures power generation systems and energy storage solutions worldwide."
+ ],
+ "EQT": [
+  "0a8eac2a58",
+  "Extracts natural gas and related liquids from US underground reserves."
+ ],
+ "CRWV": [
+  "be527ed944",
+  "Provides cloud computing infrastructure for large enterprises and generative AI applications."
+ ],
+ "WELL": [
+  "03b0fa9358",
+  "Finances healthcare properties for innovative care delivery models nationwide."
+ ],
+ "PHVS": [
+  "f10748024d",
+  "Develops therapies for rare diseases with unmet medical treatment needs."
+ ],
+ "TMUS": [
+  "a50437cba8",
+  "Provides mobile telecommunications services and devices to customers nationwide."
+ ],
+ "ECL": [
+  "6e5097dd2e",
+  "Provides water and hygiene solutions to various industries worldwide constantly."
+ ],
+ "ASUR": [
+  "c3e83f2f6c",
+  "Provides human capital management solutions for small businesses nationwide."
+ ],
+ "JMKE": [
+  "80d73e8e40",
+  "Operates fast casual restaurants serving submarine style hand crafted sandwiches."
+ ],
+ "MET": [
+  "ba8e1abac8",
+  "Provides insurance and financial services to individuals and institutions globally."
+ ],
+ "INKT": [
+  "2555adfed8",
+  "Develops innovative cell therapies to combat various cancers and conditions."
+ ],
+ "ABOS": [
+  "6e58ce72e4",
+  "Develops therapeutic solutions for treating Alzheimer's disease and related conditions."
+ ],
+ "DOCN": [
+  "6b5b92e107",
+  "Provides cloud computing infrastructure and tools for developers and businesses."
+ ],
+ "OKYO": [
+  "b682767c39",
+  "Develops innovative treatments for inflammatory eye conditions and ocular discomfort issues."
+ ],
+ "COCP": [
+  "0c8282bcda",
+  "Develops antiviral treatments for severe and persistent viral illnesses."
+ ],
+ "AVAV": [
+  "19953408a3",
+  "Develops robotic systems for governmental and commercial entities globally."
+ ],
+ "FRVO": [
+  "01a0e405a8",
+  "Develops and operates geothermal power facilities using advanced drilling technology."
+ ],
+ "XTND": [
+  "292d26a965",
+  "Develops robotic systems for high threat and complex operational environments."
+ ],
+ "SPRY": [
+  "2672d0cd65",
+  "Develops innovative intranasal epinephrine sprays for life-threatening allergic reactions treatment."
+ ],
+ "THC": [
+  "5aa6f67d8f",
+  "Operates hospitals and healthcare facilities providing medical services and treatments."
+ ],
+ "CIFR": [
+  "922729cfc3",
+  "Develops and operates systems for mining the Bitcoin cryptocurrency."
+ ],
+ "CRM": [
+  "355f4ccb3f",
+  "Provides customer relationship management solutions to businesses worldwide seamlessly."
+ ],
+ "ORLY": [
+  "08e0a77b3e",
+  "Sells automotive parts, tools, and accessories to professionals and individuals."
+ ],
+ "CDXS": [
+  "4fe6ae2fa8",
+  "Develops enzymes and proteins for industrial and pharmaceutical applications."
+ ],
+ "WYNN": [
+  "4b9b11c204",
+  "Operates luxurious resort properties with casinos, hotels, and entertainment facilities."
+ ],
+ "DRUG": [
+  "8646435a8f",
+  "Develops therapeutics for severe and life-altering neurological diseases and disorders."
+ ],
+ "RZLV": [
+  "a3e09e5ba0",
+  "Develops artificial intelligence technologies for commercial sector consumer interactions online."
+ ],
+ "GPCR": [
+  "eca2d0eab4",
+  "Develops oral therapies for chronic diseases like diabetes and pulmonary conditions."
+ ],
+ "PROP": [
+  "4b8b29a660",
+  "Develops energy resources while prioritizing environmental protection efforts globally."
+ ],
+ "CVKD": [
+  "ed6d7b12d1",
+  "Develops therapeutic agents to prevent thromboembolism in patients with renal disease."
+ ],
+ "FISN": [
+  "a650b10b81",
+  "Develops underground nuclear reactors using clustered borehole containment systems."
+ ],
+ "UNP": [
+  "8c63b86871",
+  "Transports various commodities and goods across extensive rail networks nationwide."
+ ],
+ "PUSA": [
+  "8f973b2edc",
+  "Develops autonomous drones for defense and various commercial applications purposes."
+ ],
+ "QNRX": [
+  "df714bbb27",
+  "Develops therapeutic solutions for rare and orphan medical conditions."
+ ],
+ "LSCC": [
+  "992f081c80",
+  "Designs and distributes semiconductor solutions for various industrial applications worldwide."
+ ],
+ "INSM": [
+  "b5651af73b",
+  "Develops treatments for severe and uncommon health conditions in adults."
+ ],
+ "BSEM": [
+  "be03896191",
+  "Develops placental-derived allografts for wound care and regenerative therapies applications."
+ ],
+ "HWM": [
+  "45fd115dc3",
+  "Manufactures engineered components for aerospace and transportation industries globally."
+ ],
+ "FATE": [
+  "2dc10d9116",
+  "Develops innovative cellular immunotherapies to combat cancer and immune disorders."
+ ],
+ "SANA": [
+  "fff345c588",
+  "Develops engineered cell treatments for various cancers and genetic illnesses."
+ ],
+ "PTHS": [
+  "cc81b9a451",
+  "Develops innovative medical treatments for significant unmet patient health needs."
+ ],
+ "ZS": [
+  "6aa2a9f239",
+  "Provides cloud-based security solutions for secure internet access and application entry."
+ ],
+ "AGEN": [
+  "9dd8f330fc",
+  "Develops innovative immuno-oncology therapies to treat various types of cancer globally."
+ ],
+ "ROST": [
+  "b1e42f6fb3",
+  "Operates discount retail stores selling apparel and home goods nationwide."
+ ],
+ "VRCA": [
+  "d610afe907",
+  "Develops treatments for various dermatologic diseases and conditions in patients."
+ ],
+ "GRRR": [
+  "cd32865004",
+  "Develops security and Internet of Things technology solutions globally."
+ ],
+ "PYXS": [
+  "050aef4434",
+  "Develops novel therapies to combat various forms of cancer effectively."
+ ],
+ "SEAT": [
+  "027c88c6e4",
+  "Connects buyers and sellers of event tickets through online platforms."
+ ],
+ "NNNN": [
+  "fb32d5ddae",
+  "Develops diagnostic products for detecting various diseases and health conditions globally."
+ ],
+ "NMTC": [
+  "5ea815ab62",
+  "Develops thin-film electrode systems for neurological applications and treatments."
+ ],
+ "NRG": [
+  "ef1ed7242a",
+  "Generates and distributes electricity to residential and commercial customers nationwide."
+ ],
+ "SPWR": [
+  "df692f0dfb",
+  "Develops and installs solar energy systems for residential and commercial clients."
+ ],
+ "OCS": [
+  "8e7e2f5582",
+  "Develops innovative eye drop medications for various ocular conditions and disorders."
+ ],
+ "SLQT": [
+  "c0e2974c35",
+  "Offers various insurance products to individuals across the United States directly."
+ ],
+ "DUKR": [
+  "e92db6787e",
+  "Develops robotic systems for deploying small arms and maintaining infrastructure."
+ ],
+ "NGEN": [
+  "c866c8a65d",
+  "Develops treatments to repair and protect the nervous system naturally."
+ ],
+ "DKNG": [
+  "569cd5b8da",
+  "Operates digital sports entertainment and gaming platforms globally online."
+ ],
+ "PWCM": [
+  "4f29321313",
+  "Operates cryptocurrency mining and provides specialty financial services and funding."
+ ],
+ "SABR": [
+  "b1dd451a0e",
+  "Provides technology solutions for the global travel industry marketplace."
+ ],
+ "CLRB": [
+  "f5e4f86780",
+  "Develops therapeutic agents to combat various types of cancer diseases."
+ ],
+ "BEAT": [
+  "5bb516aaf3",
+  "Develops cardiovascular diagnostic technology for remote patient monitoring systems."
+ ],
+ "TPR": [
+  "9606105da9",
+  "Designs and manufactures luxury accessories and apparel for women and men."
+ ],
+ "MRLN": [
+  "b9877f6026",
+  "Develops autonomy software for various military and civil airborne systems."
+ ],
+ "EU": [
+  "5b5d461710",
+  "Explores and acquires uranium resource properties across the United States."
+ ],
+ "CDNL": [
+  "0d9ccdfdef",
+  "Develops infrastructure for residential and commercial construction projects nationwide."
+ ],
+ "COYA": [
+  "b72107ac46",
+  "Develops therapeutic agents to regulate immune cells for various diseases treatment."
+ ],
+ "DYAI": [
+  "6b90797877",
+  "Develops enzymes and proteins for human and animal vaccines and therapeutics."
+ ],
+ "CRBU": [
+  "05f742e8a7",
+  "Develops genome-edited cell therapies to treat various types of cancer."
+ ],
+ "DFTX": [
+  "133116300c",
+  "Develops innovative treatments for various brain health and neurological disorders."
+ ],
+ "KPTIQ": [
+  "9aa7e402c9",
+  "Develops drugs that treat cancer and other diseases by inhibiting nuclear export."
+ ],
+ "CAVA": [
+  "d9a20f543d",
+  "Operates a chain of Mediterranean restaurants and distributes food products widely."
+ ],
+ "QNT": [
+  "27bff13a33",
+  "Develops quantum computing hardware and software solutions for real-world environments."
+ ],
+ "NUAI": [
+  "9d4aa31929",
+  "Explores and produces diverse energy resources across the United States territory."
+ ],
+ "STRO": [
+  "c2673dd920",
+  "Develops protein-based treatments for cancer and autoimmune disorders."
+ ],
+ "UNCY": [
+  "89a9078af5",
+  "Develops innovative treatments for various kidney diseases and related conditions."
+ ],
+ "QMLS": [
+  "56bc34487d",
+  "Deploys graphics processing unit-powered solutions for artificial intelligence applications."
+ ],
+ "FRMI": [
+  "7f77074fa0",
+  "Develops integrated energy and data center infrastructure for artificial intelligence systems."
+ ],
+ "PEPG": [
+  "c6fd02c971",
+  "Develops treatments for severe neuromuscular and neurologic diseases using therapeutics."
+ ],
+ "SION": [
+  "4b61e7bf2e",
+  "Develops medicines for treating cystic fibrosis and related respiratory diseases."
+ ],
+ "CEG": [
+  "2e72674368",
+  "Generates and distributes electricity and natural gas to various customers nationwide."
+ ],
+ "TVTX": [
+  "289b51ffc3",
+  "Develops therapies for rare kidney and metabolic diseases treatments."
+ ],
+ "DFLI": [
+  "4760fb259f",
+  "Manufactures deep cycle lithium-ion batteries for energy storage solutions."
+ ],
+ "ATYR": [
+  "c5f0909157",
+  "Develops therapeutic solutions for various medical conditions using novel pathways."
+ ],
+ "TLN": [
+  "ba4661c189",
+  "Generates electricity from various sources for wholesale energy markets nationwide."
+ ],
+ "CABO": [
+  "79924855dc",
+  "Provides internet, video, and voice services to homes and businesses nationwide."
+ ],
+ "LFMD": [
+  "fc5a15d757",
+  "Provides virtual medical consultations and treatments for various health concerns nationwide."
+ ],
+ "GXO": [
+  "559ecf9708",
+  "Provides logistics solutions and manages supply chains for various industries globally."
+ ],
+ "FLUX": [
+  "e11b049ba8",
+  "Develops advanced lithium-ion energy storage solutions for industrial applications."
+ ],
+ "AXON": [
+  "6535756b02",
+  "Develops and sells devices and software for law enforcement agencies worldwide."
+ ],
+ "VZ": [
+  "65c62162ee",
+  "Provides communication and technology solutions to individuals and enterprises globally."
+ ],
+ "DVLT": [
+  "b6b184e24a",
+  "Develops secure data management technology for various industries and applications."
+ ],
+ "REKR": [
+  "a162564bb4",
+  "Develops intelligent infrastructure solutions for transportation and public safety markets."
+ ],
+ "INO": [
+  "af81aec5e1",
+  "Develops DNA-based treatments for various cancers and infectious diseases."
+ ],
+ "ENLV": [
+  "4f1f1f54e8",
+  "Develops immunotherapies that reprogram macrophages to treat various medical conditions."
+ ],
+ "CIEN": [
+  "9692aeddf0",
+  "Develops hardware and software for managing global telecommunications networks efficiently."
+ ],
+ "WTW": [
+  "feee0104fd",
+  "Provides consulting and brokerage services for risk management and employee benefits."
+ ],
+ "XELB": [
+  "679ca6819a",
+  "Designs and distributes branded apparel, accessories, and home decor products."
+ ],
+ "SNAL": [
+  "41ed14d012",
+  "Develops interactive digital entertainment across various gaming platforms worldwide."
+ ],
+ "GDEV": [
+  "a967a296b8",
+  "Develops digital games for various platforms and international audiences worldwide."
+ ],
+ "COSM": [
+  "9df5508902",
+  "Develops and distributes various pharmaceutical and healthcare products globally."
+ ],
+ "CMG": [
+  "206c3ed747",
+  "Operates a chain of fast casual Mexican food restaurants internationally."
+ ],
+ "CDNS": [
+  "18c9f192c6",
+  "Develops software and hardware for designing and verifying computer chips."
+ ],
+ "CRIS": [
+  "2a82afd7b5",
+  "Develops drug candidates for treating various types of human cancers."
+ ],
+ "KO": [
+  "1e288e38c3",
+  "Manufactures and sells various nonalcoholic beverages worldwide under multiple brands."
+ ],
+ "WING": [
+  "e1d25dcd1f",
+  "Operates a network of restaurants serving made-to-order chicken wings."
+ ],
+ "BSX": [
+  "bac07e1b55",
+  "Develops medical devices for various interventional medical specialties worldwide."
+ ],
+ "AR": [
+  "b2d9d4d846",
+  "Extracts natural gas, liquids, and crude oil from US land deposits."
+ ],
+ "GEVO": [
+  "32bf04b111",
+  "Develops sustainable alternatives to traditional gasoline and diesel fuels naturally."
+ ],
+ "BHST": [
+  "b806148eae",
+  "Develops plant-based health and wellness products using cellular technology."
+ ],
+ "EVTL": [
+  "da458bbf60",
+  "Develops electric vertical takeoff and landing aircraft for urban transport."
+ ],
+ "OPTT": [
+  "a30937e705",
+  "Harnesses ocean wave energy to generate electricity remotely offshore."
+ ],
+ "ARTV": [
+  "fa02d7b7e6",
+  "Develops natural killer cell therapies for cancer and autoimmune disorders."
+ ],
+ "SNES": [
+  "78ebb4eacb",
+  "Develops fertility control technologies to manage animal pest populations effectively."
+ ],
+ "CLIR": [
+  "e433cfcd49",
+  "Develops technologies to improve industrial combustion systems and reduce emissions."
+ ],
+ "ASTI": [
+  "883fe9c611",
+  "Develops thin-film solar panels for various industrial and consumer applications."
+ ],
+ "NXXT": [
+  "c7c809cd21",
+  "Develops and operates smart energy systems and delivers fuel on demand nationwide."
+ ],
+ "MVST": [
+  "eb5aec391e",
+  "Manufactures advanced battery systems for electric vehicles and energy storage."
+ ],
+ "FTCI": [
+  "675ac72434",
+  "Develops innovative solar tracking systems and software for energy production optimization."
+ ],
+ "AMTX": [
+  "0eea51a333",
+  "Produces renewable natural gas and sustainable fuels from organic sources."
+ ],
+ "CBUS": [
+  "d0dbc96ae5",
+  "Develops gene-edited plant traits for sustainable agriculture and farming practices."
+ ],
+ "AMSS": [
+  "34e6727e5b",
+  "Develops botanical-infused drinks and personal wellness products naturally."
+ ],
+ "TRNR": [
+  "42f44e3535",
+  "Develops and sells specialty fitness equipment and virtual training programs worldwide."
+ ],
+ "LITE": [
+  "5ee9e98db8",
+  "Manufactures optical and photonic products for high capacity networks globally."
+ ],
+ "AVTX": [
+  "950de31f1a",
+  "Develops specialized treatments for rare genetic disorders and inflammatory diseases."
+ ],
+ "TT": [
+  "57f1ffa709",
+  "Manufactures heating, ventilation, and air conditioning systems and solutions."
+ ],
+ "FLUT": [
+  "7df64ac595",
+  "Operates sports betting and gaming services through various online platforms internationally."
+ ],
+ "COF": [
+  "f295c7e379",
+  "Provides various financial products and services to consumers and businesses."
+ ],
+ "GS": [
+  "b82cd7edd2",
+  "Provides financial services and advice to corporations and institutions worldwide."
+ ],
+ "KSCP": [
+  "50fa078d54",
+  "Develops autonomous security robots and data analysis for crime prevention purposes."
+ ],
+ "BRZE": [
+  "5ac042a590",
+  "Delivers personalized messages and insights to help brands understand consumers."
+ ],
+ "LYV": [
+  "33fe579602",
+  "Produces and promotes live music events and manages ticket sales globally."
+ ],
+ "SLN": [
+  "aadf7efc2e",
+  "Develops innovative RNA therapies for various rare and metabolic diseases."
+ ],
+ "SCHW": [
+  "4bb9814544",
+  "Provides financial services and wealth management to individuals and advisors."
+ ],
+ "LRMR": [
+  "bef5fe8975",
+  "Develops therapies for rare genetic diseases using peptide technology platforms."
+ ],
+ "IRON": [
+  "eabc691d32",
+  "Develops therapeutic solutions for serious blood disorders and related diseases."
+ ],
+ "VRNS": [
+  "aa37263779",
+  "Protects sensitive digital information for large organizations across various environments."
+ ],
+ "COHR": [
+  "03983ed672",
+  "Develops and manufactures advanced laser technologies and systems globally."
+ ],
+ "DELL": [
+  "30d84c4d15",
+  "Develops and sells computer systems, storage solutions, and technology services."
+ ],
+ "ONC": [
+  "39fc56ed80",
+  "Develops therapeutic solutions for cancer patients worldwide continuously."
+ ],
+ "KLRA": [
+  "1324e170f8",
+  "Develops therapies for treating obesity and related metabolic conditions medically."
+ ],
+ "WKSP": [
+  "7082d76860",
+  "Manufactures truck bed covers for pickup trucks and distributors."
+ ],
+ "TOMZ": [
+  "a7eb423a48",
+  "Develops disinfection technology to control infectious diseases indoors globally."
+ ],
+ "CTVA": [
+  "723877d294",
+  "Develops seeds and crop protection products for agricultural industries worldwide."
+ ],
+ "INSE": [
+  "6f1e021c12",
+  "Develops gaming technology and content for lottery and betting operators worldwide."
+ ],
+ "VRDN": [
+  "6440320022",
+  "Develops therapies for patients with serious illnesses like thyroid eye disease."
+ ],
+ "DRI": [
+  "ef3dc670b4",
+  "Operates full-service restaurants across the United States and Canada locations."
+ ],
+ "ELUT": [
+  "df53e060d7",
+  "Develops biomatrix products for surgical reconstruction and tissue repair applications."
+ ],
+ "SDST": [
+  "68619280e2",
+  "Develops lithium products for use in battery manufacturing applications nationwide."
+ ],
+ "CSX": [
+  "71b9890d2e",
+  "Transports a wide variety of goods by rail across the country."
+ ],
+ "DNLI": [
+  "84201eb7e8",
+  "Develops treatments for various neurodegenerative diseases and conditions slowly."
+ ],
+ "JSPR": [
+  "18587bc42a",
+  "Develops treatments for diseases driven by mast and stem cells."
+ ],
+ "CNVS": [
+  "7e7798922b",
+  "Streams a wide array of curated entertainment content online globally."
+ ],
+ "VTGN": [
+  "4ab38df05a",
+  "Develops innovative medications for anxiety and central nervous system disorders."
+ ],
+ "PPBT": [
+  "c7c97e281c",
+  "Develops treatments to help cancer patients overcome tumor immune evasion mechanisms."
+ ],
+ "IMNN": [
+  "debe9a8d3e",
+  "Develops DNA-based immunotherapies and vaccines for various cancer treatments."
+ ],
+ "NFLX": [
+  "b4b45d086d",
+  "Streams television shows and movies to members worldwide online."
+ ],
+ "CMPS": [
+  "04e757c2cd",
+  "Develops novel psilocybin therapies for treating mental health conditions effectively."
+ ],
+ "ONT": [
+  "01e67b2af5",
+  "Provides environmental services including air quality assessment and laboratory analysis."
+ ],
+ "CNXU": [
+  "9f7be2c7f7",
+  "Develops regenerative biomaterials for medical fields and aesthetic applications."
+ ],
+ "LTH": [
+  "95fda1fabe",
+  "Operates upscale fitness and wellness centers with various amenities nationwide."
+ ],
+ "SYRE": [
+  "3cb4de0413",
+  "Develops innovative treatments for inflammatory bowel disease and related conditions."
+ ],
+ "NAUT": [
+  "f5f0525e7c",
+  "Develops technology to analyze and understand complex protein compositions."
+ ],
+ "AJG": [
+  "c0629bdb1d",
+  "Provides insurance brokerage and consulting services to various clients globally."
+ ],
+ "BLNK": [
+  "9939459426",
+  "Provides electric vehicle charging equipment and networked charging services nationwide."
+ ],
+ "ACAD": [
+  "840f4141f4",
+  "Develops treatments for central nervous system disorders and diseases."
+ ],
+ "DNTH": [
+  "b642de1a67",
+  "Develops therapies for patients with severe autoimmune diseases and conditions."
+ ],
+ "RNTX": [
+  "c356a943cd",
+  "Develops novel therapeutic solutions for various conditions, notably cancer treatments."
+ ],
+ "SINT": [
+  "a8f3ad8487",
+  "Develops medical devices made from advanced silicon nitride materials products."
+ ],
+ "MRK": [
+  "4ce30caa4b",
+  "Develops medicines and vaccines for humans and animals worldwide continuously."
+ ],
+ "CLDX": [
+  "e4412cce23",
+  "Develops antibody-based treatments for inflammatory conditions and various cancers."
+ ],
+ "MCRB": [
+  "3228241b0b",
+  "Develops microbiome therapies to treat various diseases and infections internally."
+ ],
+ "CHWY": [
+  "b74bfffde8",
+  "Sells pet food and supplies through its online retail platform nationwide."
+ ],
+ "PPSI": [
+  "a31adfe78c",
+  "Designs and manufactures electric power systems and energy equipment solutions."
+ ],
+ "BNTX": [
+  "c060bae86c",
+  "Develops immunotherapies for various cancers and infectious diseases treatments."
+ ],
+ "JNJ": [
+  "6e1e0d8459",
+  "Develops and manufactures medical products and pharmaceutical treatments worldwide."
+ ],
+ "NRIX": [
+  "ed376a5c17",
+  "Develops small molecule therapies for treating cancer and inflammatory diseases."
+ ],
+ "RADX": [
+  "415cbd14c8",
+  "Develops radiopharmaceutical products for diagnostic and therapeutic medical uses."
+ ],
+ "TDUP": [
+  "8c7af71f13",
+  "Operates online marketplaces for buying and selling used women's clothing items."
+ ],
+ "RARE": [
+  "22d38dbc4b",
+  "Develops treatments for rare and ultra-rare genetic medical conditions worldwide."
+ ],
+ "VERA": [
+  "1e96da76af",
+  "Develops treatments for significant immunological disorders and infections in patients."
+ ],
+ "TOST": [
+  "c07ee74a28",
+  "Provides technology solutions for restaurants to manage operations efficiently."
+ ],
+ "RL": [
+  "1f4d75bce0",
+  "Creates premium clothing and lifestyle products for men and women globally."
+ ],
+ "ALAR": [
+  "9b6347be67",
+  "Provides secure and anonymous internet access solutions for enterprises and consumers."
+ ],
+ "LOOP": [
+  "9cc2ec7e9d",
+  "Recycles discarded plastics into raw materials for manufacturing new products."
+ ],
+ "OSTX": [
+  "b49681ba96",
+  "Develops treatments for osteosarcoma and other solid tumors in patients."
+ ],
+ "CATX": [
+  "6c8c623117",
+  "Develops and manufactures radiopharmaceutical products to treat various cancers globally."
+ ],
+ "PLX": [
+  "0fa0a27f59",
+  "Develops therapeutic proteins to treat various genetic and rare diseases."
+ ],
+ "ADCT": [
+  "b46f6680dd",
+  "Develops antibody-drug conjugates for treating various types of cancer tumors."
+ ],
+ "REAX": [
+  "de145291af",
+  "Operates a technology-driven real estate brokerage with agent networks nationwide."
+ ],
+ "CELH": [
+  "b5a5492998",
+  "Develops and distributes functional beverages and nutritional supplements globally."
+ ],
+ "ARMP": [
+  "ae426ffc86",
+  "Develops bacteriophage therapeutics to combat antibiotic resistant infections globally."
+ ],
+ "RTX": [
+  "e4c7e3a1fb",
+  "Develops advanced systems for aerospace and defense industries globally."
+ ],
+ "GLSI": [
+  "886c7e464a",
+  "Develops innovative cancer immunotherapies for breast cancer and other malignancies."
+ ],
+ "ACIU": [
+  "d0bde4502b",
+  "Develops therapeutic agents and diagnostic tools for neurodegenerative diseases treatment."
+ ],
+ "SKYE": [
+  "863f7a450c",
+  "Develops molecules to treat obesity and metabolic diseases internally."
+ ],
+ "IRD": [
+  "b2b0669701",
+  "Develops innovative therapies for refractive and retinal eye disorders treatment."
+ ],
+ "KBSX": [
+  "290ac3706f",
+  "Manufactures steel golf shafts for equipment makers and distributors worldwide."
+ ],
+ "CING": [
+  "0a36a62019",
+  "Develops therapeutic treatments for attention deficit and anxiety disorders."
+ ],
+ "CMMB": [
+  "a8781b02ec",
+  "Develops treatments for inflammatory and fibrotic medical conditions and diseases."
+ ],
+ "PSQH": [
+  "6f47ce3c86",
+  "Connects consumers with businesses sharing similar values and interests online."
+ ],
+ "SNTI": [
+  "b73b6e79df",
+  "Develops gene therapies that reprogram cells to fight various cancers precisely."
+ ],
+ "LGVN": [
+  "d8fd3302c0",
+  "Develops cell-based therapies to treat age-related and life-threatening conditions."
+ ],
+ "BZAI": [
+  "2a873f8440",
+  "Develops artificial intelligence computing solutions for various edge applications."
+ ],
+ "TNGX": [
+  "ef36b1f47e",
+  "Develops innovative cancer treatments using synthetic lethal therapies and inhibitors."
+ ],
+ "TJX": [
+  "09992abd60",
+  "Operates discount retail stores selling clothing and household decor items."
+ ],
+ "RGEN": [
+  "6ebee6832a",
+  "Develops technologies and systems for biological drug production processes globally."
+ ],
+ "CGON": [
+  "9e23031934",
+  "Develops immunotherapies for treating various types of bladder cancer patients."
+ ],
+ "MGNI": [
+  "63df0ba235",
+  "Manages a global platform for buying and selling digital advertising space."
+ ],
+ "WWR": [
+  "8c0d2691fc",
+  "Develops natural graphite materials for battery production in the United States."
+ ],
+ "ZETA": [
+  "31654ebab6",
+  "Empowers enterprises with advanced consumer intelligence and automated marketing software."
+ ],
+ "ET": [
+  "60ce05378c",
+  "Operates extensive networks of natural gas pipelines and storage facilities nationwide."
+ ],
+ "PODD": [
+  "7471329dfc",
+  "Develops insulin delivery systems for people with insulin-dependent diabetes internationally."
+ ],
+ "KKR": [
+  "aef5054451",
+  "Invests in various industries and companies through private equity strategies."
+ ],
+ "SEV": [
+  "b3ad59ec96",
+  "Develops highly efficient solar powered electric vehicles with integrated panels."
+ ],
+ "SQNS": [
+  "aa5768dbfc",
+  "Develops cellular communication solutions for internet of things devices."
+ ],
+ "SERV": [
+  "5612645a41",
+  "Develops autonomous robots that deliver food to people in public spaces."
+ ],
+ "NVT": [
+  "32b71d6f43",
+  "Manufactures equipment that protects and connects electrical systems worldwide safely."
+ ],
+ "FEAM": [
+  "0222562663",
+  "Develops mineral assets including borates and lithium in Australia and America."
+ ],
+ "LUNR": [
+  "dce1371ab3",
+  "Develops products and services for exploring the Moon and other celestial bodies."
+ ],
+ "PNFP": [
+  "382b8afad6",
+  "Provides banking and financial services to individuals and businesses nationwide."
+ ],
+ "PNC": [
+  "d094fbf715",
+  "Provides financial services to individuals, businesses, and institutions nationwide."
+ ],
+ "FTI": [
+  "09ffde6c16",
+  "Delivers technology and services for oil and gas production worldwide."
+ ],
+ "CGEM": [
+  "0f47da54ca",
+  "Develops therapies for autoimmune diseases and various types of cancer treatments."
+ ],
+ "VOD": [
+  "04608c3346",
+  "Provides mobile and fixed telecommunication services to various industries globally."
+ ],
+ "NAKA": [
+  "5bb471bf42",
+  "Develops infrastructure for Bitcoin and other digital asset capital markets."
+ ],
+ "ENTX": [
+  "27531da8bd",
+  "Develops oral medications for treating various medical conditions and diseases."
+ ],
+ "XEL": [
+  "0b9755be93",
+  "Generates and delivers electricity and natural gas to customers nationwide."
+ ],
+ "MPWR": [
+  "aa6e23645c",
+  "Develops advanced semiconductor components for power management solutions globally."
+ ],
+ "SMSI": [
+  "4025d442f9",
+  "Develops software solutions for managing mobile devices and digital activities securely."
+ ],
+ "TYL": [
+  "137ac042a2",
+  "Provides software solutions for managing public sector operations and services."
+ ],
+ "QTTB": [
+  "62094ec09c",
+  "Develops biologic therapies to treat autoimmune and inflammatory disorders."
+ ],
+ "EFX": [
+  "c1dd4cc08d",
+  "Provides personal and business credit information and verification services globally."
+ ],
+ "BTSG": [
+  "bfa499081c",
+  "Provides healthcare services directly to patients in their homes and communities."
+ ],
+ "KNX": [
+  "37a5449bc4",
+  "Operates a network of trucks and logistics services across North America."
+ ],
+ "NRSN": [
+  "3b83ccc888",
+  "Develops innovative therapies for severe neurodegenerative medical conditions and diseases."
+ ],
+ "MNOV": [
+  "6055738745",
+  "Develops innovative therapies for severe illnesses with insufficient treatments available."
+ ],
+ "QSI": [
+  "3e4298ac00",
+  "Develops advanced platforms for detecting individual molecules in life sciences applications."
+ ],
+ "FPS": [
+  "977367f93e",
+  "Manufactures electrical power distribution systems for data centers and industries."
+ ],
+ "VFS": [
+  "bd36bf7a82",
+  "Manufactures electric vehicles, scooters, and buses for global transportation markets."
+ ],
+ "RBLX": [
+  "ac2f158ff7",
+  "Develops and operates a digital entertainment platform for users worldwide."
+ ],
+ "NBIS": [
+  "7a72eb1961",
+  "Develops infrastructure and tools for the global artificial intelligence industry."
+ ],
+ "MCD": [
+  "49e6a94548",
+  "Serves classic fast food items like burgers and fries worldwide daily."
+ ],
+ "ONDS": [
+  "dbd6f0ce74",
+  "Develops private wireless and drone solutions for critical infrastructure sectors."
+ ],
+ "MRNA": [
+  "422573e1fb",
+  "Develops messenger RNA based therapies and preventive medicines globally."
+ ],
+ "CAT": [
+  "c92901671c",
+  "Manufactures heavy equipment for construction and mining industries worldwide."
+ ],
+ "MANE": [
+  "f3854536bb",
+  "Develops therapeutic treatments for various skin and cosmetic disorders."
+ ],
+ "NXTC": [
+  "79ded667df",
+  "Develops innovative immunotherapies to combat cancer and immune-related conditions."
+ ],
+ "STEM": [
+  "6f8138ab51",
+  "Provides intelligent energy storage systems and services to various businesses internationally."
+ ],
+ "INV": [
+  "40202ee305",
+  "Develops sustainable technology solutions from multinational corporations' intellectual property."
+ ],
+ "RPID": [
+  "c4c0170720",
+  "Develops automated systems for detecting microbial contaminants in products."
+ ],
+ "SST": [
+  "71f1d44c2e",
+  "Provides customer acquisition services through various online platforms internationally."
+ ],
+ "ACH": [
+  "d2793caba9",
+  "Provides medical supplies and services to healthcare providers and patients globally."
+ ],
+ "GUTS": [
+  "4345f5fc41",
+  "Develops therapies to treat type 2 diabetes and related metabolic disorders."
+ ],
+ "KYMR": [
+  "797a8bcd64",
+  "Develops small molecule treatments that selectively eliminate disease-causing proteins internally."
+ ],
+ "PMVP": [
+  "36288d2220",
+  "Develops therapies to target and correct cancer-causing genetic mutations."
+ ]
+}

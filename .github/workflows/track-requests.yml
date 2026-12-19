@@ -106,6 +106,18 @@ jobs:
           SKIP_CHECKS: '^(?!ci/test-(ai-scale|payload-files|pe-files)\.mjs$|src/fmtPx\.check\.ts$)'
         run: npm test
 
+      # One-line TL;DR for just these (ci/company-tldr.mjs). Optional: none = the modal shows the
+      # two-line description until site.yml's TL;DR step writes one.
+      - name: Write company TL;DRs
+        if: steps.fetch.outputs.tickers != ''
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          ONLY: ${{ steps.fetch.outputs.tickers }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: node ci/company-tldr.mjs
+
       - name: Upload to RTDB trackedRows
         if: steps.fetch.outputs.tickers != ''
         env:

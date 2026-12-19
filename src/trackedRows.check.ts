@@ -30,7 +30,7 @@ const entry = (r: unknown, more: Record<string, unknown> = {}) => ({ row: JSON.s
 
 const tracked = parseTracked(
   {
-    BRK_B: entry(row("BRK.B"), { forecast: '[{"pt":1}]', pe: '{"asOf":"d","pts":[]}' }),
+    BRK_B: entry(row("BRK.B"), { forecast: '[{"pt":1}]', pe: '{"asOf":"d","pts":[]}', tldr: "Makes things." }),
     AAPL: entry(row("AAPL", { ss: 1 })), // bundled → skipped
     BAD: { row: "{" }, // unparseable
     OTHER: entry(row("NVDA")), // names another ticker
@@ -42,6 +42,7 @@ eq("keys", [...tracked.keys()], ["BRK.B"]);
 eq("nulls kept", tracked.get("BRK.B")!.row.ss, null);
 eq("forecast parsed", tracked.get("BRK.B")!.forecast, [{ pt: 1 }]);
 eq("missing payload is null", tracked.get("BRK.B")!.bullbear, null);
+eq("tldr kept", tracked.get("BRK.B")!.tldr, "Makes things.");
 eq("pe parsed", tracked.get("BRK.B")!.pe, { asOf: "d", pts: [] });
 
 const merged = mergeTracked(bundle, tracked);

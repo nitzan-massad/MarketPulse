@@ -12,6 +12,7 @@ export interface TrackedStock {
   forecast: unknown;
   bullbear: unknown;
   pe: unknown;
+  tldr: string | null;
 }
 
 const parse = (v: unknown): unknown => {
@@ -33,7 +34,7 @@ export function parseTracked(raw: unknown, bundled: ReadonlySet<string>): Map<st
     const t = k.replace(/_/g, ".");
     const row = parse(e?.row) as Stock | null;
     if (!row || typeof row !== "object" || row.t !== t || bundled.has(t)) continue;
-    out.set(t, { row, forecast: parse(e!.forecast), bullbear: parse(e!.bullbear), pe: parse(e!.pe) });
+    out.set(t, { row, forecast: parse(e!.forecast), bullbear: parse(e!.bullbear), pe: parse(e!.pe), tldr: typeof e!.tldr === "string" ? e!.tldr : null });
   }
   return out;
 }

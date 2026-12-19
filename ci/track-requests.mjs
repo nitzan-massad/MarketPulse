@@ -90,6 +90,8 @@ export const trackedEntry = (row, files, trackedAt, asOf) => ({
   forecast: files.forecast ?? null,
   bullbear: files.bullbear ?? null,
   pe: files.pe ?? null,
+  // the modal's one-line TL;DR (plain text). Not folded: site.yml's TL;DR step writes it again.
+  tldr: files.tldr ?? null,
   trackedAt,
   asOf,
 });
@@ -333,6 +335,7 @@ async function main(mode) {
   }
   if (mode === "upload") {
     const stocks = readJson(STOCKS, []);
+    const tldrs = readJson("src/data/company-tldrs.json", {});
     const asOf = new Date().toISOString();
     const ms = Date.parse(asOf);
     const patch = {};
@@ -340,6 +343,7 @@ async function main(mode) {
       const row = stocks.find((r) => r.t === t);
       if (!row) { console.log(`  ${t}: no row on disk, not uploaded`); continue; }
       const files = Object.fromEntries(Object.entries(PAYLOAD_DIRS).map(([kind, dir]) => [kind, readText(`public/${dir}/${t}.json`)]));
+      files.tldr = tldrs[t]?.[1];
       const entry = trackedEntry(row, files, tracked[t] || asOf, asOf);
       // one multi-path PATCH at the root: sets just these two children, never the parents
       patch[`trackedRows/${tickerToKey(t)}`] = entry;

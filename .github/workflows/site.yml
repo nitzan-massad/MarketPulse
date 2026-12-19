@@ -34,10 +34,10 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     # a blocked run used to retry to GitHub's 6h job limit; the longest healthy run is ~2h.
-    # Every continue-on-error step has its own timeout-minutes, and this covers their sum (228) plus
+    # Every continue-on-error step has its own timeout-minutes, and this covers their sum (238) plus
     # a margin for the uncapped steps, so a hang in any scrape step can never kill the job before
     # "Commit refreshed data". ci/test-workflow-dry-run.mjs enforces that sum.
-    timeout-minutes: 245
+    timeout-minutes: 255
     # Upstream endpoints + payload key names for the scrapers (ci/source.mjs); kept out of the repo.
     env:
       SRC_BASE: ${{ secrets.SRC_BASE }}
@@ -266,6 +266,17 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: node ci/classify-themes.mjs
+
+      # One-line TL;DR per company for the stock modal's About section (ci/company-tldr.mjs).
+      # Same model, after the post and themes; new arrivals cost 0-5 calls, a backfill is capped at 50 a run.
+      - name: Write company TL;DRs
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: node ci/company-tldr.mjs
 
       # THE DATA GATE — the one that actually protects what ships. Everything above this
       # point is `continue-on-error`, and the pre-scrape `npm test` could only vet the
