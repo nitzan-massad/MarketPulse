@@ -1,5 +1,34 @@
 [
   {
+    "id": "LUNR-2026-12-19T09:48:18.772Z",
+    "ts": "2026-12-19T09:48:18.772Z",
+    "kind": "movement",
+    "ticker": "LUNR",
+    "name": "Intuitive Machines",
+    "sector": "Industrials",
+    "text": "~124% upside, down from 159% today.",
+    "score": 38,
+    "reasons": [
+      "6 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 158.8,
+      "upsideTo": 124.1,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "StrongBuy",
+      "price": 10.82,
+      "priceTarget": 24.25,
+      "analysts": 9,
+      "sector": "Industrials"
+    },
+    "descriptor": "Space Exploration Systems",
+    "image": "LUNR-2026-12-19T09-48-18-772Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "ANT-2026-12-19T01:04:14.969Z",
     "ts": "2026-12-19T01:04:14.969Z",
     "kind": "newcomer",
@@ -5412,33 +5441,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-09-30T23-28-17-069Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "ALLY-2026-09-30T19:56:05.427Z",
-    "ts": "2026-09-30T19:56:05.427Z",
-    "kind": "movement",
-    "ticker": "ALLY",
-    "name": "Ally Financial",
-    "sector": "Financial",
-    "text": "~44% upside, consensus upgraded to StrongBuy.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "upsideFrom": 39.1,
-      "upsideTo": 43.8,
-      "consensusFrom": "Buy",
-      "consensusTo": "StrongBuy",
-      "price": 37.81,
-      "priceTarget": 54.38,
-      "analysts": 15,
-      "sector": "Financial"
-    },
-    "descriptor": "Auto Finance Provider",
-    "image": "ALLY-2026-09-30T19-56-05-427Z.jpg",
     "imageSource": "flux"
   }
 ]
