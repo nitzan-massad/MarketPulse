@@ -1,5 +1,33 @@
 [
   {
+    "id": "VKTX-2026-12-19T15:34:58.659Z",
+    "ts": "2026-12-19T15:34:58.659Z",
+    "kind": "surprise",
+    "ticker": "VKTX",
+    "name": "Viking Therapeutics",
+    "sector": "Healthcare",
+    "text": "~164% upside, 9 analysts, dwarfs sector's 24%.",
+    "score": 30,
+    "reasons": [
+      "6 digits of concrete detail",
+      "length in band",
+      "VKTX appeared in a recent post",
+      "duplicate of a recent post (38% word overlap)"
+    ],
+    "facts": {
+      "upside": 164.2,
+      "price": 38.78,
+      "priceTarget": 102.44,
+      "consensus": "StrongBuy",
+      "analysts": 9,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 23.8
+    },
+    "descriptor": "Metabolic Therapy Developer",
+    "image": "VKTX-2026-12-19T15-34-58-659Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "LUNR-2026-12-19T09:48:18.772Z",
     "ts": "2026-12-19T09:48:18.772Z",
     "kind": "movement",
@@ -5414,33 +5442,6 @@
     },
     "descriptor": "Less Lethal Weapons",
     "image": "AXON-2026-10-01T03-26-24-199Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-09-30T23:28:17.069Z",
-    "ts": "2026-09-30T23:28:17.069Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~179% upside, far above sector's 37%.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 178.5,
-      "price": 13.75,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 37.1
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-09-30T23-28-17-069Z.jpg",
     "imageSource": "flux"
   }
 ]
