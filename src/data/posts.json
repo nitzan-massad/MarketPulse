@@ -1,5 +1,33 @@
 [
   {
+    "id": "DASH-2026-12-19T19:40:47.425Z",
+    "ts": "2026-12-19T19:40:47.425Z",
+    "kind": "contrarian",
+    "ticker": "DASH",
+    "name": "DoorDash",
+    "sector": "ConsumerCyclical",
+    "text": "42% upside, analysts bullish, AI neutral.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "DASH appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 69,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 42.6,
+      "price": 171.67,
+      "analysts": 20,
+      "bullish": "ai"
+    },
+    "descriptor": "Food Delivery Service",
+    "image": "DASH-2026-12-19T19-40-47-425Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VKTX-2026-12-19T15:34:58.659Z",
     "ts": "2026-12-19T15:34:58.659Z",
     "kind": "surprise",
@@ -5413,35 +5441,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-01T11-25-56-889Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "AXON-2026-10-01T03:26:24.199Z",
-    "ts": "2026-10-01T03:26:24.199Z",
-    "kind": "record",
-    "ticker": "AXON",
-    "name": "Axon Enterprise",
-    "sector": "Industrials",
-    "text": "75% upside, highest in 30 days, from 25%.",
-    "score": 38,
-    "reasons": [
-      "6 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (43% word overlap)"
-    ],
-    "facts": {
-      "upside": 74.8,
-      "windowLow": 24.8,
-      "windowHigh": 74.8,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 419.58,
-      "priceTarget": 733.33,
-      "analysts": 12,
-      "sectorMedianUpside": 41.1
-    },
-    "descriptor": "Less Lethal Weapons",
-    "image": "AXON-2026-10-01T03-26-24-199Z.jpg",
     "imageSource": "flux"
   }
 ]

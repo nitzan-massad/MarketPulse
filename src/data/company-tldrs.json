@@ -524,7 +524,7 @@
   "Develops software, digital services, and computing devices for various users worldwide."
  ],
  "ANT": [
-  "64135b599e",
+  "d9426e56f3",
   "Develops advanced artificial intelligence systems and applications for various users."
  ],
  "PANW": [
@@ -1420,8 +1420,8 @@
   "Operates hospitals and healthcare facilities providing medical services and treatments."
  ],
  "CIFR": [
-  "922729cfc3",
-  "Develops and operates systems for mining the Bitcoin cryptocurrency."
+  "95783dd2ab",
+  "Develops and operates large data centers for computing and bitcoin mining."
  ],
  "CRM": [
   "355f4ccb3f",
@@ -2358,5 +2358,29 @@
  "PMVP": [
   "36288d2220",
   "Develops therapies to target and correct cancer-causing genetic mutations."
+ ],
+ "JAGU": [
+  "8ebd7811fa",
+  "Explores and develops mineral properties primarily for uranium deposits discovery."
+ ],
+ "NUCL": [
+  "2f74c21006",
+  "Develops mineral resources and engineers modular nuclear reactors for electricity supply."
+ ],
+ "WFC": [
+  "6a194a2585",
+  "Provides banking and financial services to consumers and businesses internationally."
+ ],
+ "W": [
+  "708f3e6b87",
+  "Sells home goods and furniture through various online retail platforms internationally."
+ ],
+ "SUIG": [
+  "e76cc127aa",
+  "Invests in and advises public and private companies to fund operations."
+ ],
+ "GKOS": [
+  "d4e1596336",
+  "Develops medical devices to treat glaucoma and other eye disorders effectively."
  ]
 }
