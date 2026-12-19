@@ -43,6 +43,7 @@
 import { createSign } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { hashOf } from "./classify-themes.mjs";
 import { mergeRow, rowFromOutlook } from "./keep.mjs";
 import { makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { getPayload } from "./upstream.mjs";
@@ -63,6 +64,7 @@ export function rtdbUrl(path, base = DB) {
 }
 const PINNED = "src/data/pinned.json";
 const TRACKED = "src/data/tracked.json";
+const TLDRS = "src/data/company-tldrs.json";
 const KEEPALIVE = "src/data/keepalive.json";
 const STOCKS = "src/data/stocks.json";
 const SEEN = "src/data/seen.json";
@@ -90,7 +92,7 @@ export const trackedEntry = (row, files, trackedAt, asOf) => ({
   forecast: files.forecast ?? null,
   bullbear: files.bullbear ?? null,
   pe: files.pe ?? null,
-  // the modal's one-line TL;DR (plain text). Not folded: site.yml's TL;DR step writes it again.
+  // the modal's one-line TL;DR (plain text); the fold stores it in company-tldrs.json
   tldr: files.tldr ?? null,
   trackedAt,
   asOf,
@@ -104,8 +106,8 @@ const PAYLOAD_DIRS = { forecast: "forecasts", bullbear: "bullbear", pe: "pe" };
  *  overwrites its files: those are orphans from an earlier tenure, older than the lite run's. Sidecars are stamped like the scrapers:
  *  forecasts/_asOf.json[T] = ISO, pe/_asOf.json[T] = { a, ok:true }; bullbear carries its asOf in
  *  the file itself. Returns the new state, the files to write and the {KEY: asOf} folded. */
-export function planFold(rows, { stocks, tracked, seen, fcAsOf, peIndex, has, peCache = {}, hasCache = () => false }) {
-  const out = { stocks: [...stocks], tracked: { ...tracked }, seen: { ...seen }, fcAsOf: { ...fcAsOf }, peIndex: { ...peIndex }, files: [], folded: {} };
+export function planFold(rows, { stocks, tracked, seen, fcAsOf, peIndex, has, peCache = {}, hasCache = () => false, tldrs = {} }) {
+  const out = { stocks: [...stocks], tracked: { ...tracked }, seen: { ...seen }, fcAsOf: { ...fcAsOf }, peIndex: { ...peIndex }, tldrs: { ...tldrs }, files: [], folded: {} };
   const have = new Set(stocks.map((r) => r.t));
   for (const [k, e] of Object.entries(rows || {})) {
     const t = keyToTicker(k);
@@ -119,6 +121,8 @@ export function planFold(rows, { stocks, tracked, seen, fcAsOf, peIndex, has, pe
       out.seen[t] ??= seenFor(row, e.asOf);
     }
     if (e.trackedAt && !((out.tracked[t] || "") >= e.trackedAt)) out.tracked[t] = e.trackedAt;
+    // the lite run's TL;DR, keyed to the row it was written for, so site.yml doesn't ask again
+    if (fresh && typeof e.tldr === "string") out.tldrs[t] = [hashOf(row), e.tldr];
     for (const [kind, dir] of Object.entries(PAYLOAD_DIRS)) {
       if (typeof e[kind] !== "string" || (!fresh && has(dir, t))) continue;
       out.files.push([`public/${dir}/${t}.json`, e[kind]]);
@@ -299,6 +303,7 @@ async function main(mode) {
       fcAsOf: readJson(FC_ASOF, {}), peIndex: readJson(PE_INDEX, {}),
       has: (dir, t) => existsSync(`public/${dir}/${t}.json`),
       peCache, hasCache: (t) => existsSync(`ci/cache/pe/${t}.json`),
+      tldrs: readJson(TLDRS, {}),
     });
     const n = Object.keys(f.folded).length;
     if (n) {
@@ -308,6 +313,7 @@ async function main(mode) {
       writeFileSync(STOCKS, JSON.stringify(f.stocks));
       writeFileSync(SEEN, JSON.stringify(f.seen));
       writeFileSync(TRACKED, JSON.stringify(f.tracked) + "\n");
+      writeFileSync(TLDRS, JSON.stringify(f.tldrs, null, 1) + "\n");
       writeFileSync(FC_ASOF, JSON.stringify(f.fcAsOf, null, 1));
       writeFileSync(PE_INDEX, JSON.stringify(Object.fromEntries(Object.entries(f.peIndex).sort())) + "\n");
     }
@@ -335,7 +341,7 @@ async function main(mode) {
   }
   if (mode === "upload") {
     const stocks = readJson(STOCKS, []);
-    const tldrs = readJson("src/data/company-tldrs.json", {});
+    const tldrs = readJson(TLDRS, {});
     const asOf = new Date().toISOString();
     const ms = Date.parse(asOf);
     const patch = {};

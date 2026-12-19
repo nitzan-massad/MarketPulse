@@ -27,12 +27,13 @@ const B = { t: "BBB", n: "Beta", desc: "" };
 assert.deepEqual(needsTldr([A, B], {}).map((s) => s.t), ["AAA"]);
 assert.deepEqual(needsTldr([A], { AAA: [hashOf(A), "x"] }), []);
 assert.deepEqual(needsTldr([{ ...A, n: "Alpha Corp" }], { AAA: [hashOf(A), "x"] }).map((s) => s.t), ["AAA"]);
+assert.deepEqual(needsTldr([A], { AAA: [hashOf(A), null] }), []); // a stored reject isn't asked again
 
 // the committed file keeps the shape the app reads: { T: [hash, line] }, every line still valid
 const file = "src/data/company-tldrs.json";
 if (existsSync(file)) {
   for (const [t, v] of Object.entries(JSON.parse(readFileSync(file, "utf8")))) {
-    assert.ok(Array.isArray(v) && typeof v[0] === "string" && sanitizeTldr(v[1]) === v[1], `${t}: bad entry`);
+    assert.ok(Array.isArray(v) && typeof v[0] === "string" && (v[1] === null || sanitizeTldr(v[1]) === v[1]), `${t}: bad entry`);
   }
 }
 console.log("company-tldr: ok");

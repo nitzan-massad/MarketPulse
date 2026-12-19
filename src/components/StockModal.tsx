@@ -5,7 +5,7 @@ import { easternNow, type EasternNow, fmtMin, marketOpen, nearestIndex, sessionS
 import { fetchForecasts, peekForecasts, type Forecast } from "../forecasts";
 import { trackedPayload, useTrackedRev } from "../stocks";
 import sectorPe from "../data/sectors.json";
-import tldrs from "../data/company-tldrs.json";
+import tldrsUrl from "../data/company-tldrs.json?url";
 import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
 import Info from "./Info";
 import { reviewKey, unmark } from "../reviewAlerts";
@@ -53,8 +53,14 @@ function openLocal(): string {
   return new Date(o.getTime() + (now.getTime() - et.getTime())).toLocaleTimeString(DATE_LOCALE, { hour: "numeric", minute: "2-digit" });
 }
 
-// One-line "what it does" per ticker, written by ci/company-tldr.mjs: { T: [hash, line] }.
-const TLDR = tldrs as Record<string, string[]>;
+// One-line "what it does" per ticker, written by ci/company-tldr.mjs: { T: [hash, line|null] }.
+// ?url + fetch, not a JSON import: a new line then doesn't make every user re-download this chunk.
+// ponytail: fetched once when this chunk loads, no retry: a miss just shows the 2-line preview.
+let TLDR: Record<string, [string, string | null]> = {};
+const tldrsIn = fetch(tldrsUrl)
+  .then((r) => (r.ok ? r.json() : {}))
+  .catch(() => ({}))
+  .then((j) => void (TLDR = j));
 
 // The stock window's sections, in page order, for the sticky menu.
 const SECTIONS = [
@@ -673,6 +679,8 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   // this ticker's "Get analyst data" (internally: track request) entry: changes when CI publishes it, re-running the loads below
   const trackedRev = useTrackedRev(stock.t);
   // bundled TL;DR, else the lite run's (a tracked stock not folded yet)
+  const [, setTldrsIn] = useState(false);
+  useEffect(() => void tldrsIn.then(() => setTldrsIn(true)), []);
   const tldr = TLDR[stock.t]?.[1] ?? trackedRev?.tldr;
   const [seed] = useState(() => instantQuoteMetric(stock.t)); // no wait when the page holds its quote
   const [quote, setQuote] = useState<Quote | null>(seed?.quote ?? null);
@@ -1793,6 +1801,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               <div className="mkm-abouthdr">About {name}</div>
               {tldr && <p className="mkm-tldr">{tldr}</p>}
               <p
+                id={`mkm-desc-${stock.t}`}
                 hidden={!descOpen && !!tldr}
                 className={`mkm-desc ${descOpen || tldr ? "" : "mkm-clamp2"}`}
                 title={descOpen ? "Collapse" : "Expand"}
@@ -1804,6 +1813,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 type="button"
                 className="mkm-more"
                 aria-expanded={descOpen}
+                aria-controls={`mkm-desc-${stock.t}`}
                 onClick={() => setDescOpen((v) => !v)}
               >
                 {descOpen ? "Show less" : "Show more"}

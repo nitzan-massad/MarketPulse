@@ -66,8 +66,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     calls++;
     const [text] = await ask({ system: SYSTEM, prompt: promptFor(s), temperature: 0 });
     const line = sanitizeTldr(text);
-    if (line) saved[s.t] = [hashOf(s), line];
-    else console.log(`tldr: ${s.t} rejected ${JSON.stringify(text)} — asked again next run`);
+    // a reject is stored as null: temperature 0 would give the same reply every run, so it is only
+    // asked again when the name or description changes. Either way the old line goes.
+    saved[s.t] = [hashOf(s), line];
+    if (!line) console.log(`tldr: ${s.t} rejected ${JSON.stringify(text)} — asked again when its description changes`);
   }
   // ponytail: rows that left the snapshot are kept (tiny), so a ticker that comes back costs nothing.
   writeFileSync(OUT, JSON.stringify(saved, null, 1) + "\n");

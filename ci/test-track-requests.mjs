@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fetchRows, planFail, planFetch, planFold, planKeepalive, planMarks, planTracks, planUnrequest, rtdbUrl, seenFor, trackedEntry } from "./track-requests.mjs";
+import { hashOf } from "./classify-themes.mjs";
 
 const req = (ts, tracked = false) => ({ uid: "u", ts, tracked });
 const iso = (ms) => new Date(ms).toISOString();
@@ -99,6 +100,10 @@ assert.deepEqual([junk.stocks.length, junk.folded], [1, {}]);
 assert.deepEqual(planFold(null, base).folded, {});
 assert.equal(trackedEntry({ t: "X" }, { tldr: "Makes things." }, T0, AS).tldr, "Makes things.");
 assert.equal(trackedEntry({ t: "X" }, {}, T0, AS).tldr, null);
+// the fold keeps the lite run's TL;DR for a new row, keyed to that row's hash
+const tl = planFold({ X: trackedEntry({ t: "X", n: "Xco", desc: "d" }, { tldr: "Makes things." }, T0, AS) }, base).tldrs;
+assert.deepEqual(tl, { X: [hashOf({ t: "X", n: "Xco", desc: "d" }), "Makes things."] });
+assert.deepEqual(planFold({ BRK_B: entry }, base).tldrs, {}); // no line, nothing stored
 
 console.log("track-requests: ok");
 
