@@ -1,52 +1,5 @@
 [
   {
-    "ts": "2026-10-15T19:36:39.383Z",
-    "date": "2026-10-15",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 35,
-      "descriptor": 0,
-      "image": 0
-    },
-    "measuredNeurons": 1464.91,
-    "estimatedNeurons": 0,
-    "totalNeurons": 1464.91,
-    "publishedCount": 1,
-    "stageMs": {
-      "writer": 32396,
-      "descriptor": 0,
-      "image": 1491,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 35,
-      "used": 2,
-      "outscored": 1,
-      "rejected": 32
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 32
-    },
-    "hookOutcomes": {
-      "record": {
-        "attempted": 2,
-        "published": 0
-      },
-      "newcomer": {
-        "attempted": 2,
-        "published": 0
-      },
-      "contrarian": {
-        "attempted": 2,
-        "published": 0
-      },
-      "surprise": {
-        "attempted": 1,
-        "published": 1
-      }
-    }
-  },
-  {
     "ts": "2026-10-15T23:11:24.660Z",
     "date": "2026-10-15",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9506,6 +9459,58 @@
     "rejectionReasons": {
       "duplicate of a recent post": 43,
       "fabricated number": 2
+    },
+    "hookOutcomes": {
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "steady": {
+        "attempted": 2,
+        "published": 0
+      },
+      "surprise": {
+        "attempted": 2,
+        "published": 0
+      },
+      "newcomer": {
+        "attempted": 2,
+        "published": 0
+      },
+      "contrarian": {
+        "attempted": 2,
+        "published": 0
+      }
+    }
+  },
+  {
+    "ts": "2026-12-20T19:52:55.831Z",
+    "date": "2026-12-20",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 45,
+      "descriptor": 0,
+      "image": 0
+    },
+    "measuredNeurons": 1835.75,
+    "estimatedNeurons": 0,
+    "totalNeurons": 1835.75,
+    "publishedCount": 0,
+    "stageMs": {
+      "writer": 8445,
+      "descriptor": 0,
+      "image": 0,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 45,
+      "used": 0,
+      "outscored": 0,
+      "rejected": 45
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 44,
+      "fabricated number": 1
     },
     "hookOutcomes": {
       "list": {

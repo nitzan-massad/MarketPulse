@@ -1560,8 +1560,8 @@
   "Develops robotic systems for deploying small arms and maintaining infrastructure."
  ],
  "NGEN": [
-  "c866c8a65d",
-  "Develops treatments to repair and protect the nervous system naturally."
+  "539dffe538",
+  "Develops innovative therapies for neurological conditions involving nerve damage."
  ],
  "DKNG": [
   "569cd5b8da",
@@ -2382,5 +2382,9 @@
  "GKOS": [
   "d4e1596336",
   "Develops medical devices to treat glaucoma and other eye disorders effectively."
+ ],
+ "FCX": [
+  "7e78ec32f0",
+  "Extracts valuable metals and minerals from global mining operations."
  ]
 }
