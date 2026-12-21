@@ -3301,3 +3301,81 @@ table.bt{table-layout:auto}
 .tour-x{position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:8px; background:none; color:#8A95A8; font-size:13px}
 .tour-x:hover{background:#F1F4F9}
 @media(prefers-reduced-motion:reduce){.tour-spot, .tour-card, .tour-dots i{transition:none; animation:none}}
+/* Best picks as cards: one side-scrolling strip of rounded cards per test group */
+.bc-grp{margin:0 0 18px}
+.bc-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.bc-toggle{all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:6px 12px; border-radius:12px; cursor:pointer; font-size:14px; font-weight:700}
+.bc-toggle:focus-visible{outline:2px solid #1E3A6E; outline-offset:2px}
+.bc-grp.all .bc-toggle{background:#E9F6EE; color:#13663A}
+.bc-grp.two .bc-toggle{background:#EEF3FC; color:#1E3A6E}
+.bc-grp.one .bc-toggle{background:#F2F4F7; color:#46536A}
+.bc-gn{font-size:12px; font-weight:700; min-width:22px; height:20px; padding:0 6px; border-radius:99px; display:inline-grid; place-items:center; background:rgba(255,255,255,.75)}
+.bc-toggle .bp-dots i{width:8px; height:8px}
+.bc-arrows{margin-left:auto; display:flex; gap:6px}
+.bc-arrows button{width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); display:grid; place-items:center; cursor:pointer; box-shadow:0 1px 3px rgba(15,32,64,.08)}
+.bc-arrows button:hover{background:var(--panel-2)}
+.bc-arrows button:focus-visible{outline:2px solid #1E3A6E; outline-offset:2px}
+.bc-strip{display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 16px; margin:0 -2px; scrollbar-width:thin; overscroll-behavior-x:contain}
+.bc-strip > *{min-width:0}
+.bc-card{flex:0 0 236px; scroll-snap-align:start; display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:18px; background:var(--panel); border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(15,32,64,.06), 0 6px 18px rgba(15,32,64,.08); cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; aspect-ratio:1/1.02}
+.bc-card:hover{transform:translateY(-2px); box-shadow:0 2px 4px rgba(15,32,64,.08), 0 12px 28px rgba(15,32,64,.12)}
+.bc-card:focus-visible{outline:2px solid #1E3A6E; outline-offset:2px}
+.bc-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.bc-id{display:flex; flex-direction:column; min-width:0}
+.bc-id b{font-family:var(--f-num); font-size:17px; color:var(--ink)}
+.bc-id span{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bc-px{display:flex; align-items:baseline; gap:6px; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums}
+.bc-px .bt-chg{display:inline}
+.bc-up{display:flex; flex-direction:column}
+.bc-upv{font-size:28px; line-height:1.05; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums}
+.bc-upv.neg{color:var(--red)}
+.bc-lab{font-size:12px; color:var(--muted)}
+.bc-tests{margin:0 !important}
+.bc-foot{margin-top:auto; display:flex; justify-content:space-between; gap:8px; padding-top:9px; border-top:1px solid var(--line); font-size:12px; color:var(--muted)}
+.bc-foot span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+@media(max-width:760px){.bc-arrows{display:none}.bc-card{flex-basis:72%; aspect-ratio:auto; min-height:230px}}
+@media(prefers-reduced-motion:reduce){.bc-card{transition:none}.bc-card:hover{transform:none}}
+.bc-tests{gap:3px !important; flex-wrap:nowrap !important}.bc-tests li{font-size:11px; padding:3px 6px 3px 5px; gap:3px; white-space:nowrap}
+/* Best picks cards scroll down, not sideways: a wrapping grid per group */
+.bc-strip{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; overflow:visible; scroll-snap-type:none; padding:2px 0 6px; margin:0}
+.bc-card{flex:none; aspect-ratio:auto; min-height:224px}
+@media(max-width:760px){.bc-strip{grid-template-columns:minmax(0,1fr); gap:10px}.bc-card{min-height:0}}
+/* clearer sections: each test group is its own tinted panel with a full-width header */
+.bc-grp{border-radius:20px; padding:6px 14px 16px; margin:0 0 22px; border:1px solid transparent}
+.bc-grp.all{background:linear-gradient(180deg,#EEF8F1 0, #F6FBF7 120px, #F8FBF9 100%); border-color:#CFE9D8}
+.bc-grp.two{background:linear-gradient(180deg,#EEF3FC 0, #F6F8FD 120px, #F8FAFD 100%); border-color:#D3DEF2}
+.bc-grp.one{background:linear-gradient(180deg,#F1F3F6 0, #F7F8FA 120px, #F9FAFB 100%); border-color:#E0E4EA}
+.bc-grp.shut{padding-bottom:6px}
+.bc-head{margin:0 0 10px}
+.bc-toggle{width:100%; justify-content:flex-start; background:none !important; padding:10px 2px; font-size:16px; border-radius:10px}
+.bc-toggle .bc-gl{font-weight:800}
+.bc-toggle .bc-chev{margin-left:auto; width:30px; height:30px; padding:7px; box-sizing:border-box; border-radius:50%; background:rgba(255,255,255,.8); box-shadow:0 1px 2px rgba(15,32,64,.08)}
+.bc-gn{background:#fff; box-shadow:0 1px 2px rgba(15,32,64,.08)}
+.bc-grp.all .bc-toggle{color:#13663A}.bc-grp.two .bc-toggle{color:#1E3A6E}.bc-grp.one .bc-toggle{color:#46536A}
+.bc-grp.shut .bc-head{margin-bottom:0}
+@media(max-width:760px){.bc-grp{padding:4px 10px 12px; border-radius:16px}.bc-toggle{font-size:15px}}
+.bc-grp{padding:0 14px 16px; overflow:hidden}
+.bc-head{margin:0 -14px 14px; padding:4px 14px; border-bottom:1px solid transparent}
+.bc-grp.all{background:#F1F9F4; border-color:#BFE3CC}.bc-grp.all .bc-head{background:#DDF1E4; border-bottom-color:#BFE3CC}
+.bc-grp.two{background:#F2F6FD; border-color:#C7D6F0}.bc-grp.two .bc-head{background:#E0E9F8; border-bottom-color:#C7D6F0}
+.bc-grp.one{background:#F5F6F8; border-color:#D9DEE5}.bc-grp.one .bc-head{background:#E9ECF0; border-bottom-color:#D9DEE5}
+.bc-grp.shut{padding-bottom:0}.bc-grp.shut .bc-head{margin-bottom:0; border-bottom-color:transparent}
+.bc-grp + .bc-grp{margin-top:6px}
+@media(max-width:760px){.bc-grp{padding:0 10px 12px}.bc-head{margin:0 -10px 12px; padding:2px 10px}}
+/* card text: labelled stats, two balanced columns */
+.bc-card{gap:12px; padding:16px}
+.bc-nums{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.bc-stat{display:flex; flex-direction:column; gap:2px; min-width:0}
+.bc-stat-r{text-align:right; align-items:flex-end}
+.bc-lab{font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.01em}
+.bc-upv{font-size:30px; line-height:1.05}
+.bc-pxv{font-size:18px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--ink)}
+.bc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.bc-sub.bt-chg{color:var(--green)}.bc-sub.bt-chg.neg{color:var(--red)}
+.bc-foot{margin:auto 0 0; padding-top:0; border-top:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px}
+.bc-foot div{min-width:0; display:flex; flex-direction:column; gap:1px}
+.bc-foot dt{font-size:11px; font-weight:600; color:var(--muted)}
+.bc-foot dd{margin:0; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bc-foot .bc-stat-r{align-items:flex-end}
+.bc-nums{align-items:start}.bc-stat{display:grid; grid-template-rows:auto 36px auto; gap:2px}.bc-stat > *{align-self:end}.bc-stat-r{justify-items:end}.bc-stat .bc-lab{align-self:start}
