@@ -61,9 +61,11 @@ interface SidePanelProps {
   meta?: ReactNode;
   // any change (a stock window opening, say) closes the phone drawer
   closeKey?: string;
+  /** Replays the first-visit tour. */
+  onTour?: () => void;
 }
 
-export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey }: SidePanelProps) {
+export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [closeKey]);
   useEffect(() => {
@@ -80,6 +82,7 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
       className={`sp-item${nav === it.id ? " on" : ""}`}
       aria-current={nav === it.id ? "page" : undefined}
       title={it.label}
+      data-tour={`nav-${it.id}`}
       onClick={() => {
         onNav(it.id);
         setOpen(false);
@@ -116,6 +119,24 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
         <nav className="sp-nav" aria-label="Sections">{BROWSE.map(item)}</nav>
         <div className="sp-sec"><span className="sp-lb">Mine</span></div>
         <nav className="sp-nav" aria-label="Your lists">{MINE.map(item)}</nav>
+        {onTour && (
+          <button
+            type="button"
+            className="sp-item sp-tour"
+            title="How it works"
+            onClick={() => {
+              setOpen(false);
+              onTour();
+            }}
+          >
+            <span className="sp-ic">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" /><circle cx="12" cy="17" r=".8" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="sp-lb">How it works</span>
+          </button>
+        )}
         <div className="sp-spacer" />
         <div className="sp-row sp-mood">{mood}</div>
         <div className="sp-row sp-acct">
