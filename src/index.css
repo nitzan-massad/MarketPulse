@@ -3248,3 +3248,28 @@ table.bt{table-layout:auto}
 .mkm-pcta{box-shadow:0 0 0 10px var(--t-bg), 0 -14px 22px 4px var(--t-bg), 0 2px 6px rgba(15,32,64,.08)}
 @media(min-width:761px){.bd-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.bd-grid > div{padding-right:10px}}
 .bd-tests{margin-right:auto !important}.bd-foot > .bd-tests + *{margin-left:auto}
+/* Best picks detail: tidier about line, actions grouped right; foldable groups */
+.bd-about{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:baseline; margin-bottom:10px}
+.bd-k{font-size:11px; font-weight:700; color:var(--muted); text-transform:none}
+.bd-about .bd-desc{margin:0; max-width:92ch; font-size:13px; color:var(--ink); opacity:.78}
+.bd-foot{justify-content:space-between}
+.bd-foot > .bd-tests + *{margin-left:0}
+.bd-acts{display:flex; align-items:center; gap:8px; margin-left:auto}
+.bt-grp td{padding:0 !important}
+.bt-grp-btn{all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer; font-size:12.5px; font-weight:700; color:inherit}
+.bt-grp-btn:focus-visible{outline:2px solid #1E3A6E; outline-offset:-2px}
+.bt-grp-n{font-weight:500; opacity:.75}
+.bt-grp-act{margin-left:auto; font-size:12px; font-weight:600; opacity:.8}
+.bt-grp-btn .bp-dots i{width:7px; height:7px}
+.bt-grp.shut td{border-bottom:1px solid var(--line)}
+@media(max-width:760px){.bd-about{grid-template-columns:1fr; gap:2px}}
+/* "More below": a longer, smoother fade with a soft blur, and the label as a small pill */
+.mkm-morebelow{height:88px; margin-top:-88px; padding-bottom:12px; background:none; isolation:isolate}
+.mkm-morebelow::before{content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, color-mix(in srgb, var(--t-bg) 55%, transparent) 35%, color-mix(in srgb, var(--t-bg) 92%, transparent) 70%, var(--t-bg) 100%);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 45%); mask-image:linear-gradient(to bottom, transparent, #000 45%)}
+.mkm-morebelow{font-size:12px; color:var(--t-ink)}
+.mkm-morebelow > *, .mkm-morebelow{text-shadow:none}
+.mkm-morebelow span{padding:5px 12px; border-radius:99px; background:var(--t-bg); border:1px solid var(--t-line);
+  box-shadow:0 2px 8px rgba(15,32,64,.10); font-weight:600; color:var(--t-ink)}

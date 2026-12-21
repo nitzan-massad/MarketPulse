@@ -1946,7 +1946,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           <div className="mkm-foot">
             <OpenElsewhere ticker={stock.t} onPick={setLeaving} />
           </div>
-          {moreBelow && <div className="mkm-morebelow" aria-hidden="true">More below ↓</div>}
+          {moreBelow && <div className="mkm-morebelow" aria-hidden="true"><span>More below ↓</span></div>}
           </>
           )}
         </div>

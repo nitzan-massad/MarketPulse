@@ -145,6 +145,15 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
 
   const [sort, setSort] = useState<SortKey>("ai");
   const [open, setOpen] = useState<string | null>(null);
+  // groups folded shut by the reader (all start open)
+  const [shut, setShut] = useState<Set<string>>(() => new Set());
+  const toggleGroup = (k: string) =>
+    setShut((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
   const sorted = (list: Stock[]) => [...list].sort(SORTS[sort].cmp);
 
   const shortCon = (con: string | null): string =>
@@ -209,7 +218,12 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
             <tr className="bt-detail">
               <td colSpan={8}>
                 <div className="bt-dwrap">
-                  {r.desc && <p className="bd-desc">{r.desc}</p>}
+                  {r.desc && (
+                    <div className="bd-about">
+                      <span className="bd-k">About</span>
+                      <p className="bd-desc">{r.desc}</p>
+                    </div>
+                  )}
                   <dl className="bd-grid">
                     <div><dt>Price</dt><dd><LivePx t={r.t} px={r.px} /><small className={`bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)} today</small></dd></div>
                     <div><dt>Analyst target</dt><dd>{fmtPx(r.pt)}<small className={`bt-chg${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</small></dd></div>
@@ -235,10 +249,12 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
                       <li className={tests[1] ? "y" : "n"}>Pulse {r.ss ?? "—"}/10</li>
                       <li className={tests[2] ? "y" : "n"}>AI {r.ai ?? "—"}{tests[2] ? "" : `/${aiThreshold}`}</li>
                     </ul>
-                    <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
-                    <button type="button" className="bt-open" onClick={() => onOpen(r, navList)}>
-                      Open {r.t}
-                    </button>
+                    <div className="bd-acts">
+                      <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
+                      <button type="button" className="bt-open" onClick={() => onOpen(r, navList)}>
+                        Open {r.t}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </td>
@@ -291,12 +307,28 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
           <tbody>
             {groups.map((g) => (
               <Fragment key={g.key}>
-                <tr className={`bt-grp ${g.key}`}>
+                <tr className={`bt-grp ${g.key}${shut.has(g.key) ? " shut" : ""}`}>
                   <td colSpan={8}>
-                    {g.label} <span>· {g.list.length}</span>
+                    <button
+                      type="button"
+                      className="bt-grp-btn"
+                      aria-expanded={!shut.has(g.key)}
+                      onClick={() => toggleGroup(g.key)}
+                    >
+                      <span className="bp-dots" aria-hidden="true">
+                        {[0, 1, 2].map((i) => (
+                          <i key={i} className={i < (g.key === "all" ? 3 : g.key === "two" ? 2 : 1) ? "y" : "n"} />
+                        ))}
+                      </span>
+                      {g.label} <span className="bt-grp-n">· {g.list.length}</span>
+                      <span className="bt-grp-act">{shut.has(g.key) ? "Show" : "Hide"}</span>
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d={shut.has(g.key) ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} />
+                      </svg>
+                    </button>
                   </td>
                 </tr>
-                {g.list.length === 0 ? (
+                {shut.has(g.key) ? null : g.list.length === 0 ? (
                   <tr><td colSpan={8} className="bob-empty">No stock passes all 3 tests right now.</td></tr>
                 ) : (
                   rowsOf(g.list)
