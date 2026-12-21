@@ -112,7 +112,7 @@ export default function App() {
   const [openList, setOpenList] = useState<Stock[]>([]);
   const { list: watchlist, toggle: toggleTrack, reorder: reorderWatchlist, marks, toggleMark, user, authReady, signIn, signOut, ready: syncReady } = useWatchlist();
   const [signInOpen, setSignInOpen] = useState(false);
-  const [signInWhy, setSignInWhy] = useState<"alerts" | null>(null);
+  const [signInWhy, setSignInWhy] = useState<"alerts" | "data" | null>(null);
   const [likedToast, setLikedToast] = useState<string | null>(null);
   const hideLikedToast = useCallback(() => setLikedToast(null), []);
   const [pendingTrack, setPendingTrack] = useState<string | null>(null);
@@ -197,7 +197,7 @@ export default function App() {
   // signed-out user hits the sign-in modal; `trigger` says what sent them (GA4 funnel)
   function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist" | "bell") {
     track("signin_prompt", { trigger });
-    setSignInWhy(trigger === "bell" ? "alerts" : null);
+    setSignInWhy(trigger === "bell" ? "alerts" : trigger === "request" ? "data" : null);
     setSignInOpen(true);
   }
 

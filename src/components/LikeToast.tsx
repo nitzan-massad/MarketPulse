@@ -16,7 +16,7 @@ export default function LikeToast({ ticker, onDone }: { ticker: string; onDone: 
       <span>
         You liked <b>{ticker}</b>. Know someone who'd want this pick?
       </span>
-      <ShareButton what={ticker} onShare={share.onShare} />
+      <ShareButton what={ticker} onShare={share.onShare} url={share.url} sheetTitle="Send this stock" />
       <button type="button" className="like-toast-x" aria-label="Dismiss" onClick={onDone}>×</button>
       {share.copyFailed && <ShareFail url={share.url} />}
       {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}

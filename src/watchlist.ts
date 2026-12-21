@@ -55,11 +55,12 @@ export function useFb(): Fb | null {
   return f;
 }
 
-// Local dev convenience: on localhost, sign in / out as a throwaway user with no
+// Local dev convenience: on localhost (or a private LAN address, so a phone or a second
+// computer on the same Wi-Fi can open the dev server), sign in / out as a throwaway user with no
 // real auth and no Firebase writes — watchlist / marks / filters live in
 // localStorage instead. Never active on the deployed site.
 export const DEV_AUTH =
-  typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)$/.test(location.hostname);
 // "Track this stock" rows the lite run published but no deploy has bundled yet (stocks.ts merges
 // them). A LIVE listener on this same db, so it rides the websocket auth already opens: a stock the
 // lite run publishes while the page is open (or its window is) fills in without a reload. Publicly

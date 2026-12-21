@@ -44,7 +44,7 @@ interface SignInModalProps {
   ticker?: string | null;
   markOnly?: boolean;
   /** "alerts": opened from the signed-out bell, so explain what notifications are */
-  why?: "alerts" | null;
+  why?: "alerts" | "data" | null;
   signIn: (id: string) => Promise<void>;
   signOut: () => void;
   onClose: () => void;
@@ -92,6 +92,11 @@ export default function SignInModal({ user, ticker, markOnly, why, signIn, signO
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
             </svg>
+          ) : why === "data" && !user ? (
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
           ) : (
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
@@ -113,7 +118,7 @@ export default function SignInModal({ user, ticker, markOnly, why, signIn, signO
           </>
         ) : (
           <>
-            <h3>{ticker ? (markOnly ? `Sign in to save your vote on ${ticker}` : `Save ${ticker} to your watchlist`) : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
+            <h3>{ticker ? (markOnly ? `Sign in to save your vote on ${ticker}` : why === "data" ? "Full data is for members" : `Save ${ticker} to your watchlist`) : why === "alerts" ? "Get alerts when:" : "Sign in free"}</h3>
             {why === "alerts" && !ticker ? (
               <ul className="si-why">
                 <li><b>New</b> analyst rating</li>
@@ -121,7 +126,9 @@ export default function SignInModal({ user, ticker, markOnly, why, signIn, signO
               </ul>
             ) : (
             <p>
-              {ticker
+              {ticker && why === "data"
+                ? `Sign in free to load price targets, ratings and scores for ${ticker}.`
+                : ticker
                 ? "Sign in free to keep your picks on every device."
                 : "Keep your watchlist and likes on every device."}
             </p>
