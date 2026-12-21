@@ -3363,3 +3363,19 @@ table.bt{table-layout:auto}
 .bc-grp.shut{padding-bottom:0}.bc-grp.shut .bc-head{margin-bottom:0; border-bottom-color:transparent}
 .bc-grp + .bc-grp{margin-top:6px}
 @media(max-width:760px){.bc-grp{padding:0 10px 12px}.bc-head{margin:0 -10px 12px; padding:2px 10px}}
+/* card text: labelled stats, two balanced columns */
+.bc-card{gap:12px; padding:16px}
+.bc-nums{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.bc-stat{display:flex; flex-direction:column; gap:2px; min-width:0}
+.bc-stat-r{text-align:right; align-items:flex-end}
+.bc-lab{font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.01em}
+.bc-upv{font-size:30px; line-height:1.05}
+.bc-pxv{font-size:18px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--ink)}
+.bc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.bc-sub.bt-chg{color:var(--green)}.bc-sub.bt-chg.neg{color:var(--red)}
+.bc-foot{margin:auto 0 0; padding-top:0; border-top:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px}
+.bc-foot div{min-width:0; display:flex; flex-direction:column; gap:1px}
+.bc-foot dt{font-size:11px; font-weight:600; color:var(--muted)}
+.bc-foot dd{margin:0; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bc-foot .bc-stat-r{align-items:flex-end}
+.bc-nums{align-items:start}.bc-stat{display:grid; grid-template-rows:auto 36px auto; gap:2px}.bc-stat > *{align-self:end}.bc-stat-r{justify-items:end}.bc-stat .bc-lab{align-self:start}

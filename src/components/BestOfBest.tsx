@@ -195,23 +195,27 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
             <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
           </div>
         </div>
-        <div className="bc-px">
-          <LivePx t={r.t} px={r.px} />
-          <small className={`bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)} today</small>
-        </div>
-        <div className="bc-up">
-          <span className={`bc-upv${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</span>
-          <span className="bc-lab">upside to {fmtPx(r.pt)}</span>
+        <div className="bc-nums">
+          <div className="bc-stat">
+            <span className="bc-lab">Upside</span>
+            <span className={`bc-upv${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</span>
+            <span className="bc-sub">Target {fmtPx(r.pt)}</span>
+          </div>
+          <div className="bc-stat bc-stat-r">
+            <span className="bc-lab">Price</span>
+            <span className="bc-pxv"><LivePx t={r.t} px={r.px} /></span>
+            <span className={`bc-sub bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)} today</span>
+          </div>
         </div>
         <ul className="bd-tests bc-tests" aria-label="Tests">
           <li className={tests[0] ? "y" : "n"}>{tests[0] ? "Strong Buy" : shortCon(r.con)}</li>
           <li className={tests[1] ? "y" : "n"}>Pulse {r.ss ?? "—"}</li>
           <li className={tests[2] ? "y" : "n"}>AI {r.ai ?? "—"}</li>
         </ul>
-        <div className="bc-foot">
-          <span>{r.sec ? secLabel(r.sec) : "—"}</span>
-          <span>{fmtMc(r.mc)}</span>
-        </div>
+        <dl className="bc-foot">
+          <div><dt>Sector</dt><dd>{r.sec ? secLabel(r.sec) : "—"}</dd></div>
+          <div className="bc-stat-r"><dt>Company value</dt><dd>{fmtMc(r.mc)}</dd></div>
+        </dl>
       </div>
     );
   };
