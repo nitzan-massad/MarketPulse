@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { fmtMc, fmtPx, secLabel, TIPS } from "../lib";
 import Info from "./Info";
 import { useStocks } from "../stocks";
@@ -144,7 +144,6 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
   const testsOf = (r: Stock): [boolean, boolean, boolean] => [isStrongBuy(r), r.ss === 10, r.ai != null && r.ai >= aiThreshold];
 
   const [sort, setSort] = useState<SortKey>("ai");
-  const [open, setOpen] = useState<string | null>(null);
   // groups folded shut by the reader (all start open)
   const [shut, setShut] = useState<Set<string>>(() => new Set());
   const toggleGroup = (k: string) =>
@@ -168,101 +167,59 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
   const pct = (v: number | null | undefined, dp = 1): string =>
     v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) >= 100 ? 0 : dp) + "%";
 
-  const rowsOf = (list: Stock[]) =>
-    sorted(list).map((r) => {
-      const tests = testsOf(r);
-      const passed = tests.filter(Boolean).length;
-      const isOpen = open === r.t;
-      const aiUp = r.aipt != null && r.px ? ((r.aipt - r.px) / r.px) * 100 : null;
-      const tot = r.b + r.h + r.s;
-      return (
-        <Fragment key={r.t}>
-          <tr
-            className={`bt-row${isOpen ? " open" : ""}`}
-            {...warmChart(r.t)}
-            onClick={() => setOpen(isOpen ? null : r.t)}
-          >
-            <td className="bt-stock">
-              <button
-                type="button"
-                className="bt-tog"
-                aria-expanded={isOpen}
-                aria-label={`${r.t} details`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpen(isOpen ? null : r.t);
-                }}
-              >
-                <b>{r.t}</b>
-                <span>{r.n}</span>
-              </button>
-            </td>
-            <td className="bt-num">
-              <LivePx t={r.t} px={r.px} />
-              <small className={`bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)}</small>
-            </td>
-            <td className={`bt-num bt-up${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</td>
-            <td className="bt-c">
-              <span className="bp-dots" role="img" aria-label={`Passes ${passed} of 3 tests`}>
-                {tests.map((ok, i) => <i key={i} className={ok ? "y" : "n"} />)}
-              </span>
-            </td>
-            <td className="bt-num bt-wide bt-ai">{r.ai ?? "—"}</td>
-            <td className="bt-wide bt-sec">{r.sec ? secLabel(r.sec) : "—"}</td>
-            <td className="bt-num bt-wide">{fmtMc(r.mc)}</td>
-            <td className="bt-chev" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d={isOpen ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></svg>
-            </td>
-          </tr>
-          {isOpen && (
-            <tr className="bt-detail">
-              <td colSpan={8}>
-                <div className="bt-dwrap">
-                  {r.desc && (
-                    <div className="bd-about">
-                      <span className="bd-k">About</span>
-                      <p className="bd-desc">{r.desc}</p>
-                    </div>
-                  )}
-                  <dl className="bd-grid">
-                    <div><dt>Price</dt><dd><LivePx t={r.t} px={r.px} /><small className={`bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)} today</small></dd></div>
-                    <div><dt>Analyst target</dt><dd>{fmtPx(r.pt)}<small className={`bt-chg${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</small></dd></div>
-                    <div><dt>AI target</dt><dd>{fmtPx(r.aipt)}<small className={`bt-chg${aiUp != null && aiUp < 0 ? " neg" : ""}`}>{pct(aiUp)}</small></dd></div>
-                    <div><dt>Company value</dt><dd>{fmtMc(r.mc)}</dd></div>
-                    <div><dt>Sector</dt><dd>{r.sec ? secLabel(r.sec) : "—"}</dd></div>
-                    <div><dt>AI view</dt><dd>{r.air ? r.air.replace(/([a-z])([A-Z])/g, "$1 $2") : "—"}</dd></div>
-                  </dl>
-                  {tot > 0 && (
-                    <div className="bd-split">
-                      <span className="bd-lab">{tot} analysts</span>
-                      <span className="bd-bar" aria-hidden="true">
-                        {r.b > 0 && <i className="b" style={{ flex: r.b }} />}
-                        {r.h > 0 && <i className="h" style={{ flex: r.h }} />}
-                        {r.s > 0 && <i className="s" style={{ flex: r.s }} />}
-                      </span>
-                      <span className="bd-cnt">{r.b} Buy · {r.h} Hold · {r.s} Sell</span>
-                    </div>
-                  )}
-                  <div className="bd-foot" onClick={(e) => e.stopPropagation()}>
-                    <ul className="bd-tests" aria-label="Tests">
-                      <li className={tests[0] ? "y" : "n"}>{tests[0] ? "Strong Buy" : shortCon(r.con)}</li>
-                      <li className={tests[1] ? "y" : "n"}>Pulse {r.ss ?? "—"}/10</li>
-                      <li className={tests[2] ? "y" : "n"}>AI {r.ai ?? "—"}{tests[2] ? "" : `/${aiThreshold}`}</li>
-                    </ul>
-                    <div className="bd-acts">
-                      <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
-                      <button type="button" className="bt-open" onClick={() => onOpen(r, navList)}>
-                        Open {r.t}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          )}
-        </Fragment>
-      );
-    });
+  const cardOf = (r: Stock) => {
+    const tests = testsOf(r);
+    return (
+      // a div (not button) so the thumb buttons can nest inside; still fully clickable
+      <div
+        key={r.t}
+        role="button"
+        tabIndex={0}
+        className="bc-card"
+        {...warmChart(r.t)}
+        onClick={() => onOpen(r, navList)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen(r, navList);
+          }
+        }}
+        aria-label={`Open ${r.t}, ${r.n}`}
+      >
+        <div className="bc-top">
+          <div className="bc-id">
+            <b>{r.t}</b>
+            <span>{r.n}</span>
+          </div>
+          <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
+          </div>
+        </div>
+        <div className="bc-px">
+          <LivePx t={r.t} px={r.px} />
+          <small className={`bt-chg${r.chg != null && r.chg < 0 ? " neg" : ""}`}>{pct(r.chg, 2)} today</small>
+        </div>
+        <div className="bc-up">
+          <span className={`bc-upv${r.up != null && r.up < 0 ? " neg" : ""}`}>{pct(r.up)}</span>
+          <span className="bc-lab">upside to {fmtPx(r.pt)}</span>
+        </div>
+        <ul className="bd-tests bc-tests" aria-label="Tests">
+          <li className={tests[0] ? "y" : "n"}>{tests[0] ? "Strong Buy" : shortCon(r.con)}</li>
+          <li className={tests[1] ? "y" : "n"}>Pulse {r.ss ?? "—"}</li>
+          <li className={tests[2] ? "y" : "n"}>AI {r.ai ?? "—"}</li>
+        </ul>
+        <div className="bc-foot">
+          <span>{r.sec ? secLabel(r.sec) : "—"}</span>
+          <span>{fmtMc(r.mc)}</span>
+        </div>
+      </div>
+    );
+  };
+
+  const scrollStrip = (key: string, dir: 1 | -1) => {
+    const el = document.getElementById(`bc-strip-${key}`);
+    if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.85, 240), behavior: "smooth" });
+  };
 
   return (
     <div className="bob">
@@ -274,10 +231,6 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
           <li><span className="bp-n">2</span><span><b>Pulse Score</b> 10/10</span><Info tip={TIPS.pulse} label="Pulse Score" /></li>
           <li><span className="bp-n">3</span><span><b>AI score</b> {aiThreshold}+</span><Info tip={TIPS.ai} label="AI score" /></li>
         </ol>
-        <p className="bp-key">
-          <span className="bp-dots" aria-hidden="true"><i className="y" /></span> passes
-          <span className="bp-dots" aria-hidden="true"><i className="n" /></span> misses
-        </p>
       </header>
 
       <div className="bt-bar">
@@ -287,57 +240,53 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
             <option key={k} value={k}>{SORTS[k].label}</option>
           ))}
         </select>
-        <span className="bt-hint">Select a row for details</span>
       </div>
 
-      <div className="bt-wrap">
-        <table className="bt">
-          <thead>
-            <tr>
-              <th>Stock</th>
-              <th className="bt-num">Price</th>
-              <th className="bt-num">Upside</th>
-              <th className="bt-c">Tests</th>
-              <th className="bt-num bt-wide">AI score</th>
-              <th className="bt-wide">Sector</th>
-              <th className="bt-num bt-wide">Value</th>
-              <th><span className="sr-only">Details</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((g) => (
-              <Fragment key={g.key}>
-                <tr className={`bt-grp ${g.key}${shut.has(g.key) ? " shut" : ""}`}>
-                  <td colSpan={8}>
-                    <button
-                      type="button"
-                      className="bt-grp-btn"
-                      aria-expanded={!shut.has(g.key)}
-                      onClick={() => toggleGroup(g.key)}
-                    >
-                      <span className="bp-dots" aria-hidden="true">
-                        {[0, 1, 2].map((i) => (
-                          <i key={i} className={i < (g.key === "all" ? 3 : g.key === "two" ? 2 : 1) ? "y" : "n"} />
-                        ))}
-                      </span>
-                      {g.label} <span className="bt-grp-n">· {g.list.length}</span>
-                      <span className="bt-grp-act">{shut.has(g.key) ? "Show" : "Hide"}</span>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d={shut.has(g.key) ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} />
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-                {shut.has(g.key) ? null : g.list.length === 0 ? (
-                  <tr><td colSpan={8} className="bob-empty">No stock passes all 3 tests right now.</td></tr>
-                ) : (
-                  rowsOf(g.list)
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {groups.map((g) => {
+        const isShut = shut.has(g.key);
+        return (
+          <section key={g.key} className={`bc-grp ${g.key}${isShut ? " shut" : ""}`} aria-label={g.label}>
+            <div className="bc-head">
+              <button
+                type="button"
+                className="bc-toggle"
+                aria-expanded={!isShut}
+                aria-controls={`bc-strip-${g.key}`}
+                onClick={() => toggleGroup(g.key)}
+              >
+                <span className="bp-dots" aria-hidden="true">
+                  {[0, 1, 2].map((i) => (
+                    <i key={i} className={i < (g.key === "all" ? 3 : g.key === "two" ? 2 : 1) ? "y" : "n"} />
+                  ))}
+                </span>
+                <span className="bc-gl">{g.label}</span>
+                <span className="bc-gn">{g.list.length}</span>
+                <svg className="bc-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={isShut ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} />
+                </svg>
+              </button>
+              {!isShut && g.list.length > 1 && (
+                <div className="bc-arrows">
+                  <button type="button" aria-label={`Scroll ${g.label} left`} onClick={() => scrollStrip(g.key, -1)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                  </button>
+                  <button type="button" aria-label={`Scroll ${g.label} right`} onClick={() => scrollStrip(g.key, 1)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                  </button>
+                </div>
+              )}
+            </div>
+            {!isShut &&
+              (g.list.length === 0 ? (
+                <p className="bob-empty">No stock passes all 3 tests right now.</p>
+              ) : (
+                <div className="bc-strip" id={`bc-strip-${g.key}`}>
+                  {sorted(g.list).map(cardOf)}
+                </div>
+              ))}
+          </section>
+        );
+      })}
     </div>
   );
 }
