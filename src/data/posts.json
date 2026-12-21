@@ -1,5 +1,32 @@
 [
   {
+    "id": "GS-2026-12-21T21:38:00.357Z",
+    "ts": "2026-12-21T21:38:00.357Z",
+    "kind": "newcomer",
+    "ticker": "GS",
+    "name": "Goldman Sachs Group",
+    "sector": "Financial",
+    "text": "26% upside, new to board 61 days.",
+    "score": 36,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "seenIn": 185,
+      "windowSnapshots": 241,
+      "days": 61.1,
+      "upside": 26.3,
+      "consensus": "Buy",
+      "analysts": 16,
+      "pulseScore": 6
+    },
+    "descriptor": "Global Investment Bank",
+    "image": "GS-2026-12-21T21-38-00-357Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VKTX-2026-12-21T11:09:57.908Z",
     "ts": "2026-12-21T11:09:57.908Z",
     "kind": "surprise",
@@ -5417,33 +5444,6 @@
     },
     "descriptor": "Rail Cargo Transport",
     "image": "CSX-2026-10-02T00-13-03-125Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "TTWO-2026-10-01T20:29:18.404Z",
-    "ts": "2026-10-01T20:29:18.404Z",
-    "kind": "contrarian",
-    "ticker": "TTWO",
-    "name": "Take-Two Interactive",
-    "sector": "CommunicationServices",
-    "text": "~44% upside, quant and AI sharply diverge.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "aiScore": 54,
-      "aiRating": "Neutral",
-      "consensus": "StrongBuy",
-      "upside": 44.3,
-      "price": 207.5,
-      "analysts": 11,
-      "bullish": "quant"
-    },
-    "descriptor": "Video Game Publisher",
-    "image": "TTWO-2026-10-01T20-29-18-404Z.jpg",
     "imageSource": "flux"
   }
 ]
