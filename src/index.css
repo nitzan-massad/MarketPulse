@@ -3300,4 +3300,4 @@ table.bt{table-layout:auto}
 .tour-dots i.on{width:16px; background:#1E3A6E}
 .tour-x{position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:8px; background:none; color:#8A95A8; font-size:13px}
 .tour-x:hover{background:#F1F4F9}
-@media(prefers-reduced-motion:reduce){.tour-spot, .tour-card, .tour-dots i{transition:none}}
+@media(prefers-reduced-motion:reduce){.tour-spot, .tour-card, .tour-dots i{transition:none; animation:none}}

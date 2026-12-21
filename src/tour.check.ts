@@ -26,10 +26,14 @@ eq("low row: above", placeCard({ x: 16, y: 700, w: 340, h: 56 }, card, vp).side,
 const rail = placeCard({ x: 0, y: 0, w: 72, h: 800 }, card, { w: 1280, h: 800 });
 eq("rail: to the right", rail.x, 84);
 // gating
-eq("first visit home: show", shouldShowTour(null, "table", false), true);
-eq("seen: hide", shouldShowTour("1", "table", false), false);
-eq("shared stock link: hide", shouldShowTour(null, "table", true), false);
-eq("other section: hide", shouldShowTour(null, "best", false), false);
+const calm = { cameFromLink: false, overlayOpen: false };
+eq("first visit home: show", shouldShowTour(null, "table", calm), true);
+eq("seen (done): hide", shouldShowTour("done", "table", calm), false);
+eq("seen (skip): hide", shouldShowTour("skip", "table", calm), false);
+eq("visit began on a shared link: hide", shouldShowTour(null, "table", { ...calm, cameFromLink: true }), false);
+eq("a stock / sign-in / mood panel is open: hide", shouldShowTour(null, "table", { ...calm, overlayOpen: true }), false);
+eq("other section: hide", shouldShowTour(null, "best", calm), false);
+eq("signed-in bell text doesn't ask to sign in", /sign in/i.test(TOUR_STEPS.find((s) => s.id === "bell")!.bodyIn ?? "sign in"), false);
 // copy stays short (owner asked for short, clear text)
 eq("every body under 70 chars", TOUR_STEPS.every((s) => s.body.length <= 70), true);
 eq("no 'usual' wording", TOUR_STEPS.some((s) => /usual/i.test(s.title + s.body)), false);

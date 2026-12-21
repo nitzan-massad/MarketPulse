@@ -20,7 +20,7 @@ const findTarget = (s: TourStep): HTMLElement | null => {
   return null;
 };
 
-export default function Tour({ onClose }: { onClose: (how: "done" | "skip") => void }) {
+export default function Tour({ onClose, signedIn }: { onClose: (how: "done" | "skip") => void; signedIn: boolean }) {
   // only the steps that have something to point at on this screen (the welcome always does)
   const [steps] = useState(() => TOUR_STEPS.filter((s) => s.sel.length === 0 || findTarget(s)));
   const [i, setI] = useState(0);
@@ -29,6 +29,12 @@ export default function Tour({ onClose }: { onClose: (how: "done" | "skip") => v
   const cardRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const step = steps[i];
+  // focus goes back where it was when the tour closes
+  const prevFocus = useRef<Element | null>(typeof document !== "undefined" ? document.activeElement : null);
+  useEffect(() => () => {
+    const el = prevFocus.current;
+    if (el instanceof HTMLElement && document.contains(el)) el.focus();
+  }, []);
   const last = i === steps.length - 1;
 
   const measure = useCallback(() => {
@@ -47,21 +53,46 @@ export default function Tour({ onClose }: { onClose: (how: "done" | "skip") => v
   }, [step]);
   useLayoutEffect(() => {
     measure();
-    nextRef.current?.focus();
   }, [measure]);
+  // focus once the card is placed (it is hidden while being measured, and can't take focus)
+  const placed = pos != null;
+  useEffect(() => {
+    if (placed) nextRef.current?.focus();
+  }, [placed, i]);
   useEffect(() => {
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose("skip");
-      if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, steps.length - 1));
-      if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
+      if (e.key === "Escape") {
+        // ours alone: the panels underneath listen on window too
+        e.stopImmediatePropagation();
+        onClose("skip");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setI((n) => Math.min(n + 1, steps.length - 1));
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setI((n) => Math.max(n - 1, 0));
+      } else if (e.key === "Tab") {
+        // keep focus inside the card (it is a modal dialog)
+        const els = cardRef.current?.querySelectorAll<HTMLElement>("button");
+        if (!els || !els.length) return;
+        const first = els[0], lastEl = els[els.length - 1];
+        const inside = cardRef.current!.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && (document.activeElement === lastEl || !inside)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [measure, onClose, steps.length]);
 
@@ -84,12 +115,12 @@ export default function Tour({ onClose }: { onClose: (how: "done" | "skip") => v
           </div>
         )}
         <div className="tour-t" id="tour-t">{step.title}</div>
-        <p className="tour-b" id="tour-b">{step.body}</p>
+        <p className="tour-b" id="tour-b">{signedIn && step.bodyIn ? step.bodyIn : step.body}</p>
         <div className="tour-foot">
           {i === 0 ? (
             <button type="button" className="tour-skip" onClick={() => onClose("skip")}>Not now</button>
           ) : (
-            <span className="tour-dots" aria-label={`Step ${i} of ${steps.length - 1}`}>
+            <span className="tour-dots" role="img" aria-label={`Step ${i} of ${steps.length - 1}`}>
               {steps.slice(1).map((s, n) => <i key={s.id} className={n + 1 === i ? "on" : ""} />)}
             </span>
           )}

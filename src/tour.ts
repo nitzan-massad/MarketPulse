@@ -9,6 +9,8 @@ export interface TourStep {
   sel: string[];
   title: string;
   body: string;
+  /** Text for someone already signed in, where `body` asks them to sign in. */
+  bodyIn?: string;
 }
 
 export const TOUR_KEY = "mp_tour_v1";
@@ -19,7 +21,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: "best", sel: ['[data-tour="nav-best"]'], title: "Best picks", body: "Stocks that pass our 3 tests: analysts, Pulse Score and AI." },
   { id: "search", sel: [".sp-topsearch"], title: "Search", body: "Find any US stock by name or ticker." },
   { id: "mood", sel: [".sp-topmood"], title: "Market mood", body: "Are investors fearful or greedy today?" },
-  { id: "bell", sel: [".sp-topbell"], title: "Alerts", body: "Sign in to hear about new analyst ratings on stocks you follow." },
+  { id: "bell", sel: [".sp-topbell"], title: "Alerts", body: "Sign in to hear about new analyst ratings on stocks you follow.", bodyIn: "New analyst ratings on stocks you follow show up here." },
   { id: "tabs", sel: ["#tabs"], title: "Rank the list", body: "By analysts' target, Pulse Score or AI score." },
   { id: "row", sel: ["tbody tr.row-open"], title: "Open a stock", body: "Tap any row for targets, scores and the chart." },
   { id: "watch", sel: ['[data-tour="nav-watch"]'], title: "Watchlist", body: "Tap ☆ on a stock to keep it here." },
@@ -53,7 +55,13 @@ export function placeCard(
   return { x, y: (vp.h - card.h) / 2, side: "none", arrowX };
 }
 
-/** Show the tour on a first visit to the home list only — never over a shared stock link. */
-export function shouldShowTour(seen: string | null, nav: string, stockOpen: boolean): boolean {
-  return seen == null && nav === "table" && !stockOpen;
+/** Show the tour on a first visit to the home list only. Never when the visit began on a link
+ *  to something (a shared stock, the mood panel): that stock can take seconds to resolve, so
+ *  "no stock open yet" is not proof there won't be one. Never over another overlay either. */
+export function shouldShowTour(
+  seen: string | null,
+  nav: string,
+  opts: { cameFromLink: boolean; overlayOpen: boolean },
+): boolean {
+  return seen == null && nav === "table" && !opts.cameFromLink && !opts.overlayOpen;
 }

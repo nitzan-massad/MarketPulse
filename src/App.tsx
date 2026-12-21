@@ -107,6 +107,9 @@ export default function App() {
   const [panel, setPanel] = useState<PanelId | null>(init.target?.kind === "panel" ? init.target.id : null);
   const [openStock, setOpenStock] = useState<Stock | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
+  // the visit began on a link to something (a stock, the mood panel): no first-visit tour this time
+  const cameFromLink = useRef(init.target != null);
+  const tourTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [fcHighlight, setFcHighlight] = useState<string[] | null>(null);
   const [bellReturn, setBellReturn] = useState(false); // stock opened from the bell → closing it goes back there
   const [bellReopen, setBellReopen] = useState(0);
@@ -508,18 +511,29 @@ export default function App() {
 
   // First visit: a short tour of the page, once, on the home list only (never over a shared
   // stock link). "How it works" in the side panel replays it.
+  // Not gated on auth: it never resolves when the auth SDK is blocked, and the tour doesn't
+  // depend on who is signed in (a bell that isn't drawn yet is simply skipped).
+  const overlayOpen = !!openStock || !!panel || signInOpen;
   useEffect(() => {
-    if (!STOCKS.length || !authReady) return;
+    if (!STOCKS.length) return;
     let seen: string | null = "1";
     try {
       seen = localStorage.getItem(TOUR_KEY);
     } catch {
       /* storage blocked: treat as seen rather than show it on every visit */
     }
-    if (!shouldShowTour(seen, nav, !!openStock)) return;
-    const id = setTimeout(() => setTourOpen(true), 900);
+    if (!shouldShowTour(seen, nav, { cameFromLink: cameFromLink.current, overlayOpen })) return;
+    const id = setTimeout(() => setTourOpen(true), 1200);
     return () => clearTimeout(id);
-  }, [STOCKS.length, authReady, nav, openStock]);
+  }, [STOCKS.length, nav, overlayOpen]);
+  // something else opening cancels a pending replay
+  useEffect(() => {
+    if (overlayOpen && tourTimer.current) {
+      clearTimeout(tourTimer.current);
+      tourTimer.current = null;
+    }
+  }, [overlayOpen]);
+  useEffect(() => () => { if (tourTimer.current) clearTimeout(tourTimer.current); }, []);
 
   const closeTour = useCallback((how: "done" | "skip") => {
     setTourOpen(false);
@@ -549,7 +563,11 @@ export default function App() {
         closeKey={openStock?.t ?? ""}
         onTour={() => {
           if (nav !== "table") handleNav("table");
-          setTimeout(() => setTourOpen(true), 350);
+          if (tourTimer.current) clearTimeout(tourTimer.current);
+          tourTimer.current = setTimeout(() => {
+            tourTimer.current = null;
+            setTourOpen(true);
+          }, 350);
         }}
         search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
         mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
@@ -623,7 +641,7 @@ export default function App() {
         }
       />
 
-      {tourOpen && !openStock && <Tour onClose={closeTour} />}
+      {tourOpen && !overlayOpen && <Tour onClose={closeTour} signedIn={!!user} />}
       <LiveCtx.Provider value={liveCtx}>
       {!STOCKS.length ? (
         <p className="empty" role="status">Loading stocks…</p>
