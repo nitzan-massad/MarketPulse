@@ -136,7 +136,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
             </div>
             <div className="mkm-fcsub">P/E: price vs. profit</div>
           </div>
-          <ShareButton what={`${ticker} P/E history`} onShare={share.onShare} />
+          <ShareButton what={`${ticker} P/E history`} onShare={share.onShare} url={share.url} sheetTitle="Send this chart" />
           <CloseButton what={`${ticker} P/E history`} onClose={onClose} />
         </div>
         {share.copyFailed && <ShareFail url={share.url} />}

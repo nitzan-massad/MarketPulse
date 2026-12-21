@@ -1,4 +1,6 @@
+import { useState, type ReactNode } from "react";
 import TapSwitch from "./TapSwitch";
+import ShareSheet from "./ShareSheet";
 // The share control, reusable by any modal or panel. Pair it with useShare().
 //
 // Styling lives on `.mp-share`, deliberately NOT `.mkm-` — that prefix is documented in
@@ -18,22 +20,45 @@ export const ShareIcon = () => (
 interface ShareButtonProps {
   /** What the link points at, for the tooltip — e.g. "AAPL" or "the Fear & Greed index". */
   what: string;
+  /** Runs the copy flow (clipboard + burst). With `url`, it is the sheet's "Copy link". */
   onShare: () => void;
+  /** Given a url, the button opens the "Send this …" sheet instead of copying straight away. */
+  url?: string;
+  /** Sheet heading, e.g. "Send this stock". */
+  sheetTitle?: string;
+  /** The message sent with the link. */
+  text?: string;
+  /** The card previewed at the top of the sheet. */
+  preview?: ReactNode;
   className?: string;
 }
 
-export default function ShareButton({ what, onShare, className }: ShareButtonProps) {
+export default function ShareButton({ what, onShare, url, sheetTitle, text, preview, className }: ShareButtonProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <button
-      type="button"
-      className={`mp-share${className ? " " + className : ""}`}
-      title={`Send an image and link to ${what}`}
-      onClick={onShare}
-    >
-      <ShareIcon />
-      <span>Share</span>
-      <TapSwitch />
-    </button>
+    <>
+      <button
+        type="button"
+        className={`mp-share${className ? " " + className : ""}`}
+        title={`Share ${what}`}
+        aria-haspopup={url ? "dialog" : undefined}
+        onClick={url ? () => setOpen(true) : onShare}
+      >
+        <ShareIcon />
+        <span>Share</span>
+        <TapSwitch />
+      </button>
+      {open && url && (
+        <ShareSheet
+          title={sheetTitle ?? "Share"}
+          url={url}
+          text={text ?? `${what} on Market Pulse`}
+          preview={preview}
+          onCopy={onShare}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }
 

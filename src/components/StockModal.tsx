@@ -1236,11 +1236,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const chromeOff = noData || loadingUncovered; // hide star/LIVE until we know
   // covered cards pass no user, so they attach no RTDB listener
   const trackReq = useTrackRequest(stock.t, covered ? null : user);
+  // the floating partial-data bar (offer, then loading); while the card is still loading we show nothing
+  const pbar = !covered && !loadingUncovered && !noData && (trackReq === "none" || trackReq === "pending");
 
   return (
     <>
       <div
-        className={`mkm-modal${cardUp ? " mkm-card-up" : ""}`}
+        className={`mkm-modal${cardUp ? " mkm-card-up" : ""}${pbar ? (trackReq === "pending" ? " has-pload" : " has-pbar") : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mkm-sym"
@@ -1265,13 +1267,77 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           )}
           {!chromeOff && <ThumbMark split ticker={stock.t} mark={mark} onMark={onMark} />}
           {!chromeOff && marketOpen() && <div className="mkm-live">LIVE</div>}
-          {!chromeOff && <ShareButton what={stock.t} onShare={share.onShare} />}
+          {!chromeOff && (
+            <ShareButton
+              what={stock.t}
+              onShare={share.onShare}
+              url={share.url}
+              sheetTitle="Send this stock"
+              text={
+                upside != null && covered
+                  ? `Analysts see ${upside >= 0 ? "+" : ""}${upside.toFixed(1)}% upside for ${stock.n || stock.t} (${stock.t})`
+                  : `${stock.t}${stock.n ? ` (${stock.n})` : ""} on Market Pulse`
+              }
+              preview={
+                <div className="mp-ssheet-card">
+                  <div className="mp-ssheet-top">
+                    <b>{stock.t}</b>
+                    {stock.n && <span>{stock.n}</span>}
+                    <i>Market Pulse</i>
+                  </div>
+                  {upside != null && covered ? (
+                    <>
+                      <div className="mp-ssheet-lbl">Analysts see</div>
+                      <div className={`mp-ssheet-big${upside < 0 ? " dn" : ""}`}>{upside >= 0 ? "+" : ""}{upside.toFixed(1)}%</div>
+                    </>
+                  ) : (
+                    price != null && <div className="mp-ssheet-big px">{usd(price)}</div>
+                  )}
+                  {covered && (stock.con || stock.ss != null || stock.ai != null) && (
+                    <div className="mp-ssheet-chips">
+                      {stock.con && <span>{stock.con.replace(/([a-z])([A-Z])/g, "$1 $2")}</span>}
+                      {stock.ss != null && <span>Pulse {stock.ss}</span>}
+                      {stock.ai != null && <span>AI {stock.ai}</span>}
+                    </div>
+                  )}
+                </div>
+              }
+            />
+          )}
           {/* every card draws its × so SHARE doesn't shift as a card lands; Escape is still bound
               only by the active card. Styled as .mp-close in index.css. */}
           <CloseButton what={stock.t} onClose={cardUp ? () => setCardUp(false) : onClose} />
         </div>
 
         {share.copyFailed && <ShareFail url={share.url} />}
+
+        {/* Partial data: a floating bar over the card's bottom edge, so it stays in view while
+            scrolling. "none" offers the data (signed out → sign-in, via onRequestTrack); "pending"
+            turns the same bar into a loading state. Other states keep the inline .mkm-lim note. */}
+        {pbar && (
+          trackReq === "pending" ? (
+            <div className="mkm-pload" role="status">
+              <span className="mkm-pload-spin" aria-hidden="true" />
+              <span className="mkm-pload-t"><b>Loading {stock.t}</b> · ready in ~3–5 min</span>
+              <svg className="mkm-pload-bell" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-label="We'll notify you">
+                <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+            </div>
+          ) : (
+            onRequestTrack && (
+              <div className="mkm-pcta" role="status">
+                <div className="mkm-pcta-s">
+                  <svg className="mkm-pcta-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
+                  Targets, ratings and scores aren't loaded yet
+                </div>
+                <button type="button" className="mkm-pcta-btn" onClick={onRequestTrack}>
+                  Get full analysis · Free
+                  <TapSwitch />
+                </button>
+              </div>
+            )
+          )
+        )}
 
         <div className="mkm-scroll" ref={scrollRef} onScroll={onBodyScroll}>
           {loadingUncovered ? (
@@ -1294,7 +1360,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               (trackedRows), the stock becomes covered and this banner goes on its own. But when CI ships
               the row in a new stocks.json deploy instead, this session still holds the old bundle:
               trackReq is "tracked" while covered stays false, and only a reload shows the data. */}
-          {!covered && (
+          {!covered && !pbar && (
             <div className="mkm-lim" role="status">
               {trackReq === "tracked" ? (
                 <svg className="mkm-lim-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden="true">
@@ -1309,11 +1375,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               )}
               <div className="mkm-lim-txt">
                 <div className="mkm-lim-t">
-                  {trackReq === "none" || trackReq === "unavailable" ? "Live price only" : trackReq === "pending" ? "Loading analyst data" : trackReq === "failed" ? `Couldn't fetch data for ${stock.t} yet — we'll keep trying` : "Analyst data ready"}
+                  {trackReq === "none" || trackReq === "unavailable" ? "No analyst coverage" : trackReq === "pending" ? "Loading analyst data" : trackReq === "failed" ? `Couldn't fetch data for ${stock.t} yet — we'll keep trying` : "Analyst data ready"}
                 </div>
                 <div className="mkm-lim-s">
                   {trackReq === "unavailable"
-                    ? `No analyst coverage for ${stock.t} (e.g. funds and ETFs)`
+                    ? "Common for funds and ETFs"
                     : trackReq === "none"
                     ? "No price targets, ratings or scores yet"
                     : trackReq === "pending"
@@ -1326,12 +1392,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               {trackReq === "tracked" && (
                 <button type="button" className="mkm-trackreq" onClick={() => window.location.reload()}>
                   Reload
-                </button>
-              )}
-              {onRequestTrack && trackReq === "none" && (
-                <button type="button" className="mkm-trackreq" onClick={onRequestTrack}>
-                  Get analyst data
-                  <TapSwitch />
                 </button>
               )}
             </div>
@@ -1995,7 +2055,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 </button>
               )}
             </div>
-            <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} />
+            <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
             <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
           </div>
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}

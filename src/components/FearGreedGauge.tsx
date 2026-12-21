@@ -183,7 +183,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
         >
           <div className="fg-head">
             <h2 className="fg-title" id={titleId}>Market mood <small>Fear &amp; Greed index</small></h2>
-            <ShareButton what="the Fear &amp; Greed index" onShare={share.onShare} />
+            <ShareButton what="the Fear &amp; Greed index" onShare={share.onShare} url={share.url} sheetTitle="Send the market mood" text="Fear & Greed index on Market Pulse" />
             <CloseButton
               what="the Fear &amp; Greed index"
               onClose={() => {
