@@ -3379,3 +3379,17 @@ table.bt{table-layout:auto}
 .bc-foot dd{margin:0; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bc-foot .bc-stat-r{align-items:flex-end}
 .bc-nums{align-items:start}.bc-stat{display:grid; grid-template-rows:auto 36px auto; gap:2px}.bc-stat > *{align-self:end}.bc-stat-r{justify-items:end}.bc-stat .bc-lab{align-self:start}
+/* What's new as cards: one per stock, grouped Today / This week / Earlier */
+.bc-grp.nw{background:#F4F7FC; border-color:#D6E0F0}
+.bc-grp.nw .bc-head{background:#E6EDF8; border-bottom-color:#D6E0F0}
+.nw-h{cursor:default; color:#1E3A6E}
+.nc-ev{display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:12px; font-size:13px; line-height:1.35}
+.nc-ev.rate{background:#F3F6FB}
+.nc-ev.add{background:#EEF8F2}
+.nc-ev .na-tag{align-self:flex-start}
+.nc-line{color:var(--ink)}
+.nc-line s{color:var(--muted)}
+.nc-line .up{color:var(--green)}.nc-line .dn{color:var(--red)}
+.nc-why{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.nc-meta{font-size:11.5px; color:var(--muted)}
+.nc-card .bc-nums{padding:10px 0}
