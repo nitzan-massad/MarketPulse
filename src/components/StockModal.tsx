@@ -1300,7 +1300,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 <svg className="mkm-lim-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden="true">
                   <path d="M5 12l5 5L19 7" />
                 </svg>
-              ) : trackReq === "none" || trackReq === "failed" ? (
+              ) : trackReq === "none" || trackReq === "failed" || trackReq === "unavailable" ? (
                 <svg className="mkm-lim-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
                   <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
                 </svg>
@@ -1309,10 +1309,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               )}
               <div className="mkm-lim-txt">
                 <div className="mkm-lim-t">
-                  {trackReq === "none" ? "Live price only" : trackReq === "pending" ? "Loading analyst data" : trackReq === "failed" ? `Couldn't fetch data for ${stock.t} yet — we'll keep trying` : "Analyst data ready"}
+                  {trackReq === "none" || trackReq === "unavailable" ? "Live price only" : trackReq === "pending" ? "Loading analyst data" : trackReq === "failed" ? `Couldn't fetch data for ${stock.t} yet — we'll keep trying` : "Analyst data ready"}
                 </div>
                 <div className="mkm-lim-s">
-                  {trackReq === "none"
+                  {trackReq === "unavailable"
+                    ? `No analyst coverage for ${stock.t} (e.g. funds and ETFs)`
+                    : trackReq === "none"
                     ? "No price targets, ratings or scores yet"
                     : trackReq === "pending"
                       ? "Collecting targets, ratings and scores…"

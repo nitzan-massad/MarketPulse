@@ -483,8 +483,9 @@ export function useTrackRequest(ticker: string, user: User | null): TrackRequest
     setState("none");
     if (!user) return;
     if (DEV_AUTH || !f) {
-      // dev: localStorage `mp_dev_trackerr` = JSON array of keys to show as failed (no CI to stamp err)
-      const sync = () => setState(devRequests.has(key) ? (devErrKeys().includes(key) ? "failed" : "pending") : "none");
+      // dev: localStorage `mp_dev_trackerr` = JSON array of keys to show as failed (no CI to stamp err);
+      // "<KEY>:nc" shows it as not covered (an ETF)
+      const sync = () => setState(devRequests.has(key) ? (devErrKeys().includes(`${key}:nc`) ? "unavailable" : devErrKeys().includes(key) ? "failed" : "pending") : "none");
       sync();
       window.addEventListener(DEV_REQ_EVENT, sync);
       return () => window.removeEventListener(DEV_REQ_EVENT, sync);

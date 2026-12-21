@@ -1,13 +1,15 @@
 // Pure helpers for the "Track this stock" UI (kept out of watchlist.ts so the check script can
 // import them without Firebase).
-export type TrackRequestState = "none" | "pending" | "tracked" | "failed";
+// "unavailable": the source has no analyst page for it (an ETF): CI stamps err.msg "not covered"
+export type TrackRequestState = "none" | "pending" | "tracked" | "failed" | "unavailable";
 
 /** RTDB `trackRequests/<KEY>` value → UI state. CI stamps `err` on a pending request whose fetch
  *  failed and clears it when the stock is tracked, but tracked wins regardless: a stale `err` next to
  *  tracked=true must never show "couldn't fetch". */
-export function trackStateOf(val: { tracked?: unknown; err?: unknown } | null | undefined): TrackRequestState {
+export function trackStateOf(val: { tracked?: unknown; err?: { at?: unknown; msg?: unknown } | null } | null | undefined): TrackRequestState {
   if (!val) return "none";
   if (val.tracked) return "tracked";
+  if (val.err?.msg === "not covered") return "unavailable";
   return val.err ? "failed" : "pending";
 }
 

@@ -65,7 +65,7 @@ const bare = rowFromOutlook(toAnalysis({ shell: { profile: { name: "Abc", [src("
 assert.deepEqual([bare.ss, bare.ai, bare.air, bare.aipt, bare.con], [null, null, null, null, "Neutral"], "explicit nulls: no score / no report / no coverage");
 const absent = rowFromOutlook(toAnalysis({ shell: { profile: { name: "Abc" } }, page: {} }, "ABC"), "ABC");
 assert.deepEqual([absent.ss, absent.ai, absent.con], [undefined, undefined, undefined], "absent keys: carry");
-assert.throws(() => toAnalysis({ page: { headline } }, "ABC"), /no profile/);
+assert.throws(() => toAnalysis({ page: { headline } }, "ABC"), /^Error: not covered upstream \(no profile\)/); // an ETF: final, not retried
 // Upside / Risks: positives/negatives -> stocks_extra keyPoints -> parseBullBearPayload
 const pt = (t) => ({ title: t, description: `${t} body` });
 assert.deepEqual(parseBullBearPayload(toAnalysis({ shell: { profile }, page: { positives: [pt("Up")], negatives: [pt("Down")] } }, "ABC"), "ABC"),

@@ -3,7 +3,8 @@
 // them and maps the answer back to the OLD payload shapes ({models:{stocks|ratings|experts}}), so
 // the row mappers (rowFromOutlook, forecastFields, forecastsFromPayload) did not have to change.
 // ponytail: the function ids live in SRC_MAP and change when upstream redeploys; a stale id fails
-// every ticker and trips the health gate. Read them from the site's JS bundle if that gets frequent.
+// every ticker and trips the health gate (it reads "not covered": the lite run checks that against a
+// known-covered ticker, see fetchRows). Read them from the site's JS bundle if that gets frequent.
 import { getText } from "./src-fetch.mjs";
 import { extractJson } from "./bullbear-payload.mjs";
 import { SRC_BASE, src } from "./source.mjs";
@@ -54,7 +55,8 @@ function result(body) {
   if (j?.error) throw new Error(j.error.isNotFound ? "not covered upstream" : `upstream error: ${String(typeof j.error === "string" ? j.error : j.error.message ?? JSON.stringify(j.error)).slice(0, 80)}`);
   const r = j?.result;
   if (r?.isSerializedRedirect) return moved(r);
-  if (r == null || typeof r !== "object") throw new Error("no result");
+  // no page data for the ticker (a fund/ETF): final, like isNotFound
+  if (r == null || typeof r !== "object") throw new Error("not covered upstream (no result)");
   return r;
 }
 
@@ -80,7 +82,7 @@ const pct = (x) => (x == null ? x : x / 100); // the new fields are percents; th
 const opt = (v, f) => (v === undefined ? undefined : v === null ? null : f(v));
 export function toAnalysis(r, T) {
   const p = r?.shell?.profile;
-  if (!p || typeof p !== "object") throw new Error("no profile in response");
+  if (!p || typeof p !== "object") throw new Error("not covered upstream (no profile)"); // e.g. an ETF: no company profile
   const row = {
     _id: T,
     company: { name: p.name, companyName: p.fullName, sector: p.sector, description: p.description },
@@ -104,6 +106,7 @@ export function toAnalysis(r, T) {
 }
 
 const SHAPE = { forecast: toForecast, analysis: toAnalysis };
+export const NOT_COVERED = /^not covered upstream/;
 
 // Upstream rate-limits these calls (HTTP 429 + a challenge page, for minutes), and FlareSolverr is no
 // way round it: it cannot send the headers, so it gets "Forbidden" except on edge-cache hits.
@@ -134,7 +137,7 @@ export async function getPayload(kind, T, opts = {}) {
   const before = async () => { await pace(opts.deadline)(); sent++; };
   for (let hop = 0; hop < 2; ) {
     // "not covered" is a final answer (accepted here, thrown below), not a retry
-    const ok = (b) => { try { const r = result(b); return !!r.moved || !!SHAPE[kind](r, T); } catch (e) { return e.message === "not covered upstream"; } };
+    const ok = (b) => { try { const r = result(b); return !!r.moved || !!SHAPE[kind](r, T); } catch (e) { return NOT_COVERED.test(e.message); } };
     const headers = { "x-tsr-serverFn": "true", referer: SRC_BASE + fill(src(`${kind}Page`), t), accept: "application/json" };
     let body;
     try {

@@ -10,6 +10,7 @@ eq("no request", trackStateOf(null), "none");
 eq("pending", trackStateOf({ tracked: false }), "pending");
 eq("tracked", trackStateOf({ tracked: true }), "tracked");
 eq("pending + err = failed", trackStateOf({ tracked: false, err: { at: 1, msg: "fetch failed" } }), "failed");
+eq("not covered = unavailable", trackStateOf({ tracked: false, err: { at: 1, msg: "not covered" } }), "unavailable");
 eq("tracked wins over a stale err", trackStateOf({ tracked: true, err: { at: 1, msg: "fetch failed" } }), "tracked");
 
 eq("all null", noAnalystCoverage({ con: null, pt: null, ai: null }), true);

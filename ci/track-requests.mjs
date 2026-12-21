@@ -46,7 +46,7 @@ import { tmpdir } from "node:os";
 import { hashOf } from "./classify-themes.mjs";
 import { mergeRow, rowFromOutlook } from "./keep.mjs";
 import { makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
-import { getPayload } from "./upstream.mjs";
+import { getPayload, NOT_COVERED } from "./upstream.mjs";
 
 const DB = "https://marketpulse-df5d9-default-rtdb.europe-west1.firebasedatabase.app";
 // RTDB_URL + RTDB_TOKEN: point every mode at a Firebase emulator instead (local e2e only — CI never
@@ -150,6 +150,9 @@ export function planTracks(requests, pinned, tracked = {}, cap = MAX_NEW_PER_RUN
 }
 
 const ERR_TTL_MS = 24 * 3_600_000;
+// err.msg for a ticker the source has no analysis page for (an ETF): not retried, doesn't fail the run.
+// planUnrequest still clears it after 24h, so a misread self-heals and the user can ask again.
+export const NOT_COVERED_MSG = "not covered";
 
 /** Requests to delete (→ null patch under trackRequests), so the ticker can be requested again (the
  *  rules only allow creating a request): done ones whose ticker has no row any more (it expired),
@@ -194,11 +197,11 @@ export function planMarks(requests, rowTickers, now = Date.now()) {
 
 /** Tickers this run could not deliver → the root-relative RTDB patch stamping `err` on their PENDING
  *  requests (the app shows "couldn't fetch yet"). Admin write: the rules only let users create. */
-export function planFail(failed, requests, now = Date.now()) {
+export function planFail(failed, requests, now = Date.now(), msg = "fetch failed") {
   const patch = {};
   for (const t of failed) {
     const k = tickerToKey(t);
-    if (requests?.[k]?.tracked === false) patch[`trackRequests/${k}/err`] = { at: requests[k].err?.at ?? now, msg: "fetch failed" }; // keep the first failure time, or the 24h clear never comes
+    if (requests?.[k]?.tracked === false) patch[`trackRequests/${k}/err`] = { at: requests[k].err?.at ?? now, msg }; // keep the first failure time, or the 24h clear never comes
   }
   return patch;
 }
@@ -207,7 +210,7 @@ export function planFail(failed, requests, now = Date.now()) {
 export function planFetch(requests, tracked, rowTickers, cap = MAX_NEW_PER_RUN) {
   const rows = new Set(rowTickers);
   return Object.entries(requests || {})
-    .filter(([, r]) => r?.tracked === false)
+    .filter(([, r]) => r?.tracked === false && r.err?.msg !== NOT_COVERED_MSG) // no retries: the source has no page for it
     .map(([k]) => keyToTicker(k))
     .filter((t) => tracked.includes(t) && !rows.has(t))
     .slice(0, cap);
@@ -225,16 +228,23 @@ const aiBreaker = makeBreaker();
 /** The lite fetch loop. `passed()` is the step deadline: nothing starts past it, and every ticker
  *  not attempted goes to `failed` (with fetch failures and breaker skips), so `fail` stamps `err`
  *  instead of leaving the request on "Loading analyst data" when the job is killed. */
-export async function fetchRows(want, { getRow, passed, breakerOpen }) {
-  const got = [], failed = [];
+export async function fetchRows(want, { getRow, passed, breakerOpen, canary }) {
+  const got = [], failed = [], uncovered = [];
   let breakerHit = false, cut = 0;
   for (const t of want) {
     if (passed()) { failed.push(t); cut++; continue; }
     if (breakerOpen()) { breakerHit = true; failed.push(t); continue; }
-    try { got.push(await getRow(t)); } catch (e) { console.log(`  ${t}: analysis skip (${e.message})`); failed.push(t); }
+    try { got.push(await getRow(t)); } catch (e) { console.log(`  ${t}: analysis skip (${e.message})`); (NOT_COVERED.test(e.message) ? uncovered : failed).push(t); }
   }
   if (cut) console.log(`  fetch deadline reached: ${cut} request(s) not attempted, marked failed (retried next run)`);
-  return { got, failed, breakerHit };
+  // "not covered" is also what an upstream reshape (or a stale SRC_MAP id) looks like for EVERY ticker:
+  // trust it only if a ticker we know is covered still reads fine; otherwise it's a failure (red run).
+  let canaryBad = false;
+  if (uncovered.length && canary) {
+    try { await getRow(canary); } catch (e) { canaryBad = true; console.log(`  ${canary} (known covered) also failed (${e.message}): "not covered" is not trusted this run`); }
+    if (canaryBad) failed.push(...uncovered.splice(0));
+  }
+  return { got, failed, uncovered, breakerHit, canaryBad };
 }
 
 /** The lite run starts FlareSolverr in the background (track-requests.yml) so an empty run never
@@ -398,12 +408,14 @@ async function main(mode) {
     const res = await fetchRows(want, {
       passed: () => STEP.passed(),
       breakerOpen: () => aiBreaker.open(),
+      canary: stocks[0]?.t,
       getRow: async (t) => {
         const row = mergeRow(undefined, rowFromOutlook(await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at }), t));
         if (!row?.n || row.px == null) throw new Error("no name or price in the payload");
         return row;
       },
     });
+    if (res.canaryBad) health("analysis: a covered ticker failed while others read not covered");
     if (res.breakerHit) { health("breaker open: analysis"); console.log("  analysis breaker open: the remaining requests are marked failed (err stamped, retried next run)"); }
     const failed = res.failed, got = [];
     for (const row of res.got) { stocks.push(row); seen[row.t] = seenFor(row, now); got.push(row.t); }
@@ -413,7 +425,8 @@ async function main(mode) {
     }
     console.log(`  fetched rows: ${got.length}${got.length ? `: ${got.join(", ")}` : ""}`);
     if (failed.length) console.log(`  failed: ${failed.join(", ")}`);
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `tickers=${got.join(",")}\nfailed=${failed.join(",")}\n`);
+    if (res.uncovered.length) console.log(`  not covered by the source (live price only): ${res.uncovered.join(", ")}`);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `tickers=${got.join(",")}\nfailed=${failed.join(",")}\nuncovered=${res.uncovered.join(",")}\n`);
   } else if (mode === "mark") {
     const rows = JSON.parse(readFileSync(STOCKS, "utf8")).map((r) => r.t);
     const patch = planMarks(pending, rows);
@@ -425,8 +438,10 @@ async function main(mode) {
     const live = (await rtdb(token, "GET", "trackedRows.json?shallow=true")) || {};
     const lost = (process.env.TICKERS || "").split(",").filter(Boolean).filter((t) => !(tickerToKey(t) in live));
     const bad = [...new Set([...(process.env.FAILED || "").split(",").filter(Boolean), ...lost])];
-    const patch = planFail(bad, pending);
+    const uncov = (process.env.UNCOVERED || "").split(",").filter(Boolean);
+    const patch = { ...planFail(uncov, pending, Date.now(), NOT_COVERED_MSG), ...planFail(bad, pending) };
     if (Object.keys(patch).length) await rtdb(token, "PATCH", ".json", patch);
+    if (uncov.length) console.log(`  not covered (no retries): ${uncov.join(", ")}`);
     console.log(`  failed requests: ${bad.length ? bad.join(", ") : "none"}`);
     if (bad.length) process.exitCode = 1;
   } else {

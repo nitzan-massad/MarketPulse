@@ -52,6 +52,9 @@ assert.deepEqual(planFail(["NNNN"], { NNNN: { tracked: false, err: { at: 7, msg:
   assert.equal(again["trackRequests/NNNN/err"].at, T0);
   assert.deepEqual(planUnrequest({ NNNN: { ...req(1), err: again["trackRequests/NNNN/err"] } }, [], 100 * H), { NNNN: null }); }
 assert.deepEqual(planFail([], { NNNN: req(1) }, 1), {});
+// not covered (an ETF): its own err msg, and planFetch never retries it
+assert.deepEqual(planFail(["CPER"], { CPER: req(1) }, 3, "not covered"), { "trackRequests/CPER/err": { at: 3, msg: "not covered" } });
+assert.deepEqual(planFetch({ CPER: { ...req(1), err: { at: 3, msg: "not covered" } }, FCX: { ...req(1), err: { at: 3, msg: "fetch failed" } } }, ["CPER", "FCX"], []), ["FCX"]);
 
 // watchlists (object or legacy array) are merged, de-duplicated, sorted, uid-free
 assert.deepEqual(
@@ -132,6 +135,12 @@ assert.equal(rtdbUrl("trackRequests/NNNN.json", "http://127.0.0.1:9000/"), "http
   let n = 0;
   const br = await fetchRows(["A", "B", "C"], { getRow: async (t) => ({ t }), passed: () => false, breakerOpen: () => n++ >= 1 });
   assert.deepEqual([br.got.map((x) => x.t), br.failed, br.breakerHit], [["A"], ["B", "C"], true], "open breaker -> rest failed");
+  const nc = await fetchRows(["ETF", "BAD"], { getRow: async (t) => { throw new Error(t === "ETF" ? "not covered upstream (no profile)" : "unusable response"); }, passed: () => false, breakerOpen: () => false });
+  assert.deepEqual([nc.uncovered, nc.failed], [["ETF"], ["BAD"]], "not covered -> uncovered, not failed");
+  const ok = await fetchRows(["ETF"], { canary: "AAPL", getRow: async (t) => { if (t === "ETF") throw new Error("not covered upstream (no profile)"); return { t }; }, passed: () => false, breakerOpen: () => false });
+  assert.deepEqual([ok.uncovered, ok.failed, ok.got, !!ok.canaryBad], [["ETF"], [], [], false], "canary fine -> trust not covered (canary row not kept)");
+  const rs = await fetchRows(["ETF", "X"], { canary: "AAPL", getRow: async () => { throw new Error("not covered upstream (no profile)"); }, passed: () => false, breakerOpen: () => false });
+  assert.deepEqual([rs.uncovered, rs.failed, rs.canaryBad], [[], ["ETF", "X"], true], "a covered ticker reads not covered too (reshape) -> all failed, red run");
   const src = readFileSync(new URL("./track-requests.mjs", import.meta.url), "utf8");
   const fetchMode = src.slice(src.indexOf('mode === "fetch"'), src.indexOf('mode === "mark"'));
   assert.match(fetchMode, /stepDeadline\(/, "the fetch mode sets a deadline");

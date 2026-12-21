@@ -18,6 +18,7 @@ const server = createServer((req, res) => {
   if (ticker === "old") { res.end(JSON.stringify({ href: "/stocks/new/forecast", statusCode: 301, isSerializedRedirect: true })); return; }
   if (ticker === "loop") { res.end(JSON.stringify({ href: "/stocks/loop/forecast", isSerializedRedirect: true })); return; }
   if (ticker === "gone") { res.end(JSON.stringify({ t: 10, i: 0, p: { k: ["result", "error"], v: [{ t: 2, s: 0 }, { t: 10, i: 1, p: { k: ["isNotFound"], v: [{ t: 2, s: 2 }] } }] } })); return; }
+  if (ticker === "etf") { res.end(wire({ t: 2, s: 0 })); return; } // a fund: 200, but no result
   if (ticker === "junk") { res.end("not json"); return; }
   res.end(wire(ratings));
 });
@@ -36,6 +37,9 @@ try {
   hits.flare = 0;
   await assert.rejects(getPayload("forecast", "GONE", opts), /not covered upstream/);
   assert.equal(hits.flare, 0, "not covered is final: no retries, no FlareSolverr");
+  hits.fn = [];
+  await assert.rejects(getPayload("forecast", "ETF", opts), /^Error: not covered upstream \(no result\)/);
+  assert.deepEqual([hits.fn, hits.flare], [["etf"], 0], "no result (an ETF) is final too: one call, no FlareSolverr");
 
   hits.flare = 0; hits.fn = []; busy = 1;
   assert.ok(await getPayload("forecast", "NEW", opts), "a 429 pauses, then the retry succeeds");
