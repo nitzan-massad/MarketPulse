@@ -3337,3 +3337,7 @@ table.bt{table-layout:auto}
 @media(max-width:760px){.bc-arrows{display:none}.bc-card{flex-basis:72%; aspect-ratio:auto; min-height:230px}}
 @media(prefers-reduced-motion:reduce){.bc-card{transition:none}.bc-card:hover{transform:none}}
 .bc-tests{gap:3px !important; flex-wrap:nowrap !important}.bc-tests li{font-size:11px; padding:3px 6px 3px 5px; gap:3px; white-space:nowrap}
+/* Best picks cards scroll down, not sideways: a wrapping grid per group */
+.bc-strip{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; overflow:visible; scroll-snap-type:none; padding:2px 0 6px; margin:0}
+.bc-card{flex:none; aspect-ratio:auto; min-height:224px}
+@media(max-width:760px){.bc-strip{grid-template-columns:minmax(0,1fr); gap:10px}.bc-card{min-height:0}}

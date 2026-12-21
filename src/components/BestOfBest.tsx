@@ -216,10 +216,6 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
     );
   };
 
-  const scrollStrip = (key: string, dir: 1 | -1) => {
-    const el = document.getElementById(`bc-strip-${key}`);
-    if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.85, 240), behavior: "smooth" });
-  };
 
   return (
     <div className="bob">
@@ -265,16 +261,6 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
                   <path d={isShut ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} />
                 </svg>
               </button>
-              {!isShut && g.list.length > 1 && (
-                <div className="bc-arrows">
-                  <button type="button" aria-label={`Scroll ${g.label} left`} onClick={() => scrollStrip(g.key, -1)}>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-                  </button>
-                  <button type="button" aria-label={`Scroll ${g.label} right`} onClick={() => scrollStrip(g.key, 1)}>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-                  </button>
-                </div>
-              )}
             </div>
             {!isShut &&
               (g.list.length === 0 ? (
