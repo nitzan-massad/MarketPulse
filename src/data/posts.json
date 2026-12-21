@@ -1,5 +1,32 @@
 [
   {
+    "id": "VKTX-2026-12-21T11:09:57.908Z",
+    "ts": "2026-12-21T11:09:57.908Z",
+    "kind": "surprise",
+    "ticker": "VKTX",
+    "name": "Viking Therapeutics",
+    "sector": "Healthcare",
+    "text": "~168% upside, blows sector's 24% away.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "VKTX appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 168.2,
+      "price": 38.78,
+      "priceTarget": 104,
+      "consensus": "StrongBuy",
+      "analysts": 8,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 23.8
+    },
+    "descriptor": "Metabolic Therapy Developer",
+    "image": "VKTX-2026-12-21T11-09-57-908Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "DASH-2026-12-19T19:40:47.425Z",
     "ts": "2026-12-19T19:40:47.425Z",
     "kind": "contrarian",
@@ -5417,30 +5444,6 @@
     },
     "descriptor": "Video Game Publisher",
     "image": "TTWO-2026-10-01T20-29-18-404Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-01T11:25:56.889Z",
-    "ts": "2026-10-01T11:25:56.889Z",
-    "kind": "list",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "182% upside leads the list of 5.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "members": "Fervo Energy Company Class A (181.8% to $38.3), Agenus (171.9% to $27), Praxis Precision Medicines (154.3% to $740.7), Terawulf (148.5% to $36.77), Opus Genetics (147.9% to $12)",
-      "count": 5,
-      "leader": "Fervo Energy Company Class A",
-      "leaderUpside": 181.8
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-01T11-25-56-889Z.jpg",
     "imageSource": "flux"
   }
 ]
