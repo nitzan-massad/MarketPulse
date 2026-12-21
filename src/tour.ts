@@ -19,7 +19,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: "best", sel: ['[data-tour="nav-best"]'], title: "Best picks", body: "Stocks that pass our 3 tests: analysts, Pulse Score and AI." },
   { id: "search", sel: [".sp-topsearch"], title: "Search", body: "Find any US stock by name or ticker." },
   { id: "mood", sel: [".sp-topmood"], title: "Market mood", body: "Are investors fearful or greedy today?" },
-  { id: "bell", sel: [".sp-topbell"], title: "Alerts", body: "Sign in and we'll tell you when a stock you follow moves 5%." },
+  { id: "bell", sel: [".sp-topbell"], title: "Alerts", body: "Sign in to hear about new analyst ratings on stocks you follow." },
   { id: "tabs", sel: ["#tabs"], title: "Rank the list", body: "By analysts' target, Pulse Score or AI score." },
   { id: "row", sel: ["tbody tr.row-open"], title: "Open a stock", body: "Tap any row for targets, scores and the chart." },
   { id: "watch", sel: ['[data-tour="nav-watch"]'], title: "Watchlist", body: "Tap ☆ on a stock to keep it here." },
