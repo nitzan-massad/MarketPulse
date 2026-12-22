@@ -666,7 +666,7 @@ the Health gate. `ci/test-workflow-dry-run.mjs` asserts this list, and that fold
 ### Step timeouts
 
 Every `continue-on-error` step has its own `timeout-minutes` (fold 5, pin 5, snapshot 15, backfill
-150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, themes 15; mark/clear 5). Those before
+150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, themes 15, TL;DRs 10; mark/clear 5). Those before
 the commit add up to 238, and the job's 255 covers that plus a margin, so a hang in any one of them
 ends that step, never the job before "Commit refreshed data". `ci/test-workflow-dry-run.mjs`
 enforces the sum: add a step, give it a timeout, and raise the job limit if the sum needs it.

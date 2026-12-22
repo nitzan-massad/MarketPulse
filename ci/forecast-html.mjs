@@ -22,7 +22,7 @@ import { cleanName } from "./forecast-merge.mjs";
 
 // Cloudflare's interstitial / block / rate-limit pages. FlareSolverr returns them as status "ok"
 // when it loses the challenge, which happens under concurrent load (measured: 0/24 at 2 parallel
-// fetches, 2/24 at 4; CI runs forecasts x2 beside bullbear on one instance). One parses to [], and
+// fetches, 2/24 at 4; CI runs forecasts x2 on one instance). One parses to [], and
 // the merge then wrote the JSON rows alone — MA, DLR, DNLI missed every post-earnings rating on
 // 2026-11-07. Matched on markers every Cloudflare page carries, not only the "Just a moment" title.
 // NOT bare `cdn-cgi/challenge-platform`: every real provider page loads its `.../scripts/jsd/main.js`

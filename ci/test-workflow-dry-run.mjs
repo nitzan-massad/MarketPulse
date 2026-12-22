@@ -95,8 +95,12 @@ console.log(`site.yml dry_run: ${writers.length} external writers gated, fold re
 // Bulls/bears and forecasts share upstream's rate limit, paced per process: they must run one after the
 // other (never both in the background at once) at the default gap, and a hung bulls/bears must be capped.
 {
-  const run = code(find(/^Backfill forecasts/));
-  assert.match(run, /timeout \d+m node ci\/scrape-bullbear\.mjs[^\n]*& b=\$!\n\s*wait \$b[^\n]*\n[\s\S]*node ci\/scrape-forecasts\.mjs/, "backfill: capped bulls/bears, waited on, then forecasts");
+  const step = find(/^Backfill forecasts/), run = code(step);
+  // `|| rb=$?`: under bash -e a bare wait would end the step on a bulls/bears failure, skipping forecasts.
+  // sleep 2.5: keeps the gap across the handoff. kill -0: a cancelled wait must not start forecasts.
+  const m = run.match(/timeout (\d+)m node ci\/scrape-bullbear\.mjs \|\| rb=\$\?; sleep 2\.5;[^\n]*& b=\$!\n\s*wait \$b \|\| rb=\$\?\n\s*if ! kill -0 \$b 2>\/dev\/null; then\n[^\n]*node ci\/scrape-forecasts\.mjs/);
+  assert(m, "backfill: capped bulls/bears, gap, `wait $b || rb=$?`, kill -0 guard, then forecasts");
+  assert(Number(m[1]) <= tmo(step) / 2, `bulls/bears cap ${m[1]} min must leave forecasts at least half of the step's ${tmo(step)}`);
   assert(!/UPSTREAM_GAP_MS/.test(run), "backfill: scrapers run one at a time, so both use the default upstream gap");
   console.log("site.yml backfill: bulls/bears capped and finished before forecasts — ok");
 }
