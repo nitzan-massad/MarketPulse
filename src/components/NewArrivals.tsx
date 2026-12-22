@@ -36,6 +36,18 @@ interface ReviewItem {
   d: string; // review date
 }
 
+// What's new filter chips. A review's direction comes from its own target move (opt → pt) and rating word.
+type FilterKey = "all" | "raised" | "cut" | "buy" | "hold" | "joined";
+const FILTER_KEYS: FilterKey[] = ["all", "raised", "cut", "buy", "hold", "joined"];
+const FILTERS: Record<FilterKey, { label: string; test: (r: ReviewItem | null, joined: boolean) => boolean }> = {
+  all: { label: "All", test: () => true },
+  raised: { label: "Target raised", test: (r) => !!r && r.opt != null && r.pt != null && r.pt > r.opt },
+  cut: { label: "Target cut", test: (r) => !!r && r.opt != null && r.pt != null && r.pt < r.opt },
+  buy: { label: "Buy ratings", test: (r) => !!r && /buy|outperform|overweight/i.test(r.r ?? "") },
+  hold: { label: "Hold or sell", test: (r) => !!r && /hold|neutral|sell|underperform|underweight/i.test(r.r ?? "") },
+  joined: { label: "Joined our lists", test: (_r, joined) => joined },
+};
+
 interface NewArrivalsProps {
   onOpen: (s: Stock, list?: Stock[]) => void;
   onOpenReview: (s: Stock, list: Stock[], key: string) => void; // opens the forecast view + glows this review
@@ -88,18 +100,27 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
   }, [reviews, STOCKS]);
   const listStocks = useMemo(() => items.map((x) => x.s), [items]);
 
+  // the filter row: each chip counts what it would show
+  const [flt, setFlt] = useState<FilterKey>("all");
+  const counts = useMemo(() => {
+    const c = {} as Record<FilterKey, number>;
+    for (const k of FILTER_KEYS) c[k] = items.filter((x) => FILTERS[k].test(x.review, x.info != null)).length;
+    return c;
+  }, [items]);
+  const shown = useMemo(() => items.filter((x) => FILTERS[flt].test(x.review, x.info != null)), [items, flt]);
+
   // newest first, split into Today / This week / Earlier so the page reads like a short news list
   const groups = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const week = today - 6 * 86400000;
     const gs = [
-      { key: "today", label: "Today", rows: items.filter((x) => x.when >= today) },
-      { key: "week", label: "This week", rows: items.filter((x) => x.when < today && x.when >= week) },
-      { key: "older", label: "Earlier this month", rows: items.filter((x) => x.when < week) },
+      { key: "today", label: "Today", rows: shown.filter((x) => x.when >= today) },
+      { key: "week", label: "This week", rows: shown.filter((x) => x.when < today && x.when >= week) },
+      { key: "older", label: "Earlier this month", rows: shown.filter((x) => x.when < week) },
     ];
     return gs.filter((g) => g.rows.length > 0);
-  }, [items]);
+  }, [shown]);
 
   return (
     <div className="bob">
@@ -115,6 +136,16 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
           </span>
         </div>
       </header>
+
+      {items.length > 0 && (
+        <div className="nf-bar" role="group" aria-label="Show">
+          {FILTER_KEYS.filter((k) => k === "all" || counts[k] > 0).map((k) => (
+            <button key={k} type="button" className={`nf-chip${flt === k ? " on" : ""}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>
+              {FILTERS[k].label} <span className="nf-n">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="bob-empty">No new names this month.</div>
@@ -151,7 +182,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                     <div className="bc-top">
                       <div className="bc-id">
                         <b>{s.t}</b>
-                        <span>{s.n}</span>
+                        <span title={s.n || undefined}>{s.n}</span>
                       </div>
                       <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                         <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />

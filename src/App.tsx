@@ -60,6 +60,7 @@ const loadFeed = () => import("./components/PostFeed");
 const loadSignIn = () => import("./components/SignInModal");
 import LikeToast from "./components/LikeToast";
 import Tour from "./components/Tour";
+import InstallPrompt from "./components/InstallPrompt";
 import { shouldShowTour, TOUR_KEY } from "./tour";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
@@ -642,6 +643,7 @@ export default function App() {
       />
 
       {tourOpen && !overlayOpen && <Tour onClose={closeTour} signedIn={!!user} />}
+      {!tourOpen && !overlayOpen && <InstallPrompt />}
       <LiveCtx.Provider value={liveCtx}>
       {!STOCKS.length ? (
         <p className="empty" role="status">Loading stocks…</p>

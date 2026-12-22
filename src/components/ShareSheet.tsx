@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { InstallRow } from "./InstallPrompt";
 import { createPortal } from "react-dom";
 import { track } from "../analytics";
 
@@ -113,6 +114,7 @@ export default function ShareSheet({ title, url, text, preview, onCopy, onClose 
           </svg>
           Copy link
         </button>
+        <InstallRow />
       </div>
     </div>,
     document.body,

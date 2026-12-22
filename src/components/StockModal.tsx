@@ -992,6 +992,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     return out;
   }, [forecasts, pinKeys]);
+  // the rating the ruler explains: the one a notification pointed at, else the newest
+  const fcFocus = useMemo(
+    () => fcOrdered.find((f) => hotKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
+    [fcOrdered, hotKeys],
+  );
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
     if (!fcSort) return fcOrdered;
@@ -1417,9 +1422,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           {/* head line — ticker now lives in the title bar; company + price here */}
           <div className="mkm-head">
             <div className="mkm-cocol">
+              {/* what the company does, then who it is: the one-line summary leads */}
               <div className="mkm-co">
-                {name}
-                {sector ? " · " + secLabel(sector) : ""}
+                {tldr && <div className="mkm-cotl">{tldr}</div>}
+                <div className="mkm-cosub">
+                  {name}
+                  {sector ? " · " + secLabel(sector) : ""}
+                </div>
               </div>
               {earnings && (
                 <div className="mkm-earn">
@@ -1443,13 +1452,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             </div>
             {/* price + % move as one unit: never split; on a phone a long company name wraps instead */}
             <div className="mkm-pxgrp">
-            <div className="mkm-px">{usd(price)}</div>
             {/* While a range loads, the previous figure stays (dimmed) rather than "…": the two
                 widths differ, and on a phone the % wraps under the price — swapping them made
                 the whole card shrink and grow back on every range click. */}
             <div className={`mkm-chg ${dir}${pctLoading ? " skel" : ""}`}>
               {pctLoading && rangePct == null ? "…" : rangePct == null ? "—" : `${arrow}${pct(rangePct).replace(/^[+-]/, "")}`}
             </div>
+            <div className="mkm-px">{usd(price)}</div>
             </div>
             {extShown && (
               <div className="mkm-ext">
@@ -1857,15 +1866,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             </div>
           </div>
 
-          {/* company description — the TL;DR alone until Show more; with no TL;DR, two lines shown */}
+          {/* company description: two lines until Show more (the one-line summary sits in the head) */}
           {desc && (
             <div className="mkm-about" data-sec="about">
               <div className="mkm-abouthdr">About {name}</div>
-              {tldr && <p className="mkm-tldr">{tldr}</p>}
               <p
                 id={`mkm-desc-${stock.t}`}
-                hidden={!descOpen && !!tldr}
-                className={`mkm-desc ${descOpen || tldr ? "" : "mkm-clamp2"}`}
+                className={`mkm-desc ${descOpen ? "" : "mkm-clamp2"}`}
                 title={descOpen ? "Collapse" : "Expand"}
                 onClick={() => setDescOpen((v) => !v)}
               >
@@ -2049,17 +2056,33 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               </div>
               {/* opened from a notification there is no stock card under the list, so offer one
                   plain link to it rather than making the whole header a hidden button */}
+              {price != null && (
+                <div className="mkm-fcpx-m">
+                  <b>{usd(price)}</b>
+                  {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
+                </div>
+              )}
+              {tldr && <div className="mkm-fctl">{tldr}</div>}
               {fcFromHighlight.current && (
                 <button type="button" className="mkm-fcopen" onClick={() => setCardUp(true)}>
                   View {stock.t} stock page <span aria-hidden="true">›</span>
                 </button>
               )}
             </div>
+            {price != null && (
+              <div className="mkm-fcpx">
+                <b>{usd(price)}</b>
+                {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
+              </div>
+            )}
             <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
             <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
           </div>
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
           <div className="mkm-scroll">
+            {fcFocus && price != null && price > 0 && (
+              <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
+            )}
             <div className="mkm-fcfull mkm-fcfull-modal">
               <div className="mkm-fctable">
                 <div className="mkm-fchead">
@@ -2119,6 +2142,47 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       document.body,
     )}
     </>
+  );
+}
+
+/* Where the stock is today against what one analyst now expects, and what they expected before.
+   A plain track with three marks; the values sit in a row under it so labels never collide. */
+function TargetRuler({ px, f, usd, date }: { px: number; f: Forecast; usd: (v: number) => string; date: string }) {
+  const was = f.opt != null && f.opt !== f.pt ? f.opt : null;
+  const vals = [px, f.pt, ...(was != null ? [was] : [])];
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max - min) * 0.12 || max * 0.05;
+  const lo = Math.max(0, min - pad), hi = max + pad;
+  const at = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+  const up = f.pt >= px;
+  const gap = ((f.pt - px) / px) * 100;
+  const move = was != null ? ((f.pt - was) / was) * 100 : null;
+  const who = f.f || f.n || "This analyst";
+  return (
+    <div className="tr-box" role="img" aria-label={`Today ${usd(px)}, ${who} target ${usd(f.pt)}${was != null ? `, was ${usd(was)}` : ""}`}>
+      <div className="tr-cap">
+        <b>{who}</b> · {(f.r || "Rating").replace(/^./, (c) => c.toUpperCase())} · {date}
+      </div>
+      <div className="tr-say">
+        {was != null ? (
+          <>Target {move! >= 0 ? "raised" : "cut"} <b className={move! >= 0 ? "up" : "dn"}>{Math.abs(move!).toFixed(1)}%</b>, now </>
+        ) : (
+          <>Target is </>
+        )}
+        <b className={up ? "up" : "dn"}>{Math.abs(gap).toFixed(1)}% {up ? "above" : "below"}</b> today's price
+      </div>
+      <div className="tr-track" aria-hidden="true">
+        <span className={`tr-band ${up ? "up" : "dn"}`} style={{ left: at(Math.min(px, f.pt)), width: `calc(${at(Math.max(px, f.pt))} - ${at(Math.min(px, f.pt))})` }} />
+        {was != null && <i className="tr-m was" style={{ left: at(was) }} />}
+        <i className="tr-m now" style={{ left: at(px) }} />
+        <i className={`tr-m tgt ${up ? "up" : "dn"}`} style={{ left: at(f.pt) }} />
+      </div>
+      <div className="tr-keys">
+        <span><i className="tr-m now" />Today <b>{usd(px)}</b></span>
+        {was != null && <span><i className="tr-m was" />Was <b>{usd(was)}</b></span>}
+        <span><i className={`tr-m tgt ${up ? "up" : "dn"}`} />{was != null ? "New target" : "Target"} <b>{usd(f.pt)}</b></span>
+      </div>
+    </div>
   );
 }
 
