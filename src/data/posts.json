@@ -1,5 +1,32 @@
 [
   {
+    "id": "ANT-2026-12-22T08:01:30.268Z",
+    "ts": "2026-12-22T08:01:30.268Z",
+    "kind": "newcomer",
+    "ticker": "ANT",
+    "name": "Anthropic PBC",
+    "sector": "Technology",
+    "text": "New for 32 days, 0.2% upside, 30 analysts.",
+    "score": 60,
+    "reasons": [
+      "6 digits of concrete detail",
+      "length in band",
+      "ANT appeared in a recent post"
+    ],
+    "facts": {
+      "seenIn": 74,
+      "windowSnapshots": 241,
+      "days": 31.8,
+      "upside": 0.2,
+      "consensus": "StrongBuy",
+      "analysts": 30,
+      "pulseScore": 6
+    },
+    "descriptor": "AI Research Lab",
+    "image": "ANT-2026-12-22T08-01-30-268Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "RAPP-2026-12-22T03:14:21.042Z",
     "ts": "2026-12-22T03:14:21.042Z",
     "kind": "surprise",
@@ -5417,33 +5444,6 @@
     },
     "descriptor": "Psilocybin Therapy Developer",
     "image": "CMPS-2026-10-02T11-18-14-606Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-02T03:09:14.356Z",
-    "ts": "2026-10-02T03:09:14.356Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~182% upside, doubles its sector's 41%.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 181.8,
-      "price": 13.59,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 41.3
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-02T03-09-14-356Z.jpg",
     "imageSource": "flux"
   }
 ]
