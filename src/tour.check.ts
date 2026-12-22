@@ -2,7 +2,7 @@
 // Run:
 //   npx tsc src/tour.ts src/tour.check.ts --outDir /tmp/tour --module commonjs --target es2020 \
 //     --lib es2020,dom --skipLibCheck && node /tmp/tour/tour.check.js
-import { placeCard, shouldShowTour, TOUR_STEPS } from "./tour";
+import { adoptAnonTour, placeCard, shouldShowTour, TOUR_STEPS } from "./tour";
 
 let failed = 0;
 function eq(label: string, got: unknown, want: unknown): void {
@@ -10,6 +10,10 @@ function eq(label: string, got: unknown, want: unknown): void {
   if (g !== w) { failed++; console.error(`FAIL ${label}: got ${g}, want ${w}`); }
   else console.log(`ok   ${label}`);
 }
+eq("adopt: seen signed out, nobody else here", adoptAnonTour("A", "done", ["mp_tour_v1", "x"]), "done");
+eq("adopt: not seen", adoptAnonTour("A", null, []), null);
+eq("adopt: another account used the tour here", adoptAnonTour("A", "done", ["mp_tour_v1", "mp_tour_v1:B"]), null);
+eq("adopt: own key doesn't block", adoptAnonTour("A", "skip", ["mp_tour_v1:A"]), "skip");
 const vp = { w: 375, h: 812 }, card = { w: 300, h: 150 };
 
 // no target: centred

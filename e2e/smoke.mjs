@@ -101,6 +101,7 @@ await context.addInitScript(() => {
     sessionStorage.setItem("e2e_init", "1");
     localStorage.clear();
     localStorage.setItem("mp_dev_signedin", "1");
+    localStorage.setItem("mp_tour_v1", "done"); // the first-visit tour would cover what the steps click
   }
 });
 

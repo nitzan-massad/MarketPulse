@@ -1,5 +1,108 @@
 [
   {
+    "id": "RAPP-2026-12-22T10:49:17.319Z",
+    "ts": "2026-12-22T10:49:17.319Z",
+    "kind": "list",
+    "ticker": "RAPP",
+    "name": "Rapport Therapeutics, Inc.",
+    "sector": "Healthcare",
+    "text": "~196% upside leads the list of five.",
+    "score": 54,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "RAPP appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Rapport Therapeutics (196.4% to $68), Ondas (186.4% to $14.75), PepGen (179.7% to $12.25), COMPASS Pathways (155.8% to $28.5), Ionis Pharmaceuticals (148.6% to $67.13)",
+      "count": 5,
+      "leader": "Rapport Therapeutics",
+      "leaderUpside": 196.4
+    },
+    "descriptor": "CNS Therapeutics Developer"
+  },
+  {
+    "id": "ANT-2026-12-22T08:01:30.268Z",
+    "ts": "2026-12-22T08:01:30.268Z",
+    "kind": "newcomer",
+    "ticker": "ANT",
+    "name": "Anthropic PBC",
+    "sector": "Technology",
+    "text": "New for 32 days, 0.2% upside, 30 analysts.",
+    "score": 60,
+    "reasons": [
+      "6 digits of concrete detail",
+      "length in band",
+      "ANT appeared in a recent post"
+    ],
+    "facts": {
+      "seenIn": 74,
+      "windowSnapshots": 241,
+      "days": 31.8,
+      "upside": 0.2,
+      "consensus": "StrongBuy",
+      "analysts": 30,
+      "pulseScore": 6
+    },
+    "descriptor": "AI Research Lab",
+    "image": "ANT-2026-12-22T08-01-30-268Z.jpg",
+    "imageSource": "flux"
+  },
+  {
+    "id": "RAPP-2026-12-22T03:14:21.042Z",
+    "ts": "2026-12-22T03:14:21.042Z",
+    "kind": "surprise",
+    "ticker": "RAPP",
+    "name": "Rapport Therapeutics, Inc.",
+    "sector": "Healthcare",
+    "text": "~194% upside, 14 analysts, doubles sector.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "RAPP appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 193.7,
+      "price": 23.15,
+      "priceTarget": 68,
+      "consensus": "StrongBuy",
+      "analysts": 14,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 23.1
+    },
+    "descriptor": "CNS Therapeutics Developer",
+    "image": "RAPP-2026-12-22T03-14-21-042Z.jpg",
+    "imageSource": "flux"
+  },
+  {
+    "id": "GS-2026-12-21T21:38:00.357Z",
+    "ts": "2026-12-21T21:38:00.357Z",
+    "kind": "newcomer",
+    "ticker": "GS",
+    "name": "Goldman Sachs Group",
+    "sector": "Financial",
+    "text": "26% upside, new to board 61 days.",
+    "score": 36,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "seenIn": 185,
+      "windowSnapshots": 241,
+      "days": 61.1,
+      "upside": 26.3,
+      "consensus": "Buy",
+      "analysts": 16,
+      "pulseScore": 6
+    },
+    "descriptor": "Global Investment Bank",
+    "image": "GS-2026-12-21T21-38-00-357Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VKTX-2026-12-21T11:09:57.908Z",
     "ts": "2026-12-21T11:09:57.908Z",
     "kind": "surprise",
@@ -5334,116 +5437,6 @@
     },
     "descriptor": "Memory Chip Maker",
     "image": "MU-2026-10-02T19-48-35-380Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CMPS-2026-10-02T11:18:14.606Z",
-    "ts": "2026-10-02T11:18:14.606Z",
-    "kind": "record",
-    "ticker": "CMPS",
-    "name": "COMPASS Pathways",
-    "sector": "Healthcare",
-    "text": "~119% upside, its window high, up from 67%.",
-    "score": 41,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (36% word overlap)"
-    ],
-    "facts": {
-      "upside": 119.2,
-      "windowLow": 66.8,
-      "windowHigh": 119.2,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 11.95,
-      "priceTarget": 26.2,
-      "analysts": 14,
-      "sectorMedianUpside": 39.2
-    },
-    "descriptor": "Psilocybin Therapy Developer",
-    "image": "CMPS-2026-10-02T11-18-14-606Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-02T03:09:14.356Z",
-    "ts": "2026-10-02T03:09:14.356Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~182% upside, doubles its sector's 41%.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 181.8,
-      "price": 13.59,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 41.3
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-02T03-09-14-356Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CSX-2026-10-02T00:13:03.125Z",
-    "ts": "2026-10-02T00:13:03.125Z",
-    "kind": "newcomer",
-    "ticker": "CSX",
-    "name": "CSX",
-    "sector": "Industrials",
-    "text": "17 days on board, 16.5% upside expected.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "CSX appeared in a recent post"
-    ],
-    "facts": {
-      "seenIn": 81,
-      "windowSnapshots": 145,
-      "days": 16.9,
-      "upside": 16.5,
-      "consensus": "Buy",
-      "analysts": 21,
-      "pulseScore": 6
-    },
-    "descriptor": "Rail Cargo Transport",
-    "image": "CSX-2026-10-02T00-13-03-125Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "TTWO-2026-10-01T20:29:18.404Z",
-    "ts": "2026-10-01T20:29:18.404Z",
-    "kind": "contrarian",
-    "ticker": "TTWO",
-    "name": "Take-Two Interactive",
-    "sector": "CommunicationServices",
-    "text": "~44% upside, quant and AI sharply diverge.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "aiScore": 54,
-      "aiRating": "Neutral",
-      "consensus": "StrongBuy",
-      "upside": 44.3,
-      "price": 207.5,
-      "analysts": 11,
-      "bullish": "quant"
-    },
-    "descriptor": "Video Game Publisher",
-    "image": "TTWO-2026-10-01T20-29-18-404Z.jpg",
     "imageSource": "flux"
   }
 ]

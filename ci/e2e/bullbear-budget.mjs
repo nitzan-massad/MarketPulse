@@ -1,6 +1,6 @@
 // E2E: does the bulls/bears switch to the per-ticker analysis payload (commit dfc2000d6) still fit the
 // CI budget? Measures plain-fetch latency, bytes, JSON.parse time and heap on N real tickers, then
-// extrapolates to site.yml's worst case (LIMIT=200 + near-earnings) beside forecasts on one
+// extrapolates to site.yml's worst case (LIMIT=200 + near-earnings, run before forecasts) on one
 // FlareSolverr, and checks the workflow wiring (timeouts, continue-on-error, Health gate strings).
 //   node ci/e2e/bullbear-budget.mjs            (N=20 tickers, ~45s, 20 provider requests)
 //   N=5 node ci/e2e/bullbear-budget.mjs        CACHE_ONLY=1 -> no network (parse/heap only)
@@ -43,8 +43,8 @@ check("backfill step: continue-on-error + timeout-minutes 150", () => {
   assert.match(step, /continue-on-error:\s*true/);
   assert.equal(stepTmo, STEP_MIN);
 });
-check("bullbear runs LIMIT=200 beside forecasts LIMIT=300 PARALLEL=2", () => {
-  assert.match(step, /LIMIT=200 node ci\/scrape-bullbear\.mjs .*&/);
+check("bullbear runs LIMIT=200 before forecasts LIMIT=300 PARALLEL=2", () => {
+  assert.match(step, /LIMIT=200 (timeout \S+ )?node ci\/scrape-bullbear\.mjs .*&/);
   assert.match(step, /LIMIT=300 PARALLEL=2 node ci\/scrape-forecasts\.mjs &/);
 });
 check("Health gate trips on ANY $RUNNER_TEMP/health line (no per-string grep)", () =>
