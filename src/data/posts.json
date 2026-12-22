@@ -1,5 +1,27 @@
 [
   {
+    "id": "RAPP-2026-12-22T10:49:17.319Z",
+    "ts": "2026-12-22T10:49:17.319Z",
+    "kind": "list",
+    "ticker": "RAPP",
+    "name": "Rapport Therapeutics, Inc.",
+    "sector": "Healthcare",
+    "text": "~196% upside leads the list of five.",
+    "score": 54,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "RAPP appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Rapport Therapeutics (196.4% to $68), Ondas (186.4% to $14.75), PepGen (179.7% to $12.25), COMPASS Pathways (155.8% to $28.5), Ionis Pharmaceuticals (148.6% to $67.13)",
+      "count": 5,
+      "leader": "Rapport Therapeutics",
+      "leaderUpside": 196.4
+    },
+    "descriptor": "CNS Therapeutics Developer"
+  },
+  {
     "id": "ANT-2026-12-22T08:01:30.268Z",
     "ts": "2026-12-22T08:01:30.268Z",
     "kind": "newcomer",
@@ -5415,35 +5437,6 @@
     },
     "descriptor": "Memory Chip Maker",
     "image": "MU-2026-10-02T19-48-35-380Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CMPS-2026-10-02T11:18:14.606Z",
-    "ts": "2026-10-02T11:18:14.606Z",
-    "kind": "record",
-    "ticker": "CMPS",
-    "name": "COMPASS Pathways",
-    "sector": "Healthcare",
-    "text": "~119% upside, its window high, up from 67%.",
-    "score": 41,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (36% word overlap)"
-    ],
-    "facts": {
-      "upside": 119.2,
-      "windowLow": 66.8,
-      "windowHigh": 119.2,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 11.95,
-      "priceTarget": 26.2,
-      "analysts": 14,
-      "sectorMedianUpside": 39.2
-    },
-    "descriptor": "Psilocybin Therapy Developer",
-    "image": "CMPS-2026-10-02T11-18-14-606Z.jpg",
     "imageSource": "flux"
   }
 ]
