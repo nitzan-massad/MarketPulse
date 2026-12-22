@@ -1431,84 +1431,71 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             ))}
           </nav>
           {/* head line — ticker now lives in the title bar; company + price here */}
-          <div className="mkm-head">
-            <div className="mkm-cocol">
-              {/* what the company does in one line; the full description opens in a panel over the
-                  card, so the price and chart never move */}
-              <div className="mkm-co">
-                {(tldr || desc) && <div className={`mkm-cotl${!tldr ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</div>}
-                {desc && (
-                  <button type="button" className="mkm-abtag" aria-haspopup="dialog" onClick={() => setAboutOpen(true)}>
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 14V3.5L8 2l5 1.5V14M6 14v-3h4v3M5.5 5.5h1M9.5 5.5h1M5.5 8h1M9.5 8h1" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    About the company <span aria-hidden="true">›</span>
-                  </button>
-                )}
-              </div>
-              {earnings && (
-                <div className="mkm-earn">
-                  <span className="mkm-earn-cal" aria-hidden="true">
-                    <span>{earnings.mon}</span>
-                    {earnings.day}
-                  </span>
-                  <b>Next earnings report</b> · {earnings.text.split(" · ").pop()}
-                  <Info tip={`${TIPS.earnings} ${earnings.text.split(" · ").slice(0, -1).join(", ")}.`} label="next earnings report" />
-                </div>
-              )}
-              {/* no date: a dashed placeholder keeps row 2 balanced against the session pill */}
-              {nextReport === null && (
-                <div className="mkm-earn mkm-ghost">
-                  <span className="mkm-earn-cal" aria-hidden="true">
-                    <span>—</span>?
-                  </span>
-                  Earnings date not announced
-                </div>
-              )}
-            </div>
-            {/* price + % move as one unit: never split; on a phone a long company name wraps instead */}
+          <div className="mkm-head mkm-headD">
+            {/* price + % move as one unit, first: the number the user opened the stock for */}
             <div className="mkm-pxgrp">
             {/* While a range loads, the previous figure stays (dimmed) rather than "…": the two
-                widths differ, and on a phone the % wraps under the price — swapping them made
-                the whole card shrink and grow back on every range click. */}
+                widths differ — swapping them made the whole card shrink and grow back on every range click. */}
+            <div className="mkm-px">{usd(price)}</div>
             <div className={`mkm-chg ${dir}${pctLoading ? " skel" : ""}`}>
               {pctLoading && rangePct == null ? "…" : rangePct == null ? "—" : `${arrow}${pct(rangePct).replace(/^[+-]/, "")}`}
             </div>
-            <div className="mkm-px">{usd(price)}</div>
             </div>
-            {extShown && (
-              <div className="mkm-ext">
-                <span className="mkm-pill" title="Extended-hours trade (CNBC). Thin volume; rounded to cents.">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {extShown.type === "pre" ? (
-                    <>
-                      <circle cx="12" cy="12" r="4" />
-                      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                    </>
-                  ) : (
-                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-                  )}
-                </svg>
-                <span className="mkm-ext-k">{extShown.type === "pre" ? "PRE-MARKET" : "AFTER HOURS"}</span>
-                <b>{usd(extShown.px)}</b>
-                {extShown.pct != null && (
-                  <span className={extShown.pct > 0 ? "up" : extShown.pct < 0 ? "dn" : "flat"}>{pct(extShown.pct)}</span>
+            {/* the facts as two tiles: next earnings | extended hours (or the session) */}
+            {(earnings || nextReport === null || extShown || (qmSession && sessionOf(etClock()) === qmSession)) && (
+              <div className="mkm-tiles">
+                {earnings && (
+                  <div className="mkm-tile">
+                    <div className="mkm-tile-k">
+                      Next earnings
+                      <Info tip={`${TIPS.earnings} ${earnings.text.split(" · ").slice(0, -1).join(", ")}.`} label="next earnings report" />
+                    </div>
+                    <div className="mkm-tile-v"><b>{earnings.mon} {earnings.day}</b> <span className="mkm-tile-s">· {earnings.text.split(" · ").pop()}</span></div>
+                  </div>
                 )}
-                </span>
+                {nextReport === null && (
+                  <div className="mkm-tile mkm-ghost">
+                    <div className="mkm-tile-k">Next earnings</div>
+                    <div className="mkm-tile-v">Not announced</div>
+                  </div>
+                )}
+                {extShown && (
+                  <div className="mkm-tile" title="Extended-hours trade (CNBC). Thin volume; rounded to cents.">
+                    <div className="mkm-tile-k">{extShown.type === "pre" ? "Pre-market" : "After hours"}</div>
+                    <div className="mkm-tile-v">
+                      <b>{usd(extShown.px)}</b>{" "}
+                      {extShown.pct != null && (
+                        <span className={extShown.pct > 0 ? "up" : extShown.pct < 0 ? "dn" : "flat"}>{pct(extShown.pct)}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {/* no extended-hours trade: the session, once the quote landed and only while the live
+                    session still matches the fetched one, so it never misdescribes old data */}
+                {!extShown && qmSession && sessionOf(etClock()) === qmSession && (
+                  // mkm-ext-open: hidden on phones, where the top bar's LIVE / the 1D chart's CLOSED says it
+                  <div
+                    className={`mkm-tile mkm-ghost${(qmSession === "regular" && !chromeOff) || (qmSession === "closed" && range === "1D") ? " mkm-ext-open" : ""}`}
+                    title={qmSession === "regular" ? undefined : `The market opens at ${openLocal()} your time`}
+                  >
+                    <div className="mkm-tile-k">Market</div>
+                    <div className="mkm-tile-v">
+                      {qmSession === "regular" && <i className="mkm-dot" aria-hidden="true" />} {GHOST_LABEL[qmSession]}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-            {/* no extended-hours trade: the session in a dashed placeholder, once the quote landed and only
-                while the live session still matches the fetched one, so it never misdescribes old data */}
-            {!extShown && qmSession && sessionOf(etClock()) === qmSession && (
-              // mkm-ext-open: hidden on phones, where the top bar's LIVE / the 1D chart's CLOSED says it
-              <div className={`mkm-ext${(qmSession === "regular" && !chromeOff) || (qmSession === "closed" && range === "1D") ? " mkm-ext-open" : ""}`}>
-                <span
-                  className={`mkm-pill mkm-ghost mkm-mkt ${qmSession === "regular" ? "open" : ""}`}
-                  title={qmSession === "regular" ? undefined : `The market opens at ${openLocal()} your time`}
-                >
-                  <i className="mkm-dot" aria-hidden="true" />
-                  <span className="mkm-ext-k">{GHOST_LABEL[qmSession]}</span>
-                </span>
-              </div>
-            )}
+            {/* what the company does, under the facts; tapping it opens the full description in a
+                panel over the card, so the price and chart never move */}
+            {(tldr || desc) && (desc ? (
+              <button type="button" className="mkm-tlbtn" aria-haspopup="dialog" onClick={() => setAboutOpen(true)}>
+                <span className={`mkm-tltx${!tldr ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</span>
+                <span className="mkm-tlmore">About <span aria-hidden="true">›</span></span>
+              </button>
+            ) : (
+              <div className="mkm-tlbtn mkm-tlstatic"><span className="mkm-tltx">{tldr}</span></div>
+            ))}
             {/* at a glance: the verdict in one line, then where the price sits in its ranges */}
             {(stock.con || upside != null || stock.ss != null || stock.ai != null) && (
               <div className="mkm-sum">
@@ -2051,7 +2038,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             </div>
             <CloseButton what="About the company" onClose={() => setAboutOpen(false)} />
           </div>
-          {tldr && <p className="ab-tl">{tldr}</p>}
           <p className="ab-body">{desc}</p>
         </div>
       </div>,
