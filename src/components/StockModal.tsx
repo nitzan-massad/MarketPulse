@@ -992,6 +992,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     return out;
   }, [forecasts, pinKeys]);
+  // the rating the ruler explains: the one a notification pointed at, else the newest
+  const fcFocus = useMemo(
+    () => fcOrdered.find((f) => hotKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
+    [fcOrdered, hotKeys],
+  );
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
     if (!fcSort) return fcOrdered;
@@ -1251,7 +1256,16 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       >
         {/* title bar — one aligned row: ticker · star · thumbs · LIVE · share · close */}
         <div className="mkm-titlebar">
-          <div className="mkm-tbtk" id="mkm-sym">{stock.t}</div>
+          {/* ticker, and under it who the company is */}
+          <div className="mkm-tbid">
+            <div className="mkm-tbtk" id="mkm-sym">{stock.t}</div>
+            {(name || sector) && (
+              <div className="mkm-tbco">
+                {name}
+                {sector ? (name ? " · " : "") + secLabel(sector) : ""}
+              </div>
+            )}
+          </div>
           {!chromeOff && (
             <button
               type="button"
@@ -1415,77 +1429,71 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             ))}
           </nav>
           {/* head line — ticker now lives in the title bar; company + price here */}
-          <div className="mkm-head">
-            <div className="mkm-cocol">
-              <div className="mkm-co">
-                {name}
-                {sector ? " · " + secLabel(sector) : ""}
-              </div>
-              {earnings && (
-                <div className="mkm-earn">
-                  <span className="mkm-earn-cal" aria-hidden="true">
-                    <span>{earnings.mon}</span>
-                    {earnings.day}
-                  </span>
-                  <b>Next earnings report</b> · {earnings.text.split(" · ").pop()}
-                  <Info tip={`${TIPS.earnings} ${earnings.text.split(" · ").slice(0, -1).join(", ")}.`} label="next earnings report" />
-                </div>
-              )}
-              {/* no date: a dashed placeholder keeps row 2 balanced against the session pill */}
-              {nextReport === null && (
-                <div className="mkm-earn mkm-ghost">
-                  <span className="mkm-earn-cal" aria-hidden="true">
-                    <span>—</span>?
-                  </span>
-                  Earnings date not announced
-                </div>
-              )}
-            </div>
-            {/* price + % move as one unit: never split; on a phone a long company name wraps instead */}
+          <div className="mkm-head mkm-headD">
+            {/* price + % move as one unit, first: the number the user opened the stock for */}
             <div className="mkm-pxgrp">
-            <div className="mkm-px">{usd(price)}</div>
             {/* While a range loads, the previous figure stays (dimmed) rather than "…": the two
-                widths differ, and on a phone the % wraps under the price — swapping them made
-                the whole card shrink and grow back on every range click. */}
+                widths differ — swapping them made the whole card shrink and grow back on every range click. */}
+            <div className="mkm-px">{usd(price)}</div>
             <div className={`mkm-chg ${dir}${pctLoading ? " skel" : ""}`}>
               {pctLoading && rangePct == null ? "…" : rangePct == null ? "—" : `${arrow}${pct(rangePct).replace(/^[+-]/, "")}`}
             </div>
             </div>
-            {extShown && (
-              <div className="mkm-ext">
-                <span className="mkm-pill" title="Extended-hours trade (CNBC). Thin volume; rounded to cents.">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {extShown.type === "pre" ? (
-                    <>
-                      <circle cx="12" cy="12" r="4" />
-                      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                    </>
-                  ) : (
-                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-                  )}
-                </svg>
-                <span className="mkm-ext-k">{extShown.type === "pre" ? "PRE-MARKET" : "AFTER HOURS"}</span>
-                <b>{usd(extShown.px)}</b>
-                {extShown.pct != null && (
-                  <span className={extShown.pct > 0 ? "up" : extShown.pct < 0 ? "dn" : "flat"}>{pct(extShown.pct)}</span>
+            {/* the facts as two tiles: next earnings | extended hours (or the session) */}
+            {(earnings || nextReport === null || extShown || (qmSession && sessionOf(etClock()) === qmSession)) && (
+              <div className="mkm-tiles">
+                {earnings && (
+                  <div className="mkm-tile">
+                    <div className="mkm-tile-k">
+                      Next earnings
+                      <Info tip={`${TIPS.earnings} ${earnings.text.split(" · ").slice(0, -1).join(", ")}.`} label="next earnings report" />
+                    </div>
+                    <div className="mkm-tile-v"><b>{earnings.mon} {earnings.day}</b> <span className="mkm-tile-s">· {earnings.text.split(" · ").pop()}</span></div>
+                  </div>
                 )}
-                </span>
+                {nextReport === null && (
+                  <div className="mkm-tile mkm-ghost">
+                    <div className="mkm-tile-k">Next earnings</div>
+                    <div className="mkm-tile-v">Not announced</div>
+                  </div>
+                )}
+                {extShown && (
+                  <div className="mkm-tile" title="Extended-hours trade (CNBC). Thin volume; rounded to cents.">
+                    <div className="mkm-tile-k">{extShown.type === "pre" ? "Pre-market" : "After hours"}</div>
+                    <div className="mkm-tile-v">
+                      <b>{usd(extShown.px)}</b>{" "}
+                      {extShown.pct != null && (
+                        <span className={extShown.pct > 0 ? "up" : extShown.pct < 0 ? "dn" : "flat"}>{pct(extShown.pct)}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {/* no extended-hours trade: the session, once the quote landed and only while the live
+                    session still matches the fetched one, so it never misdescribes old data */}
+                {!extShown && qmSession && sessionOf(etClock()) === qmSession && (
+                  // mkm-ext-open: hidden on phones, where the top bar's LIVE / the 1D chart's CLOSED says it
+                  <div
+                    className={`mkm-tile mkm-ghost${(qmSession === "regular" && !chromeOff) || (qmSession === "closed" && range === "1D") ? " mkm-ext-open" : ""}`}
+                    title={qmSession === "regular" ? undefined : `The market opens at ${openLocal()} your time`}
+                  >
+                    <div className="mkm-tile-k">Market</div>
+                    <div className="mkm-tile-v">
+                      {qmSession === "regular" && <i className="mkm-dot" aria-hidden="true" />} {GHOST_LABEL[qmSession]}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-            {/* no extended-hours trade: the session in a dashed placeholder, once the quote landed and only
-                while the live session still matches the fetched one, so it never misdescribes old data */}
-            {!extShown && qmSession && sessionOf(etClock()) === qmSession && (
-              // mkm-ext-open: hidden on phones, where the top bar's LIVE / the 1D chart's CLOSED says it
-              <div className={`mkm-ext${(qmSession === "regular" && !chromeOff) || (qmSession === "closed" && range === "1D") ? " mkm-ext-open" : ""}`}>
-                <span
-                  className={`mkm-pill mkm-ghost mkm-mkt ${qmSession === "regular" ? "open" : ""}`}
-                  title={qmSession === "regular" ? undefined : `The market opens at ${openLocal()} your time`}
-                >
-                  <i className="mkm-dot" aria-hidden="true" />
-                  <span className="mkm-ext-k">{GHOST_LABEL[qmSession]}</span>
-                </span>
-              </div>
-            )}
+            {/* what the company does, under the facts; tapping it scrolls down to the About
+                section and opens the full description there */}
+            {(tldr || desc) && (desc ? (
+              <button type="button" className="mkm-tlbtn" aria-controls={`mkm-desc-${stock.t}`} onClick={() => { setDescOpen(true); jump("about"); }}>
+                <span className={`mkm-tltx${!tldr ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</span>
+                <span className="mkm-tlmore">About <span aria-hidden="true">›</span></span>
+              </button>
+            ) : (
+              <div className="mkm-tlbtn mkm-tlstatic"><span className="mkm-tltx">{tldr}</span></div>
+            ))}
             {/* at a glance: the verdict in one line, then where the price sits in its ranges */}
             {(stock.con || upside != null || stock.ss != null || stock.ai != null) && (
               <div className="mkm-sum">
@@ -1857,15 +1865,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             </div>
           </div>
 
-          {/* company description — the TL;DR alone until Show more; with no TL;DR, two lines shown */}
+          {/* company description: two lines until Show more (the one-line summary sits in the head) */}
           {desc && (
             <div className="mkm-about" data-sec="about">
               <div className="mkm-abouthdr">About {name}</div>
-              {tldr && <p className="mkm-tldr">{tldr}</p>}
               <p
                 id={`mkm-desc-${stock.t}`}
-                hidden={!descOpen && !!tldr}
-                className={`mkm-desc ${descOpen || tldr ? "" : "mkm-clamp2"}`}
+                className={`mkm-desc ${descOpen ? "" : "mkm-clamp2"}`}
                 title={descOpen ? "Collapse" : "Expand"}
                 onClick={() => setDescOpen((v) => !v)}
               >
@@ -2039,27 +2045,52 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 header raises it; opened from the card itself it is plain text */}
             {/* company name is the title; what this list is, and how many, is the small line */}
             <div className="mkm-fctitle">
-              <div className="mkm-fcname">
-                <span className="mkm-tkchip">{stock.t}</span>
-                <span className="mkm-fcco">{stock.n || name}</span>
-              </div>
-              <div className="mkm-fcsub">
-                Analyst ratings · {forecasts.length}
-                {(stock.sec || sector) ? " · " + secLabel(stock.sec || sector) : ""}
-              </div>
-              {/* opened from a notification there is no stock card under the list, so offer one
-                  plain link to it rather than making the whole header a hidden button */}
-              {fcFromHighlight.current && (
-                <button type="button" className="mkm-fcopen" onClick={() => setCardUp(true)}>
-                  View {stock.t} stock page <span aria-hidden="true">›</span>
-                </button>
-              )}
+              <div className="mkm-fchd">Analyst ratings · {forecasts.length}</div>
             </div>
-            <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
-            <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
+            <div className="mkm-fcacts">
+              <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
+              <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
+            </div>
           </div>
+          {/* the stock as one card: name · sector, what it does, today's price. Opened from an alert
+              there is no stock page under the list, so the card is the way in (chevron) */}
+          {(() => {
+            const body = (
+              <>
+                <div className="fs-l">
+                  <div className="fs-name">
+                    <span className="mkm-tkchip">{stock.t}</span>
+                    <span className="fs-co">
+                      {stock.n || name}
+                      {(stock.sec || sector) && <span className="fs-sec"><span className="fs-dot"> · </span>{secLabel(stock.sec || sector)}</span>}
+                    </span>
+                  </div>
+                  {tldr && <div className="fs-tl">{tldr}</div>}
+                </div>
+                <div className="fs-r">
+                  {price != null && (
+                    <div className="fs-px">
+                      <b>{usd(price)}</b>
+                      {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
+                    </div>
+                  )}
+                  {fcFromHighlight.current && (
+                    <svg className="fs-chev" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  )}
+                </div>
+              </>
+            );
+            return fcFromHighlight.current ? (
+              <button type="button" className="fs-card fs-tap" aria-label={`Open ${stock.t} stock page`} onClick={() => setCardUp(true)}>{body}</button>
+            ) : (
+              <div className="fs-card">{body}</div>
+            );
+          })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
           <div className="mkm-scroll">
+            {fcFocus && price != null && price > 0 && (
+              <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
+            )}
             <div className="mkm-fcfull mkm-fcfull-modal">
               <div className="mkm-fctable">
                 <div className="mkm-fchead">
@@ -2119,6 +2150,47 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       document.body,
     )}
     </>
+  );
+}
+
+/* Where the stock is today against what one analyst now expects, and what they expected before.
+   A plain track with three marks; the values sit in a row under it so labels never collide. */
+function TargetRuler({ px, f, usd, date }: { px: number; f: Forecast; usd: (v: number) => string; date: string }) {
+  const was = f.opt != null && f.opt !== f.pt ? f.opt : null;
+  const vals = [px, f.pt, ...(was != null ? [was] : [])];
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max - min) * 0.12 || max * 0.05;
+  const lo = Math.max(0, min - pad), hi = max + pad;
+  const at = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+  const up = f.pt >= px;
+  const gap = ((f.pt - px) / px) * 100;
+  const move = was != null ? ((f.pt - was) / was) * 100 : null;
+  const who = f.f || f.n || "This analyst";
+  return (
+    <div className="tr-box" role="img" aria-label={`Today ${usd(px)}, ${who} target ${usd(f.pt)}${was != null ? `, was ${usd(was)}` : ""}`}>
+      <div className="tr-cap">
+        <b>{who}</b> · {(f.r || "Rating").replace(/^./, (c) => c.toUpperCase())} · {date}
+      </div>
+      <div className="tr-say">
+        {was != null ? (
+          <>Target {move! >= 0 ? "raised" : "cut"} <b className={move! >= 0 ? "up" : "dn"}>{Math.abs(move!).toFixed(1)}%</b>, now </>
+        ) : (
+          <>Target is </>
+        )}
+        <b className={up ? "up" : "dn"}>{Math.abs(gap).toFixed(1)}% {up ? "above" : "below"}</b> today's price
+      </div>
+      <div className="tr-track" aria-hidden="true">
+        <span className={`tr-band ${up ? "up" : "dn"}`} style={{ left: at(Math.min(px, f.pt)), width: `calc(${at(Math.max(px, f.pt))} - ${at(Math.min(px, f.pt))})` }} />
+        {was != null && <i className="tr-m was" style={{ left: at(was) }} />}
+        <i className="tr-m now" style={{ left: at(px) }} />
+        <i className={`tr-m tgt ${up ? "up" : "dn"}`} style={{ left: at(f.pt) }} />
+      </div>
+      <div className="tr-keys">
+        <span><i className="tr-m now" />Today <b>{usd(px)}</b></span>
+        {was != null && <span><i className="tr-m was" />Was <b>{usd(was)}</b></span>}
+        <span><i className={`tr-m tgt ${up ? "up" : "dn"}`} />{was != null ? "New target" : "Target"} <b>{usd(f.pt)}</b></span>
+      </div>
+    </div>
   );
 }
 

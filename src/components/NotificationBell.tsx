@@ -6,6 +6,7 @@ import type { Notification } from "../useNotifications";
 import { fmtMarkDate } from "./ThumbMark";
 import { DATE_LOCALE } from "../lib";
 import { ago } from "./Masthead";
+import { tldrOf, useTldrs } from "../tldr";
 
 // "10/03" — the row's gray "since" date; the group header (Today / Earlier) carries the year
 const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
@@ -31,19 +32,20 @@ const TrashIcon = (
   </svg>
 );
 
-// one icon per notification kind
-const svg = (paths: React.ReactNode) => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+// One icon per notification kind: a solid tile in the kind's colour with a white glyph, so the
+// kinds tell apart at a glance (colour and shape both differ).
+const glyph = (paths: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {paths}
   </svg>
 );
-const PriceUpIcon = svg(<><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></>);
-const PriceDownIcon = svg(<><path d="M3 7l6 6 4-4 8 8" /><path d="M15 17h6v-6" /></>);
-// an analyst's rating: a speech bubble with a star
-const RatingIcon = svg(<><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M12 8.2l1.1 2.2 2.4.3-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z" /></>);
-// a tracking request that landed: a radar target
-const TrackedIcon = svg(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>);
-
+// price moved: a trend line with its arrow head
+const PriceUpIcon = glyph(<><path d="M4 16l5-5 3.5 3.5L20 7" /><path d="M15 7h5v5" /></>);
+const PriceDownIcon = glyph(<><path d="M4 8l5 5 3.5-3.5L20 17" /><path d="M15 17h5v-5" /></>);
+// an analyst's new rating: a clipboard with a tick
+const RatingIcon = glyph(<><rect x="5" y="4" width="14" height="17" rx="2.5" /><path d="M9 4.5h6v2.5H9z" fill="currentColor" stroke="none" /><path d="M8.8 13.2l2.2 2.2 4.4-4.6" /></>);
+// a stock you asked for is ready: a sparkle
+const TrackedIcon = glyph(<><path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17.1l-1.9-4.9-4.9-1.9 4.9-1.9z" fill="currentColor" stroke="none" /><path d="M18.5 15.5v4M16.5 17.5h4" /></>);
 
 function sameDay(ms: number, now: Date): boolean {
   const d = new Date(ms);
@@ -59,6 +61,7 @@ export default function NotificationBell({
   reopenKey = 0,
 }: Props) {
   const [open, setOpen] = useState(false);
+  useTldrs(open); // the one-line company summaries under each alert, loaded when the list first opens
   // ids that were unread when the panel was opened — their coloured dots persist
   // for this viewing even though the panel-open marked them read.
   const [sessionNew, setSessionNew] = useState<Set<string>>(new Set());
@@ -208,6 +211,7 @@ export default function NotificationBell({
               {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
             <span className="nb-rev">Analyst ratings, targets and scores are now available</span>
+            {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}
           </span>
           <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
           {isNew && <i className="nb-dot" aria-label="Unread" />}
@@ -225,6 +229,7 @@ export default function NotificationBell({
               {n.company ? <span className="nb-co"> · {n.company}</span> : null}
             </span>
             <span className="nb-rev">{count === 1 ? "New analyst rating" : `${count} new analyst ratings`}</span>
+            {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}
           </span>
           <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
           {isNew && <i className="nb-dot" aria-label="Unread" />}

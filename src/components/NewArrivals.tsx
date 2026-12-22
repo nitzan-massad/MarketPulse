@@ -1,74 +1,31 @@
 import type { ReactNode } from "react";
-import ScrollHint from "./ScrollHint";
 import { useEffect, useMemo, useState } from "react";
 import { reviewKey } from "../reviewAlerts";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
-import Info from "./Info";
-import { TIPS, secLabel } from "../lib";
-import { addedInfo, agoLabel, consLabel, DATE_LOCALE, metricChange, firstSeen, fmtMc, fmtPx, LIST_LABEL, NEW_WINDOW_DAYS } from "../lib";
-import { consDir, type ConsDir } from "../consensus";
-import { AiScore, Chip, ConsPill, MiniSplit, UpBar } from "./StockTable";
+import { addedInfo, agoLabel, consLabel, DATE_LOCALE, firstSeen, fmtPx, LIST_LABEL, NEW_WINDOW_DAYS } from "../lib";
 import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
 import { LivePx } from "../LivePx";
 import { warmChart } from "../warmChart";
 
-function symMark(v?: Mark): string {
-  return v === "up" ? "mk-up" : v === "down" ? "mk-down" : "";
-}
-
+const pctS = (v: number | null | undefined, dp = 1): string =>
+  v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) >= 100 ? 0 : dp) + "%";
 
 const fmtDate = (iso: string): string => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
 };
 
-/** Why a stock joined a list, in plain words with its own numbers (list keys from the pipeline:
+/** Why a stock joined a list, in one short line (list keys from the pipeline:
  *  u = the 120 biggest analyst upsides, s = the 120 best Pulse Scores, a = top 10% AI score). */
-function joinReason(k: string, s: Stock): ReactNode {
-  if (k === "u")
-    return s.up != null ? (
-      <>Analysts' average target{s.pt != null ? <> ({fmtPx(s.pt)})</> : null} is <b className="up">{Math.round(s.up).toLocaleString()}%</b> above today's price, one of the biggest gaps we track.</>
-    ) : (
-      <>One of the biggest gaps between analysts' target and the price.</>
-    );
-  if (k === "s") return <>Pulse Score <b>{s.ss ?? "—"}/10</b>, among the 120 highest.</>;
-  if (k === "a") return <>AI score <b>{s.ai ?? "—"}</b>, in the top 10% of the stocks we track.</>;
+function shortReason(k: string, s: Stock): ReactNode {
+  if (k === "u") return <>One of the biggest upsides we track</>;
+  if (k === "s") return <>Pulse Score <b>{s.ss ?? "—"}/10</b>, among the top 120</>;
+  if (k === "a") return <>AI score <b>{s.ai ?? "—"}</b>, in the top 10%</>;
   return LIST_LABEL[k] ?? k;
 }
 
-interface Change {
-  k: string;
-  o: string;
-  n: string;
-  dir: ConsDir; // null = direction unknown, render the change with no up/down colour
-}
-
-// what moved for this ticker since it was first tracked (baseline in seen.json → current)
-function changesFor(s: Stock): Change[] {
-  const fs = firstSeen(s.t);
-  if (!fs) return [];
-  const out: Change[] = [];
-  // metricChange lives in ../lib so it can be unit-tested without mounting a component
-  const ss = metricChange(fs.ss, s.ss);
-  if (ss) out.push({ k: "Pulse Score", ...ss });
-  const ai = metricChange(fs.ai, s.ai);
-  if (ai) out.push({ k: "AI Score", ...ai });
-  // normalise "" to null so an empty consensus doesn't read as a change against null
-  const fsCon = fs.con || null;
-  const sCon = s.con || null;
-  if (fsCon !== sCon)
-    out.push({
-      k: "Consensus",
-      o: consLabel(fsCon), // already renders "—" for null
-      n: consLabel(sCon),
-      dir: consDir(fsCon, sCon), // null when either side is missing
-    });
-  return out;
-}
-
-// newest analyst review per ticker, from public/reviews-recent.json (built by CI)
 interface ReviewItem {
   t: string;
   n: string | null; // analyst
@@ -78,6 +35,18 @@ interface ReviewItem {
   opt: number | null; // prior target (shows "old → new")
   d: string; // review date
 }
+
+// What's new filter chips. A review's direction comes from its own target move (opt → pt) and rating word.
+type FilterKey = "all" | "raised" | "cut" | "buy" | "hold" | "joined";
+const FILTER_KEYS: FilterKey[] = ["all", "raised", "cut", "buy", "hold", "joined"];
+const FILTERS: Record<FilterKey, { label: string; short: string; test: (r: ReviewItem | null, joined: boolean) => boolean }> = {
+  all: { label: "All", short: "All", test: () => true },
+  raised: { label: "Target raised", short: "Raised", test: (r) => !!r && r.opt != null && r.pt != null && r.pt > r.opt },
+  cut: { label: "Target cut", short: "Cut", test: (r) => !!r && r.opt != null && r.pt != null && r.pt < r.opt },
+  buy: { label: "Buy ratings", short: "Buy", test: (r) => !!r && /buy|outperform|overweight/i.test(r.r ?? "") },
+  hold: { label: "Hold or sell", short: "Hold/Sell", test: (r) => !!r && /hold|neutral|sell|underperform|underweight/i.test(r.r ?? "") },
+  joined: { label: "Joined our lists", short: "Joined", test: (_r, joined) => joined },
+};
 
 interface NewArrivalsProps {
   onOpen: (s: Stock, list?: Stock[]) => void;
@@ -131,6 +100,28 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
   }, [reviews, STOCKS]);
   const listStocks = useMemo(() => items.map((x) => x.s), [items]);
 
+  // the filter row: each chip counts what it would show
+  const [flt, setFlt] = useState<FilterKey>("all");
+  const counts = useMemo(() => {
+    const c = {} as Record<FilterKey, number>;
+    for (const k of FILTER_KEYS) c[k] = items.filter((x) => FILTERS[k].test(x.review, x.info != null)).length;
+    return c;
+  }, [items]);
+  const shown = useMemo(() => items.filter((x) => FILTERS[flt].test(x.review, x.info != null)), [items, flt]);
+
+  // newest first, split into Today / This week / Earlier so the page reads like a short news list
+  const groups = useMemo(() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const week = today - 6 * 86400000;
+    const gs = [
+      { key: "today", label: "Today", rows: shown.filter((x) => x.when >= today) },
+      { key: "week", label: "This week", rows: shown.filter((x) => x.when < today && x.when >= week) },
+      { key: "older", label: "Earlier this month", rows: shown.filter((x) => x.when < week) },
+    ];
+    return gs.filter((g) => g.rows.length > 0);
+  }, [shown]);
+
   return (
     <div className="bob">
       <header className="bob-masthead">
@@ -146,110 +137,105 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
         </div>
       </header>
 
+      {items.length > 0 && (
+        <div className="nf-bar" role="group" aria-label="Show">
+          {FILTER_KEYS.filter((k) => k === "all" || counts[k] > 0).map((k) => (
+            <button key={k} type="button" className={`nf-chip${flt === k ? " on" : ""}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>
+              <span className="nf-l">{FILTERS[k].label}</span>
+              <span className="nf-s" aria-hidden="true">{FILTERS[k].short}</span>
+              <span className="nf-n">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {items.length === 0 ? (
         <div className="bob-empty">No new names this month.</div>
       ) : (
-        <ScrollHint>
-        <div className="na-wrap">
-          <table className="na-table">
-            <thead>
-              <tr>
-                <th className="l na-whath">What happened<Info tip={TIPS.changes} label="What happened" /></th>
-                <th className="l">Stock</th>
-                <th>Price<Info tip={TIPS.price} label="Price" /></th>
-                <th className="l">Analyst rating<Info tip={TIPS.rating} label="Analyst rating" /></th>
-                <th>Upside<Info tip={TIPS.upside} label="Upside" /></th>
-                <th>Pulse Score<Info tip={TIPS.pulse} label="Pulse Score" /></th>
-                <th className="l">AI score<Info tip={TIPS.ai} label="AI score" /></th>
-                <th className="l">Sector<Info tip={TIPS.sector} label="Sector" /></th>
-                <th>Company value<Info tip={TIPS.mc} label="Company value" /></th>
-                <th className="mk c">Yours<Info tip={TIPS.yours} label="Yours" /></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map(({ s, info, review }) => {
-                const chg = changesFor(s);
+        groups.map((g) => (
+          <section key={g.key} className="bc-grp nw" aria-label={g.label}>
+            <div className="bc-head">
+              <div className="bc-toggle nw-h">
+                <span className="bc-gl">{g.label}</span>
+                <span className="bc-gn">{g.rows.length}</span>
+              </div>
+            </div>
+            <div className="bc-strip">
+              {g.rows.map(({ s, info, review }) => {
                 const lists = firstSeen(s.t)?.l ?? [];
                 const raised = !review || review.opt == null || review.pt == null || review.pt >= review.opt;
+                const open = () => (review ? onOpenReview(s, listStocks, reviewKey(review)) : onOpen(s, listStocks));
                 return (
-                  <tr
+                  <div
                     key={s.t}
-                    className="row-open"
+                    role="button"
+                    tabIndex={0}
+                    className="bc-card nc-card"
                     {...warmChart(s.t)}
-                    onClick={() => (review ? onOpenReview(s, listStocks, reviewKey(review)) : onOpen(s, listStocks))}
+                    onClick={open}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        open();
+                      }
+                    }}
+                    aria-label={`Open ${s.t}, ${s.n}`}
                   >
-                    <td className="na-what l">
-                      {review ? (
-                        <>
-                          <span className="na-tag rate">New analyst rating</span>
-                          <span className="na-line">
-                            {review.r && <b className={`na-r ${/sell/i.test(review.r) ? "dn" : /buy/i.test(review.r) ? "up" : ""}`}>{review.r}</b>}
-                            {review.pt != null && (
-                              review.opt != null && review.opt !== review.pt ? (
-                                <>{review.r ? ", " : ""}target {raised ? "raised" : "cut"} <s>{fmtPx(review.opt)}</s> → <b className={raised ? "up" : "dn"}>{fmtPx(review.pt)}</b></>
-                              ) : (
-                                <>{review.r ? ", " : ""}target <b>{fmtPx(review.pt)}</b></>
-                              )
-                            )}
-                          </span>
-                          <small className="na-meta">
-                            {[review.n, review.f].filter(Boolean).join(", ") || "Analyst"} · {fmtDate(review.d)}
-                          </small>
-                        </>
-                      ) : info ? (
-                        <>
-                          <span className="na-tag add">Joined our lists</span>
-                          {lists.length === 0 && <span className="na-line">Added to the stocks we track.</span>}
-                          {lists.map((k) => (
-                            <span className="na-line" key={k}>{joinReason(k, s)}</span>
-                          ))}
-                          {chg.map((c, i) => (
-                            <span className="na-line na-since" key={i}>
-                              {c.k} since then: {c.o} → <b className={c.dir ?? ""}>{c.n}</b>
-                            </span>
-                          ))}
-                          <small className="na-meta">Joined {fmtDate(info.date)} · {agoLabel(info.daysAgo, info.hoursAgo)}</small>
-                        </>
-                      ) : null}
-                    </td>
-                    <td className="tk">
-                      <div className="tk-inner">
-                        <div className="tk-main">
-                          <span className="tk-top">
-                            <button className={`sym ${symMark(marks[s.t]?.v)}`} type="button">
-                              {s.t}
-                            </button>
-                          </span>
-                          <div className="co" title={s.n || undefined}>{s.n || ""}</div>
-                        </div>
+                    <div className="bc-top">
+                      <div className="bc-id">
+                        <b>{s.t}</b>
+                        <span title={s.n || undefined}>{s.n}</span>
                       </div>
-                    </td>
-                    <td className="num"><LivePx t={s.t} px={s.px} track /></td>
-                    <td className="con-cell">
-                      <ConsPill con={s.con} />
-                      <MiniSplit b={s.b} h={s.h} s={s.s} />
-                    </td>
-                    <td className="na-up">
-                      <UpBar up={s.up} />
-                    </td>
-                    <td>
-                      <Chip v={s.ss} />
-                    </td>
-                    <td className="l">
-                      <AiScore ai={s.ai} air={s.air} />
-                    </td>
-                    <td className="na-sec l">{secLabel(s.sec) || "—"}</td>
-                    <td className="num">{fmtMc(s.mc)}</td>
-                    <td className="mk c">
-                      <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
-                    </td>
-                  </tr>
+                      <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
+                      </div>
+                    </div>
+
+                    {review ? (
+                      <div className="nc-ev rate">
+                        <span className="na-tag rate">New analyst rating</span>
+                        <span className="nc-line">
+                          {review.r && <b className={`na-r ${/sell/i.test(review.r) ? "dn" : /buy/i.test(review.r) ? "up" : ""}`}>{review.r}</b>}
+                          {review.pt != null &&
+                            (review.opt != null && review.opt !== review.pt ? (
+                              <>{review.r ? " · " : ""}target <s>{fmtPx(review.opt)}</s> → <b className={raised ? "up" : "dn"}>{fmtPx(review.pt)}</b></>
+                            ) : (
+                              <>{review.r ? " · " : ""}target <b>{fmtPx(review.pt)}</b></>
+                            ))}
+                        </span>
+                        <small className="nc-meta">{review.f || review.n || "Analyst"} · {fmtDate(review.d)}</small>
+                      </div>
+                    ) : info ? (
+                      <div className="nc-ev add">
+                        <span className="na-tag add">Joined our lists</span>
+                        <span className="nc-line nc-why">{lists.length ? shortReason(lists[0], s) : "Added to the stocks we track."}</span>
+                        <small className="nc-meta">{fmtDate(info.date)} · {agoLabel(info.daysAgo, info.hoursAgo)}</small>
+                      </div>
+                    ) : null}
+
+                    <div className="bc-nums">
+                      <div className="bc-stat">
+                        <span className="bc-lab">Upside</span>
+                        <span className={`bc-upv${s.up != null && s.up < 0 ? " neg" : ""}`}>{pctS(s.up)}</span>
+                        <span className="bc-sub">Target {fmtPx(s.pt)}</span>
+                      </div>
+                      <div className="bc-stat bc-stat-r">
+                        <span className="bc-lab">Price</span>
+                        <span className="bc-pxv"><LivePx t={s.t} px={s.px} track /></span>
+                        <span className={`bc-sub bt-chg${s.chg != null && s.chg < 0 ? " neg" : ""}`}>{pctS(s.chg, 2)} today</span>
+                      </div>
+                    </div>
+
+                    <dl className="bc-foot">
+                      <div><dt>Analysts</dt><dd>{consLabel(s.con)}</dd></div>
+                      <div className="bc-stat-r"><dt>Pulse · AI</dt><dd>{s.ss != null ? `${s.ss}/10` : "—"} · {s.ai ?? "—"}</dd></div>
+                    </dl>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-        </ScrollHint>
+            </div>
+          </section>
+        ))
       )}
     </div>
   );

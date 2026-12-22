@@ -119,7 +119,7 @@ const conLabel = (con: string | null | undefined): string =>
 
 export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
   const STOCKS = useStocks();
-  const { crown, two, one, aiThreshold } = useMemo(() => {
+  const { crown, two, aiThreshold } = useMemo(() => {
     const ai = STOCKS.map((r) => r.ai)
       .filter((x): x is number => x != null)
       .sort((a, b) => a - b);
@@ -134,12 +134,12 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
     const rest = STOCKS.filter((r) => r.ss === 10 && !crownSet.has(r.t)).sort(
       (a, b) => (b.ai ?? -Infinity) - (a.ai ?? -Infinity),
     );
+    // a stock passing only the Pulse Score test isn't a "best pick": the Stocks list already has it
     const two = rest.filter((r) => isStrongBuy(r) || aiOk(r));
-    const one = rest.filter((r) => !isStrongBuy(r) && !aiOk(r));
-    return { crown, two, one, aiThreshold };
+    return { crown, two, aiThreshold };
   }, [STOCKS]);
-  // order the modal's ‹ › arrows page through: all 3 first, then 2 of 3, then 1 of 3
-  const navList = [...crown, ...two, ...one];
+  // order the modal's ‹ › arrows page through: all 3 first, then 2 of 3
+  const navList = [...crown, ...two];
 
   const testsOf = (r: Stock): [boolean, boolean, boolean] => [isStrongBuy(r), r.ss === 10, r.ai != null && r.ai >= aiThreshold];
 
@@ -161,7 +161,6 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
   const groups: { key: string; label: string; list: Stock[] }[] = [
     { key: "all", label: "Pass all 3", list: crown },
     { key: "two", label: two.every(isStrongBuy) ? `Pass 2 · AI score under ${aiThreshold}` : "Pass 2 of 3", list: two },
-    { key: "one", label: "Pass 1 of 3", list: one },
   ].filter((g) => g.list.length > 0 || g.key === "all");
 
   const pct = (v: number | null | undefined, dp = 1): string =>
@@ -189,7 +188,7 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
         <div className="bc-top">
           <div className="bc-id">
             <b>{r.t}</b>
-            <span>{r.n}</span>
+            <span title={r.n || undefined}>{r.n}</span>
           </div>
           <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
             <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
