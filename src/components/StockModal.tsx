@@ -682,7 +682,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const [, setTldrsIn] = useState(false);
   useEffect(() => void tldrsIn.then(() => setTldrsIn(true)), []);
   const tldr = TLDR[stock.t]?.[1] ?? trackedRev?.tldr;
-  const [headMore, setHeadMore] = useState(false); // the head's Show more: full description under the summary
+  const [aboutOpen, setAboutOpen] = useState(false); // the head's "About the company" panel
   const [seed] = useState(() => instantQuoteMetric(stock.t)); // no wait when the page holds its quote
   const [quote, setQuote] = useState<Quote | null>(seed?.quote ?? null);
   const [metric, setMetric] = useState<Metric | null>(seed?.metric ?? null);
@@ -823,7 +823,8 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (cardUp) setCardUp(false); // card raised from the forecasts header: back to them
+        if (aboutOpen) setAboutOpen(false); // the About panel sits on top of the card: close it alone
+        else if (cardUp) setCardUp(false); // card raised from the forecasts header: back to them
         else if (fcOpen) closeFc(); // close the forecasts modal first
         else if (peOpen) closePe();
         else onClose();
@@ -835,7 +836,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, onClose, fcOpen, cardUp, peOpen, closePe, closeFc, onPrev, onNext]);
+  }, [aboutOpen, active, onClose, fcOpen, cardUp, peOpen, closePe, closeFc, onPrev, onNext]);
 
   // The ratings list covers the swipe track, so it pages stocks itself: a sideways trackpad
   // swipe or finger swipe. One page per gesture (trackpad inertia keeps firing wheel events).
@@ -1432,18 +1433,15 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           {/* head line — ticker now lives in the title bar; company + price here */}
           <div className="mkm-head">
             <div className="mkm-cocol">
-              {/* what the company does in one line; Show more opens the full description here */}
+              {/* what the company does in one line; the full description opens in a panel over the
+                  card, so the price and chart never move */}
               <div className="mkm-co">
-                {(tldr || desc) && (
-                  <>
-                    <div className={`mkm-cotl${!tldr && !headMore ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</div>
-                    {headMore && desc && tldr && <p className="mkm-codesc">{desc}</p>}
-                    {desc && (tldr || desc.length > 120) && (
-                      <button type="button" className="mkm-more mkm-comore" aria-expanded={headMore} onClick={() => setHeadMore((v) => !v)}>
-                        {headMore ? "Show less" : "Show more"}
-                      </button>
-                    )}
-                  </>
+                {(tldr || desc) && <div className={`mkm-cotl${!tldr ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</div>}
+                {desc && (
+                  <button type="button" className="mkm-abtag" aria-haspopup="dialog" onClick={() => setAboutOpen(true)}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 14V3.5L8 2l5 1.5V14M6 14v-3h4v3M5.5 5.5h1M9.5 5.5h1M5.5 8h1M9.5 8h1" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    About the company <span aria-hidden="true">›</span>
+                  </button>
                 )}
               </div>
               {earnings && (
@@ -2042,6 +2040,23 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
         onClose={closePe}
       />
     )}
+    {active && aboutOpen && desc && createPortal(
+      <div className="ab-ov" onClick={() => setAboutOpen(false)}>
+        <div className="ab-sheet" role="dialog" aria-modal="true" aria-labelledby="ab-h" onClick={(e) => e.stopPropagation()}>
+          <div className="ab-grab" aria-hidden="true" />
+          <div className="ab-top">
+            <div>
+              <div id="ab-h" className="ab-h">About {stock.n || name || stock.t}</div>
+              {(stock.sec || sector) && <div className="ab-sub">{stock.t} · {secLabel(stock.sec || sector)}</div>}
+            </div>
+            <CloseButton what="About the company" onClose={() => setAboutOpen(false)} />
+          </div>
+          {tldr && <p className="ab-tl">{tldr}</p>}
+          <p className="ab-body">{desc}</p>
+        </div>
+      </div>,
+      document.body,
+    )}
     {active && fcOpen && forecasts && createPortal(
       <div
         className={`mkm-scrim mkm-scrim-top${cardUp ? " mkm-under" : ""}${fcSticky ? " mkm-fc-pinned" : ""}`}
@@ -2062,37 +2077,47 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 header raises it; opened from the card itself it is plain text */}
             {/* company name is the title; what this list is, and how many, is the small line */}
             <div className="mkm-fctitle">
-              <div className="mkm-fcname">
-                <span className="mkm-tkchip">{stock.t}</span>
-                <span className="mkm-fcco">{stock.n || name}</span>
-              </div>
-              <div className="mkm-fcsub">
-                Analyst ratings · {forecasts.length}
-                {(stock.sec || sector) ? " · " + secLabel(stock.sec || sector) : ""}
-              </div>
-              {tldr && <div className="mkm-fctl">{tldr}</div>}
+              <div className="mkm-fchd">Analyst ratings · {forecasts.length}</div>
             </div>
-            {/* right column: Share and close on top, then the live price, then the way into the stock */}
-            <div className="mkm-fcside">
-              <div className="mkm-fcacts">
-                <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
-                <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
-              </div>
-              {price != null && (
-                <div className="mkm-fcpx">
-                  <b>{usd(price)}</b>
-                  {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
-                </div>
-              )}
-              {/* opened from a notification there is no stock card under the list, so offer one
-                  plain link to it rather than making the whole header a hidden button */}
-              {fcFromHighlight.current && (
-                <button type="button" className="mkm-fcopen" onClick={() => setCardUp(true)}>
-                  View {stock.t} <span aria-hidden="true">›</span>
-                </button>
-              )}
+            <div className="mkm-fcacts">
+              <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
+              <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
             </div>
           </div>
+          {/* the stock as one card: name · sector, what it does, today's price. Opened from an alert
+              there is no stock page under the list, so the card is the way in (chevron) */}
+          {(() => {
+            const body = (
+              <>
+                <div className="fs-l">
+                  <div className="fs-name">
+                    <span className="mkm-tkchip">{stock.t}</span>
+                    <span className="fs-co">
+                      {stock.n || name}
+                      {(stock.sec || sector) && <span className="fs-sec"><span className="fs-dot"> · </span>{secLabel(stock.sec || sector)}</span>}
+                    </span>
+                  </div>
+                  {tldr && <div className="fs-tl">{tldr}</div>}
+                </div>
+                <div className="fs-r">
+                  {price != null && (
+                    <div className="fs-px">
+                      <b>{usd(price)}</b>
+                      {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
+                    </div>
+                  )}
+                  {fcFromHighlight.current && (
+                    <svg className="fs-chev" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  )}
+                </div>
+              </>
+            );
+            return fcFromHighlight.current ? (
+              <button type="button" className="fs-card fs-tap" aria-label={`Open ${stock.t} stock page`} onClick={() => setCardUp(true)}>{body}</button>
+            ) : (
+              <div className="fs-card">{body}</div>
+            );
+          })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
           <div className="mkm-scroll">
             {fcFocus && price != null && price > 0 && (
