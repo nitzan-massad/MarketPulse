@@ -22,7 +22,7 @@ import { WORKER_URL } from "./workerUrl";
 import { LiveCtx } from "./LivePx";
 import { useNotifications, type Notification } from "./useNotifications";
 import { useReviewAlerts } from "./useReviewAlerts";
-import { DEV_AUTH, loadFirebase, noteView, requestTracking, useWatchlist, type Mark } from "./watchlist";
+import { DEV_AUTH, loadFirebase, noteView, requestTracking, useFb, useWatchlist, type Mark } from "./watchlist";
 import { useSavedFilters, type SavedFilters } from "./savedFilters";
 import { initAnalytics, track, trackUser } from "./analytics";
 
@@ -110,6 +110,10 @@ export default function App() {
   // the visit began on a link to something (a stock, the mood panel): no first-visit tour this time
   const cameFromLink = useRef(init.target != null);
   const tourTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // signed in and the account has already seen the tour (on any browser)
+  const [tourSeenRemote, setTourSeenRemote] = useState(false);
+  // the open tour came from the first-visit timer (not a "How it works" replay)
+  const tourAuto = useRef(false);
   const [fcHighlight, setFcHighlight] = useState<string[] | null>(null);
   const [bellReturn, setBellReturn] = useState(false); // stock opened from the bell → closing it goes back there
   const [bellReopen, setBellReopen] = useState(0);
@@ -514,18 +518,46 @@ export default function App() {
   // Not gated on auth: it never resolves when the auth SDK is blocked, and the tour doesn't
   // depend on who is signed in (a bell that isn't drawn yet is simply skipped).
   const overlayOpen = !!openStock || !!panel || signInOpen;
+  // Signed in, the local cache of the flag is per account: on a shared browser one account's
+  // "seen" must not hide (or mark) the tour for the next one.
+  const tourLocalKey = user ? `${TOUR_KEY}:${user.uid}` : TOUR_KEY;
   useEffect(() => {
-    if (!STOCKS.length) return;
+    if (!STOCKS.length || tourSeenRemote) return;
     let seen: string | null = "1";
     try {
-      seen = localStorage.getItem(TOUR_KEY);
+      seen = localStorage.getItem(tourLocalKey);
     } catch {
       /* storage blocked: treat as seen rather than show it on every visit */
     }
     if (!shouldShowTour(seen, nav, { cameFromLink: cameFromLink.current, overlayOpen })) return;
-    const id = setTimeout(() => setTourOpen(true), 1200);
+    const id = setTimeout(() => {
+      tourAuto.current = true;
+      setTourOpen(true);
+    }, 1200);
     return () => clearTimeout(id);
-  }, [STOCKS.length, nav, overlayOpen]);
+  }, [STOCKS.length, nav, overlayOpen, tourSeenRemote, tourLocalKey]);
+
+  // Signed in: the seen flag also lives on the account (tourseen/{uid}), so the tour shows once
+  // per user, not once per browser.
+  const fb = useFb();
+  useEffect(() => {
+    setTourSeenRemote(false);
+    if (!user || DEV_AUTH || !fb) return;
+    const r = fb.ref(fb.db, `tourseen/${user.uid}`);
+    return fb.onValue(r, (snap) => {
+      const remote = snap.val() as string | null;
+      if (!remote) return;
+      setTourSeenRemote(true);
+      // the account saw it elsewhere: drop a first-visit tour that beat the read (never a replay)
+      if (tourAuto.current) setTourOpen(false);
+      try {
+        localStorage.setItem(`${TOUR_KEY}:${user.uid}`, remote);
+        localStorage.setItem(TOUR_KEY, remote); // this browser too, so signing out doesn't replay it
+      } catch {
+        /* ignore */
+      }
+    });
+  }, [fb, user]);
   // something else opening cancels a pending replay
   useEffect(() => {
     if (overlayOpen && tourTimer.current) {
@@ -537,13 +569,16 @@ export default function App() {
 
   const closeTour = useCallback((how: "done" | "skip") => {
     setTourOpen(false);
+    tourAuto.current = false;
     try {
-      localStorage.setItem(TOUR_KEY, how);
+      localStorage.setItem(tourLocalKey, how);
+      localStorage.setItem(TOUR_KEY, how); // this browser too, so signing out doesn't replay it
     } catch {
       /* ignore */
     }
+    if (user && !DEV_AUTH && fb) void fb.set(fb.ref(fb.db, `tourseen/${user.uid}`), how);
     track(how === "done" ? "tour_done" : "tour_skip");
-  }, []);
+  }, [user, fb, tourLocalKey]);
 
   return (
     <div className="wrap">
@@ -566,6 +601,7 @@ export default function App() {
           if (tourTimer.current) clearTimeout(tourTimer.current);
           tourTimer.current = setTimeout(() => {
             tourTimer.current = null;
+            tourAuto.current = false;
             setTourOpen(true);
           }, 350);
         }}
