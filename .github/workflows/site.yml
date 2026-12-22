@@ -180,7 +180,8 @@ jobs:
           # and leave the others still writing while the steps below run
           ra=0; rb=0; rc=0
           # sleep: the upstream gap is per process, so keep it across the handoff to forecasts
-          { LIMIT=200 node ci/scrape-bullbear.mjs || rb=$?; sleep 2.5; exit $rb; } > "$RUNNER_TEMP/bullbear.log" 2>&1 & b=$!
+          # timeout: forecasts waits for bullbear, so a hung bullbear must not eat the whole step
+          { LIMIT=200 timeout 45m node ci/scrape-bullbear.mjs || rb=$?; sleep 2.5; exit $rb; } > "$RUNNER_TEMP/bullbear.log" 2>&1 & b=$!
           wait $b || rb=$?
           # job still alive = a timeout/cancel signal cut the wait short: don't start forecasts beside it
           if ! kill -0 $b 2>/dev/null; then
