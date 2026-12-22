@@ -112,7 +112,8 @@ export const NOT_COVERED = /^not covered upstream/;
 // way round it: it cannot send the headers, so it gets "Forbidden" except on edge-cache hits.
 // ponytail: one global gap between attempt starts (retries included), shared by every parallel worker
 // in this process (2 req/s tripped it after ~50 calls; ~1 per 2.5s over 305 tickers never did). Separate
-// processes do not share it: the workflows give each of two side-by-side scrapers UPSTREAM_GAP_MS=5000.
+// processes do not share it: track-requests.yml gives each of its two side-by-side scrapers
+// UPSTREAM_GAP_MS=5000; site.yml runs them one after the other at the default.
 // A shared token bucket (lock file) if more processes ever run at once.
 const GAP_MS = Number(process.env.UPSTREAM_GAP_MS ?? 2500);
 const COOLDOWN_MS = Number(process.env.UPSTREAM_COOLDOWN_MS ?? 60_000); // after a 429, everyone waits

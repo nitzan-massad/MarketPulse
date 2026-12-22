@@ -92,6 +92,19 @@ console.log(`site.yml: ${spenders.length} quota spenders skipped on dry_run; acc
 
 console.log(`site.yml dry_run: ${writers.length} external writers gated, fold read-only (${steps.length} steps) — ok`);
 
+// Bulls/bears and forecasts share upstream's rate limit, paced per process: they must run one after the
+// other (never both in the background at once) at the default gap, and a hung bulls/bears must be capped.
+{
+  const step = find(/^Backfill forecasts/), run = code(step);
+  // `|| rb=$?`: under bash -e a bare wait would end the step on a bulls/bears failure, skipping forecasts.
+  // sleep 2.5: keeps the gap across the handoff. kill -0: a cancelled wait must not start forecasts.
+  const m = run.match(/timeout (\d+)m node ci\/scrape-bullbear\.mjs \|\| rb=\$\?; sleep 2\.5;[^\n]*& b=\$!\n\s*wait \$b \|\| rb=\$\?\n\s*if ! kill -0 \$b 2>\/dev\/null; then\n[^\n]*node ci\/scrape-forecasts\.mjs/);
+  assert(m, "backfill: capped bulls/bears, gap, `wait $b || rb=$?`, kill -0 guard, then forecasts");
+  assert(Number(m[1]) <= tmo(step) / 2, `bulls/bears cap ${m[1]} min must leave forecasts at least half of the step's ${tmo(step)}`);
+  assert(!/UPSTREAM_GAP_MS/.test(run), "backfill: scrapers run one at a time, so both use the default upstream gap");
+  console.log("site.yml backfill: bulls/bears capped and finished before forecasts — ok");
+}
+
 // check:data selects checks by name. A renamed or deleted data check would silently drop out of the
 // post-scrape gate, so every name in the list must still be a file, and the gate must run that script.
 {

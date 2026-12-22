@@ -22,8 +22,8 @@ uses whatever is on `main`.
   the stock page (`forecastPage`/`analysisPage`); without them the answer is "Forbidden". FlareSolverr
   cannot send headers, so plain fetch is retried (`plainTries: 3`) and FlareSolverr gets one try at
   most (it wins only on an edge-cache hit). Upstream rate-limits with HTTP 429 for minutes: calls are
-  paced (`UPSTREAM_GAP_MS`, default 2.5s per process; the two side-by-side scrapers in the workflows run
-  at 5s each), and a 429 skips FlareSolverr, pauses every call for `UPSTREAM_COOLDOWN_MS` (60s), then
+  paced (`UPSTREAM_GAP_MS`, default 2.5s per process; `track-requests.yml` runs its two scrapers side by
+  side at 5s each; `site.yml` runs them one after the other at the default), and a 429 skips FlareSolverr, pauses every call for `UPSTREAM_COOLDOWN_MS` (60s), then
   retries once; after 2 tickers in a row are still limited, the rest of the run skips upstream (rows carry). The answer is in the
   framework's serializer format; `getPayload(kind, t)` decodes it and maps it back to the OLD payload
   shapes, so `forecastsFromPayload` / `rowFromOutlook` / `forecastFields` are unchanged. The AI Outlook
@@ -666,8 +666,8 @@ the Health gate. `ci/test-workflow-dry-run.mjs` asserts this list, and that fold
 ### Step timeouts
 
 Every `continue-on-error` step has its own `timeout-minutes` (fold 5, pin 5, snapshot 15, backfill
-150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, themes 15; mark/clear 5). Those before
-the commit add up to 228, and the job's 245 covers that plus a margin, so a hang in any one of them
+150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, themes 15, TL;DRs 10; mark/clear 5). Those before
+the commit add up to 238, and the job's 255 covers that plus a margin, so a hang in any one of them
 ends that step, never the job before "Commit refreshed data". `ci/test-workflow-dry-run.mjs`
 enforces the sum: add a step, give it a timeout, and raise the job limit if the sum needs it.
 
@@ -858,8 +858,8 @@ scripts) and has a built-in self-check: `node ci/keep.mjs`.
 ## Analyst forecasts — automated ✅
 
 `ci/scrape-forecasts.mjs` refreshes `public/forecasts/<TICKER>.json` from the
-per-ticker forecast payload (`srcUrl("forecast", t)`; the SSR forecast-page top-up is dropped, see below). `site.yml` runs it right after the data refresh, side by
-side with the bulls/bears and P/E scrapes (one step; each writes only its own files), and
+per-ticker forecast payload (`srcUrl("forecast", t)`; the SSR forecast-page top-up is dropped, see below). `site.yml` runs it after the data refresh and the
+bulls/bears scrape, beside the P/E scrape (one step; each writes only its own files), and
 the commit step also stages `public/forecasts`.
 
 - **Selection:** a ticker is scraped if we **last fetched it more than `STALE_DAYS` ago**
@@ -872,11 +872,12 @@ the commit step also stages `public/forecasts`.
   `scrape-earnings.mjs`, from `public/earnings.json`'s `e` + `recent`; an `e` date up to 2 days back still counts, because the first run of a UTC day reads yesterday's file) is scraped EVERY run, on
   top of `LIMIT` — that is when new reviews land. `scrape-bullbear.mjs` does the same.
 
-- **`PARALLEL`** (default 1; `site.yml` uses 3): a worker pool over the one FlareSolverr.
+- **`PARALLEL`** (default 1; `site.yml` uses 2): a worker pool over the one FlareSolverr.
   CPU-bound, since each request is a headless Chrome — on 90 tickers with 4 CPUs: P1 973s,
   P3 655s, P10 1378s (slower than serial). Clamped to ≥ 1, so a bad value can't start zero workers.
-  `scrape-bullbear.mjs` runs beside it as a 4th FlareSolverr client (FlareSolverr's waitress
-  serves 4 requests at once): measured on 4 CPUs, 12 tickers, forecasts went 118s → 125s.
+  `scrape-bullbear.mjs` runs BEFORE it, not beside it: both share upstream's rate limit, so side by
+  side each ran at half speed and forecasts stayed slow after bulls/bears ended (step ~1511s → ~850s).
+  Bulls/bears is capped at 45 min so a hang there can't stop forecasts.
 
 - **⚠️ Age comes from `public/forecasts/_asOf.json`, never from a file's mtime.** Git stores
   no mtimes, so `actions/checkout` stamps every file with the checkout time — an mtime-based
@@ -979,8 +980,8 @@ FlareSolverr on a challenge — `ci/src-fetch.mjs`), using the
 **same selection logic as the forecast scrape** — `STALE_DAYS` staleness, stalest-first,
 `LIMIT` (default 90), `ALL=1` to force everyone. Age comes from the `asOf` field already
 stored **inside** each `<T>.json` (no sidecar needed here), never from mtime — see the
-warning under Analyst forecasts for why. `site.yml` runs it in
-parallel with the forecast backfill (and `scrape-pe.mjs`), and the commit step stages `public/bullbear`.
+warning under Analyst forecasts for why. `site.yml` runs it
+before the forecast backfill (`scrape-pe.mjs` runs beside both), and the commit step stages `public/bullbear`.
 
 - **Why the payload, not the HTML page:** Cloudflare hard-blocks GitHub runner IPs on HTML pages
   (FlareSolverr: "Cloudflare has blocked this request") while the JSON payload keeps passing.
