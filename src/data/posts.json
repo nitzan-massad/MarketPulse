@@ -1,5 +1,31 @@
 [
   {
+    "id": "DASH-2026-12-22T19:42:39.750Z",
+    "ts": "2026-12-22T19:42:39.750Z",
+    "kind": "contrarian",
+    "ticker": "DASH",
+    "name": "DoorDash",
+    "sector": "ConsumerCyclical",
+    "text": "40% upside, AI says just neutral.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "DASH appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 69,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 40.1,
+      "price": 175.56,
+      "analysts": 20,
+      "bullish": "ai"
+    },
+    "descriptor": "Food Delivery Service"
+  },
+  {
     "id": "RAPP-2026-12-22T10:49:17.319Z",
     "ts": "2026-12-22T10:49:17.319Z",
     "kind": "list",
@@ -5411,32 +5437,6 @@
     },
     "descriptor": "Oilfield Equipment",
     "image": "BKR-2026-10-02T23-36-33-770Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "MU-2026-10-02T19:48:35.380Z",
-    "ts": "2026-10-02T19:48:35.380Z",
-    "kind": "steady",
-    "ticker": "MU",
-    "name": "Micron Technology",
-    "sector": "Technology",
-    "text": "25 analysts agree, 30 days at StrongBuy.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "MU appeared in a recent post"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 145,
-      "days": 30.2,
-      "upside": 44.4,
-      "consensus": "StrongBuy",
-      "analysts": 25
-    },
-    "descriptor": "Memory Chip Maker",
-    "image": "MU-2026-10-02T19-48-35-380Z.jpg",
     "imageSource": "flux"
   }
 ]
