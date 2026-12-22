@@ -39,13 +39,13 @@ interface ReviewItem {
 // What's new filter chips. A review's direction comes from its own target move (opt → pt) and rating word.
 type FilterKey = "all" | "raised" | "cut" | "buy" | "hold" | "joined";
 const FILTER_KEYS: FilterKey[] = ["all", "raised", "cut", "buy", "hold", "joined"];
-const FILTERS: Record<FilterKey, { label: string; test: (r: ReviewItem | null, joined: boolean) => boolean }> = {
-  all: { label: "All", test: () => true },
-  raised: { label: "Target raised", test: (r) => !!r && r.opt != null && r.pt != null && r.pt > r.opt },
-  cut: { label: "Target cut", test: (r) => !!r && r.opt != null && r.pt != null && r.pt < r.opt },
-  buy: { label: "Buy ratings", test: (r) => !!r && /buy|outperform|overweight/i.test(r.r ?? "") },
-  hold: { label: "Hold or sell", test: (r) => !!r && /hold|neutral|sell|underperform|underweight/i.test(r.r ?? "") },
-  joined: { label: "Joined our lists", test: (_r, joined) => joined },
+const FILTERS: Record<FilterKey, { label: string; short: string; test: (r: ReviewItem | null, joined: boolean) => boolean }> = {
+  all: { label: "All", short: "All", test: () => true },
+  raised: { label: "Target raised", short: "Raised", test: (r) => !!r && r.opt != null && r.pt != null && r.pt > r.opt },
+  cut: { label: "Target cut", short: "Cut", test: (r) => !!r && r.opt != null && r.pt != null && r.pt < r.opt },
+  buy: { label: "Buy ratings", short: "Buy", test: (r) => !!r && /buy|outperform|overweight/i.test(r.r ?? "") },
+  hold: { label: "Hold or sell", short: "Hold/Sell", test: (r) => !!r && /hold|neutral|sell|underperform|underweight/i.test(r.r ?? "") },
+  joined: { label: "Joined our lists", short: "Joined", test: (_r, joined) => joined },
 };
 
 interface NewArrivalsProps {
@@ -141,7 +141,9 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
         <div className="nf-bar" role="group" aria-label="Show">
           {FILTER_KEYS.filter((k) => k === "all" || counts[k] > 0).map((k) => (
             <button key={k} type="button" className={`nf-chip${flt === k ? " on" : ""}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>
-              {FILTERS[k].label} <span className="nf-n">{counts[k]}</span>
+              <span className="nf-l">{FILTERS[k].label}</span>
+              <span className="nf-s" aria-hidden="true">{FILTERS[k].short}</span>
+              <span className="nf-n">{counts[k]}</span>
             </button>
           ))}
         </div>

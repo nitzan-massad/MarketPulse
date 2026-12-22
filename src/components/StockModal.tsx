@@ -682,6 +682,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const [, setTldrsIn] = useState(false);
   useEffect(() => void tldrsIn.then(() => setTldrsIn(true)), []);
   const tldr = TLDR[stock.t]?.[1] ?? trackedRev?.tldr;
+  const [headMore, setHeadMore] = useState(false); // the head's Show more: full description under the summary
   const [seed] = useState(() => instantQuoteMetric(stock.t)); // no wait when the page holds its quote
   const [quote, setQuote] = useState<Quote | null>(seed?.quote ?? null);
   const [metric, setMetric] = useState<Metric | null>(seed?.metric ?? null);
@@ -1256,7 +1257,16 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
       >
         {/* title bar — one aligned row: ticker · star · thumbs · LIVE · share · close */}
         <div className="mkm-titlebar">
-          <div className="mkm-tbtk" id="mkm-sym">{stock.t}</div>
+          {/* ticker, and under it who the company is */}
+          <div className="mkm-tbid">
+            <div className="mkm-tbtk" id="mkm-sym">{stock.t}</div>
+            {(name || sector) && (
+              <div className="mkm-tbco">
+                {name}
+                {sector ? (name ? " · " : "") + secLabel(sector) : ""}
+              </div>
+            )}
+          </div>
           {!chromeOff && (
             <button
               type="button"
@@ -1422,13 +1432,19 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           {/* head line — ticker now lives in the title bar; company + price here */}
           <div className="mkm-head">
             <div className="mkm-cocol">
-              {/* what the company does, then who it is: the one-line summary leads */}
+              {/* what the company does in one line; Show more opens the full description here */}
               <div className="mkm-co">
-                {tldr && <div className="mkm-cotl">{tldr}</div>}
-                <div className="mkm-cosub">
-                  {name}
-                  {sector ? " · " + secLabel(sector) : ""}
-                </div>
+                {(tldr || desc) && (
+                  <>
+                    <div className={`mkm-cotl${!tldr && !headMore ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</div>
+                    {headMore && desc && tldr && <p className="mkm-codesc">{desc}</p>}
+                    {desc && (tldr || desc.length > 120) && (
+                      <button type="button" className="mkm-more mkm-comore" aria-expanded={headMore} onClick={() => setHeadMore((v) => !v)}>
+                        {headMore ? "Show less" : "Show more"}
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
               {earnings && (
                 <div className="mkm-earn">
@@ -2054,29 +2070,28 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 Analyst ratings · {forecasts.length}
                 {(stock.sec || sector) ? " · " + secLabel(stock.sec || sector) : ""}
               </div>
-              {/* opened from a notification there is no stock card under the list, so offer one
-                  plain link to it rather than making the whole header a hidden button */}
+              {tldr && <div className="mkm-fctl">{tldr}</div>}
+            </div>
+            {/* right column: Share and close on top, then the live price, then the way into the stock */}
+            <div className="mkm-fcside">
+              <div className="mkm-fcacts">
+                <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
+                <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
+              </div>
               {price != null && (
-                <div className="mkm-fcpx-m">
+                <div className="mkm-fcpx">
                   <b>{usd(price)}</b>
                   {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
                 </div>
               )}
-              {tldr && <div className="mkm-fctl">{tldr}</div>}
+              {/* opened from a notification there is no stock card under the list, so offer one
+                  plain link to it rather than making the whole header a hidden button */}
               {fcFromHighlight.current && (
                 <button type="button" className="mkm-fcopen" onClick={() => setCardUp(true)}>
-                  View {stock.t} stock page <span aria-hidden="true">›</span>
+                  View {stock.t} <span aria-hidden="true">›</span>
                 </button>
               )}
             </div>
-            {price != null && (
-              <div className="mkm-fcpx">
-                <b>{usd(price)}</b>
-                {dayPct != null && <span className={dayPct > 0 ? "up" : dayPct < 0 ? "dn" : ""}>{pct(dayPct)} today</span>}
-              </div>
-            )}
-            <ShareButton what={`${stock.t} analyst forecasts`} onShare={fcShare.onShare} url={fcShare.url} sheetTitle="Send these forecasts" />
-            <CloseButton what={`${stock.t} analyst forecasts`} onClose={closeFc} />
           </div>
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
           <div className="mkm-scroll">

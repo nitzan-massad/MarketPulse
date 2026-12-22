@@ -3481,3 +3481,34 @@ table.bt{table-layout:auto}
   .mkm-fcpx-m span{font-size:12.5px; color:var(--t-faint)}
   .mkm-fcpx-m .up{color:var(--t-green)}.mkm-fcpx-m .dn{color:var(--t-red)}
 }
+/* stock window: ticker with company · sector under it; the head opens with the summary + Show more */
+.mkm-tbid{display:flex; flex-direction:column; min-width:0; gap:1px}
+.mkm-tbco{font-size:12.5px; color:var(--t-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:42ch}
+.mkm-codesc{margin:6px 0 0; font-size:13.5px; line-height:1.5; color:var(--t-ink)}
+.mkm-comore{align-self:flex-start; margin-top:4px; padding:0}
+@media(max-width:430px){.mkm-tbco{max-width:24ch; font-size:12px}}
+/* analyst ratings header: name, line and summary on the left at full width; Share · close, price, View on the right */
+.mkm-modal-fc .mkm-titlebar{align-items:flex-start}
+.mkm-fctl{max-width:none}
+.mkm-fcside{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:10px}
+.mkm-fcacts{display:flex; align-items:center; gap:8px}
+.mkm-modal-fc .mkm-fcpx{display:flex !important; margin:0; padding:0}
+.mkm-fcpx-m{display:none !important}
+.mkm-fcside .mkm-fcopen{margin-top:0}
+.mkm-modal-fc .mkm-fcco{white-space:normal}
+/* alerts: the time sits in the top-right corner so the text below runs the full width */
+.nb-row:not(.nb-price) .nb-when{position:absolute; top:12px; right:14px; margin:0}
+.nb-row:not(.nb-price) .nb-msg{padding-right:92px}
+.nb-row:not(.nb-price){align-items:flex-start}
+.nb-row:not(.nb-price) .nb-ico{margin-top:2px}
+/* phone: short chip labels so most fit on one screen; the full label stays for screen readers */
+.nf-s{display:none}
+@media(max-width:760px){
+  .nf-l{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  .nf-s{display:inline}
+  .nf-chip{min-height:36px; padding:0 12px; gap:5px; font-size:13px}
+  .nf-bar{gap:6px}
+}
+.nf-chip{position:relative}
+.mkm-modal:not(.mkm-modal-fc) .mkm-titlebar{flex-wrap:wrap; row-gap:0}.mkm-tbid{display:contents}.mkm-tbco{order:99; flex-basis:100%; max-width:none; margin-top:-2px}
+@media(max-width:760px){.nf-bar{flex-wrap:wrap; overflow:visible}}
