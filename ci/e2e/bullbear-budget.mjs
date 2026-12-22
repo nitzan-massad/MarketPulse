@@ -43,8 +43,8 @@ check("backfill step: continue-on-error + timeout-minutes 150", () => {
   assert.match(step, /continue-on-error:\s*true/);
   assert.equal(stepTmo, STEP_MIN);
 });
-check("bullbear runs LIMIT=200 beside forecasts LIMIT=300 PARALLEL=2", () => {
-  assert.match(step, /LIMIT=200 node ci\/scrape-bullbear\.mjs .*&/);
+check("bullbear runs LIMIT=200 before forecasts LIMIT=300 PARALLEL=2", () => {
+  assert.match(step, /LIMIT=200 (timeout \S+ )?node ci\/scrape-bullbear\.mjs .*&/);
   assert.match(step, /LIMIT=300 PARALLEL=2 node ci\/scrape-forecasts\.mjs &/);
 });
 check("Health gate trips on ANY $RUNNER_TEMP/health line (no per-string grep)", () =>

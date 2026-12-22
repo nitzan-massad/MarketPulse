@@ -92,6 +92,15 @@ console.log(`site.yml: ${spenders.length} quota spenders skipped on dry_run; acc
 
 console.log(`site.yml dry_run: ${writers.length} external writers gated, fold read-only (${steps.length} steps) — ok`);
 
+// Bulls/bears and forecasts share upstream's rate limit, paced per process: they must run one after the
+// other (never both in the background at once) at the default gap, and a hung bulls/bears must be capped.
+{
+  const run = code(find(/^Backfill forecasts/));
+  assert.match(run, /timeout \d+m node ci\/scrape-bullbear\.mjs[^\n]*& b=\$!\n\s*wait \$b[^\n]*\n[\s\S]*node ci\/scrape-forecasts\.mjs/, "backfill: capped bulls/bears, waited on, then forecasts");
+  assert(!/UPSTREAM_GAP_MS/.test(run), "backfill: scrapers run one at a time, so both use the default upstream gap");
+  console.log("site.yml backfill: bulls/bears capped and finished before forecasts — ok");
+}
+
 // check:data selects checks by name. A renamed or deleted data check would silently drop out of the
 // post-scrape gate, so every name in the list must still be a file, and the gate must run that script.
 {

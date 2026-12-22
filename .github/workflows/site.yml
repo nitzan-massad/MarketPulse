@@ -149,7 +149,7 @@ jobs:
       #     bullbear's Chrome made 4 on the 4-vCPU runner -> 175 FlareSolverr 60s timeouts
       #     (run 42022887893; ~28 median at 3 alone). The pacing gap is the limit now, not workers.
       #   bullbear: Upside / Risks (AI thesis) from the provider's per-ticker analysis payload.
-      #     LIMIT 200 (was 90 and always hit; ~4-7 min).
+      #     LIMIT 200 (was 90 and always hit; ~8.5 min at the default gap).
       #   pe: 5-year weekly P/E history per ticker for the stock modal's P/E chart. Inputs cached
       #     per ticker in ci/cache/pe/ (committed): split-only weekly closes from CNBC, refreshed
       #     weekly (Twelve Data only as the fallback for a ticker with none), then this week's close
