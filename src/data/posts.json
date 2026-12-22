@@ -1,5 +1,32 @@
 [
   {
+    "id": "RAPP-2026-12-22T03:14:21.042Z",
+    "ts": "2026-12-22T03:14:21.042Z",
+    "kind": "surprise",
+    "ticker": "RAPP",
+    "name": "Rapport Therapeutics, Inc.",
+    "sector": "Healthcare",
+    "text": "~194% upside, 14 analysts, doubles sector.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "RAPP appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 193.7,
+      "price": 23.15,
+      "priceTarget": 68,
+      "consensus": "StrongBuy",
+      "analysts": 14,
+      "sector": "Healthcare",
+      "sectorMedianUpside": 23.1
+    },
+    "descriptor": "CNS Therapeutics Developer",
+    "image": "RAPP-2026-12-22T03-14-21-042Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "GS-2026-12-21T21:38:00.357Z",
     "ts": "2026-12-21T21:38:00.357Z",
     "kind": "newcomer",
@@ -5417,33 +5444,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-02T03-09-14-356Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CSX-2026-10-02T00:13:03.125Z",
-    "ts": "2026-10-02T00:13:03.125Z",
-    "kind": "newcomer",
-    "ticker": "CSX",
-    "name": "CSX",
-    "sector": "Industrials",
-    "text": "17 days on board, 16.5% upside expected.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "CSX appeared in a recent post"
-    ],
-    "facts": {
-      "seenIn": 81,
-      "windowSnapshots": 145,
-      "days": 16.9,
-      "upside": 16.5,
-      "consensus": "Buy",
-      "analysts": 21,
-      "pulseScore": 6
-    },
-    "descriptor": "Rail Cargo Transport",
-    "image": "CSX-2026-10-02T00-13-03-125Z.jpg",
     "imageSource": "flux"
   }
 ]
