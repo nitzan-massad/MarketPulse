@@ -60,7 +60,7 @@ const loadFeed = () => import("./components/PostFeed");
 const loadSignIn = () => import("./components/SignInModal");
 import LikeToast from "./components/LikeToast";
 import Tour from "./components/Tour";
-import { shouldShowTour, TOUR_KEY } from "./tour";
+import { adoptAnonTour, shouldShowTour, TOUR_KEY } from "./tour";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
 const SignInModal = lazy(loadSignIn);
@@ -521,6 +521,21 @@ export default function App() {
   // Signed in, the local cache of the flag is per account: on a shared browser one account's
   // "seen" must not hide (or mark) the tour for the next one.
   const tourLocalKey = user ? `${TOUR_KEY}:${user.uid}` : TOUR_KEY;
+  // On sign-in: seen here while signed out (and no other account has used the tour here) → it
+  // was them. Its own effect, ahead of the tour and the account subscription below, so the
+  // adopted flag is in place before either reads it.
+  // ponytail: a browser shared before per-account keys existed can't be told apart, so the next
+  // account there adopts the old flag; bump TOUR_KEY if that ever matters (re-shows it to all).
+  useEffect(() => {
+    if (!user) return;
+    try {
+      if (localStorage.getItem(tourLocalKey) != null) return;
+      const a = adoptAnonTour(user.uid, localStorage.getItem(TOUR_KEY), Object.keys(localStorage));
+      if (a) localStorage.setItem(tourLocalKey, a);
+    } catch {
+      /* ignore */
+    }
+  }, [user, tourLocalKey]);
   useEffect(() => {
     if (!STOCKS.length || tourSeenRemote) return;
     let seen: string | null = "1";
@@ -546,7 +561,18 @@ export default function App() {
     const r = fb.ref(fb.db, `tourseen/${user.uid}`);
     return fb.onValue(r, (snap) => {
       const remote = snap.val() as string | null;
-      if (!remote) return;
+      if (!remote) {
+        // not on the account yet, but seen on this browser as this account (incl. adopted from
+        // signed out, above): record it so other browsers skip it too
+        let local: string | null = null;
+        try {
+          local = localStorage.getItem(`${TOUR_KEY}:${user.uid}`);
+        } catch {
+          /* ignore */
+        }
+        if (local) void fb.set(r, local);
+        return;
+      }
       setTourSeenRemote(true);
       // the account saw it elsewhere: drop a first-visit tour that beat the read (never a replay)
       if (tourAuto.current) setTourOpen(false);

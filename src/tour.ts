@@ -65,3 +65,12 @@ export function shouldShowTour(
 ): boolean {
   return seen == null && nav === "table" && !opts.cameFromLink && !opts.overlayOpen;
 }
+
+/** On sign-in: the tour this browser saw signed out counts for `uid` too, unless another
+ *  account has used the tour here (a shared browser), where it may not have been them.
+ *  `keys` = every localStorage key. Returns the flag to adopt, or null. */
+export function adoptAnonTour(uid: string, anon: string | null, keys: string[]): string | null {
+  if (anon == null) return null;
+  const mine = `${TOUR_KEY}:${uid}`;
+  return keys.some((k) => k.startsWith(`${TOUR_KEY}:`) && k !== mine) ? null : anon;
+}
