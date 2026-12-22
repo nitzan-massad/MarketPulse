@@ -682,7 +682,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   const [, setTldrsIn] = useState(false);
   useEffect(() => void tldrsIn.then(() => setTldrsIn(true)), []);
   const tldr = TLDR[stock.t]?.[1] ?? trackedRev?.tldr;
-  const [aboutOpen, setAboutOpen] = useState(false); // the head's "About the company" panel
   const [seed] = useState(() => instantQuoteMetric(stock.t)); // no wait when the page holds its quote
   const [quote, setQuote] = useState<Quote | null>(seed?.quote ?? null);
   const [metric, setMetric] = useState<Metric | null>(seed?.metric ?? null);
@@ -823,8 +822,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (aboutOpen) setAboutOpen(false); // the About panel sits on top of the card: close it alone
-        else if (cardUp) setCardUp(false); // card raised from the forecasts header: back to them
+        if (cardUp) setCardUp(false); // card raised from the forecasts header: back to them
         else if (fcOpen) closeFc(); // close the forecasts modal first
         else if (peOpen) closePe();
         else onClose();
@@ -836,7 +834,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [aboutOpen, active, onClose, fcOpen, cardUp, peOpen, closePe, closeFc, onPrev, onNext]);
+  }, [active, onClose, fcOpen, cardUp, peOpen, closePe, closeFc, onPrev, onNext]);
 
   // The ratings list covers the swipe track, so it pages stocks itself: a sideways trackpad
   // swipe or finger swipe. One page per gesture (trackpad inertia keeps firing wheel events).
@@ -1486,10 +1484,10 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 )}
               </div>
             )}
-            {/* what the company does, under the facts; tapping it opens the full description in a
-                panel over the card, so the price and chart never move */}
+            {/* what the company does, under the facts; tapping it scrolls down to the About
+                section and opens the full description there */}
             {(tldr || desc) && (desc ? (
-              <button type="button" className="mkm-tlbtn" aria-haspopup="dialog" onClick={() => setAboutOpen(true)}>
+              <button type="button" className="mkm-tlbtn" aria-controls={`mkm-desc-${stock.t}`} onClick={() => { setDescOpen(true); jump("about"); }}>
                 <span className={`mkm-tltx${!tldr ? " mkm-clamp2" : ""}`}>{tldr ?? desc}</span>
                 <span className="mkm-tlmore">About <span aria-hidden="true">›</span></span>
               </button>
@@ -2026,22 +2024,6 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
         loadSeries={loadPeSeries}
         onClose={closePe}
       />
-    )}
-    {active && aboutOpen && desc && createPortal(
-      <div className="ab-ov" onClick={() => setAboutOpen(false)}>
-        <div className="ab-sheet" role="dialog" aria-modal="true" aria-labelledby="ab-h" onClick={(e) => e.stopPropagation()}>
-          <div className="ab-grab" aria-hidden="true" />
-          <div className="ab-top">
-            <div>
-              <div id="ab-h" className="ab-h">About {stock.n || name || stock.t}</div>
-              {(stock.sec || sector) && <div className="ab-sub">{stock.t} · {secLabel(stock.sec || sector)}</div>}
-            </div>
-            <CloseButton what="About the company" onClose={() => setAboutOpen(false)} />
-          </div>
-          <p className="ab-body">{desc}</p>
-        </div>
-      </div>,
-      document.body,
     )}
     {active && fcOpen && forecasts && createPortal(
       <div
