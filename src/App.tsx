@@ -65,6 +65,7 @@ import LikeToast from "./components/LikeToast";
 import Tour from "./components/Tour";
 import InstallPrompt from "./components/InstallPrompt";
 import { adoptAnonTour, shouldShowTour, TOUR_KEY } from "./tour";
+import { hasFlag } from "./accountFlags";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
 const SignInModal = lazy(loadSignIn);
@@ -414,6 +415,13 @@ export default function App() {
   useSavedFilters(user, filters, applyFilters);
   // named saved filters (signed in): the current set in their shape, and applying one
   const [presets, setPresets] = useFilterPresets(user);
+  // saved filters are a preview, open only to the accounts in accountFlags.ts
+  const [presetsOn, setPresetsOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    hasFlag("savedFilters", user?.email).then((v) => live && setPresetsOn(v));
+    return () => { live = false; };
+  }, [user?.email]);
   const currentSet = useMemo<FilterSet>(() => cleanSet(filters), [filters]);
   const applyPreset = useCallback((f: FilterSet) => {
     track("apply_saved_filters");
@@ -746,15 +754,17 @@ export default function App() {
             markPicks={markPicks}
             onMarkPicks={setMarkPicks}
             showMarkFilter={!!user}
-          />
-          <SavedFiltersBar
-            presets={presets}
-            current={currentSet}
-            signedIn={!!user}
-            canSave={filtersActive}
-            onApply={applyPreset}
-            onChange={setPresets}
-            onSignIn={() => promptSignIn("presets")}
+            saved={presetsOn && (
+              <SavedFiltersBar
+                presets={presets}
+                current={currentSet}
+                signedIn={!!user}
+                canSave={filtersActive}
+                onApply={applyPreset}
+                onChange={setPresets}
+                onSignIn={() => promptSignIn("presets")}
+              />
+            )}
           />
 
           <div className="tabs" id="tabs" role="tablist" aria-label="Rank stocks by">

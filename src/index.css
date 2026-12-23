@@ -3661,3 +3661,21 @@ table.bt{table-layout:auto}
   .sfb-ddl{max-width:150px}
   .sfb-naming .sfb-form{flex:1 1 100%}
 }
+/* saved filters live in the filters bar, beside "Clear filters" */
+.filters-saved{margin-left:auto; flex:0 1 auto; min-width:0; cursor:auto; user-select:text; font-weight:400}
+.filters-saved .sfb{margin:0; flex-wrap:nowrap}
+.filters-saved .sfb.sfb-naming{flex-wrap:wrap}
+.filters-saved .sfb-menu{left:auto; right:0}
+.filters > summary .filters-saved + .filter-reset{margin-left:4px}
+.filters-saved ~ .filters-chev{margin-left:4px}
+@media(max-width:640px){
+  /* collapsed bar stays one lean row */
+  .filters:not([open]) .filters-saved{display:none}
+  /* open: saved filters on the left of the last line, "Clear filters" and the chevron right */
+  .filters[open] .filters-saved{flex:0 1 auto; margin-left:0; margin-right:auto}
+  .filters-saved .sfb-ddl{max-width:118px}
+  .filters[open] .filters-saved + .filter-reset{margin-left:auto}
+  .filters-saved .sfb-menu{left:0; right:auto}
+  /* search moved to the tab bar: drop its empty slot so the top-bar icons sit together */
+  .sp-topsearch:not(:has(.search-open)){display:none}
+}
