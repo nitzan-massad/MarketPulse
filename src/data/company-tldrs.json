@@ -1560,8 +1560,8 @@
   "Develops robotic systems for deploying small arms and maintaining infrastructure."
  ],
  "NGEN": [
-  "539dffe538",
-  "Develops innovative therapies for neurological conditions involving nerve damage treatment."
+  "c866c8a65d",
+  "Develops treatments to repair and protect the nervous system naturally."
  ],
  "DKNG": [
   "569cd5b8da",
@@ -2394,5 +2394,9 @@
  "ELDN": [
   "676062aedd",
   "Develops innovative treatments for autoimmune disorders and neurological diseases."
+ ],
+ "AIOT": [
+  "21f005a184",
+  "Develops wireless solutions for managing and tracking various organizational assets."
  ]
 }

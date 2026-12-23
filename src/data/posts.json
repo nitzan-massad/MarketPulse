@@ -1,5 +1,32 @@
 [
   {
+    "id": "SNDK-2026-12-23T10:24:37.455Z",
+    "ts": "2026-12-23T10:24:37.455Z",
+    "kind": "surprise",
+    "ticker": "SNDK",
+    "name": "Sandisk Corp",
+    "sector": "Technology",
+    "text": "~159% upside, doubles its sector's 46.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "SNDK appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 159,
+      "price": 86.34,
+      "priceTarget": 223.63,
+      "consensus": "StrongBuy",
+      "analysts": 16,
+      "sector": "Technology",
+      "sectorMedianUpside": 46.5
+    },
+    "descriptor": "Flash Memory Maker",
+    "image": "SNDK-2026-12-23T10-24-37-455Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "LLY-2026-12-23T01:54:23.545Z",
     "ts": "2026-12-23T01:54:23.545Z",
     "kind": "steady",
@@ -5409,33 +5436,6 @@
     },
     "descriptor": "Mobile App Marketing",
     "image": "APP-2026-10-03T10-15-09-247Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PCTY-2026-10-03T02:57:11.270Z",
-    "ts": "2026-10-03T02:57:11.270Z",
-    "kind": "movement",
-    "ticker": "PCTY",
-    "name": "Paylocity",
-    "sector": "General",
-    "text": "17 analysts bumped consensus to StrongBuy.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "upsideFrom": 13.6,
-      "upsideTo": 13.6,
-      "consensusFrom": "Buy",
-      "consensusTo": "StrongBuy",
-      "price": 146.6,
-      "priceTarget": 166.6,
-      "analysts": 17,
-      "sector": "General"
-    },
-    "descriptor": "Payroll Software",
-    "image": "PCTY-2026-10-03T02-57-11-270Z.jpg",
     "imageSource": "flux"
   }
 ]
