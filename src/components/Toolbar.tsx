@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { haptic } from "../haptics";
 import TapSwitch from "./TapSwitch";
 import { consLabel, secLabel, TIPS } from "../lib";
@@ -23,6 +23,8 @@ interface ToolbarProps {
   markPicks: MarkPick[];
   onMarkPicks: (v: MarkPick[]) => void;
   showMarkFilter: boolean;
+  /** Saved filters, shown in the bar beside "Clear filters". */
+  saved?: ReactNode;
 }
 
 const MARK_OPTS: { v: MarkPick; label: string; icon: string }[] = [
@@ -42,7 +44,7 @@ interface Chip { key: string; text: string; neg?: boolean; clear: () => void }
 
 export default function Toolbar({
   sectors, sectorsExc, sectorOptions, consensuses, consensusesExc, consensusOptions, cap, activeCount, canReset,
-  onReset, onSectors, onConsensuses, onCap, markPicks, onMarkPicks, showMarkFilter,
+  onReset, onSectors, onConsensuses, onCap, markPicks, onMarkPicks, showMarkFilter, saved,
 }: ToolbarProps) {
   const without = (l: string[], v: string) => l.filter((x) => x !== v);
   const chips: Chip[] = [
@@ -99,6 +101,8 @@ export default function Toolbar({
           ))}
         </span>
         {hidden > 0 && <span className="fchips-more">+{hidden} more</span>}
+        {/* clicks inside must not toggle the <details> */}
+        {saved && <span className="filters-saved" onClick={(e) => e.preventDefault()}>{saved}</span>}
         {canReset && (
           <button
             type="button"

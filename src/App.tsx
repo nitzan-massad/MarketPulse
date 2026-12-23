@@ -24,6 +24,9 @@ import { useNotifications, type Notification } from "./useNotifications";
 import { useReviewAlerts } from "./useReviewAlerts";
 import { DEV_AUTH, loadFirebase, noteView, requestTracking, useFb, useWatchlist, type Mark } from "./watchlist";
 import { useSavedFilters, type SavedFilters } from "./savedFilters";
+import { cleanSet, type FilterSet } from "./filterPresets";
+import { useFilterPresets } from "./useFilterPresets";
+import SavedFiltersBar from "./components/SavedFilters";
 import { initAnalytics, track, trackUser } from "./analytics";
 
 /** "Show stocks you": liked, disliked, haven't rated. Any combination; none picked = all. */
@@ -62,6 +65,7 @@ import LikeToast from "./components/LikeToast";
 import Tour from "./components/Tour";
 import InstallPrompt from "./components/InstallPrompt";
 import { adoptAnonTour, shouldShowTour, TOUR_KEY } from "./tour";
+import { hasFlag } from "./accountFlags";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
 const SignInModal = lazy(loadSignIn);
@@ -206,7 +210,7 @@ export default function App() {
   }
 
   // signed-out user hits the sign-in modal; `trigger` says what sent them (GA4 funnel)
-  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist" | "bell") {
+  function promptSignIn(trigger: "track" | "request" | "mark" | "header" | "watchlist" | "bell" | "presets") {
     track("signin_prompt", { trigger });
     setSignInWhy(trigger === "bell" ? "alerts" : trigger === "request" ? "data" : null);
     setSignInOpen(true);
@@ -409,6 +413,22 @@ export default function App() {
     );
   }, []);
   useSavedFilters(user, filters, applyFilters);
+  // named saved filters (signed in): the current set in their shape, and applying one
+  const [presets, setPresets] = useFilterPresets(user);
+  // saved filters are a preview, open only to the accounts in accountFlags.ts
+  const [presetsOn, setPresetsOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    hasFlag("savedFilters", user?.email).then((v) => live && setPresetsOn(v));
+    return () => { live = false; };
+  }, [user?.email]);
+  const currentSet = useMemo<FilterSet>(() => cleanSet(filters), [filters]);
+  const applyPreset = useCallback((f: FilterSet) => {
+    track("apply_saved_filters");
+    applyFilters({ q: "", ...f });
+  }, [applyFilters]);
+  // the phone tab bar's search button opens the top bar's search
+  const [searchKey, setSearchKey] = useState(0);
 
   // Writing the URL. History rules: a new section or a newly opened modal/panel is a new entry
   // (so Back closes it); swiping stocks replaces the current one.
@@ -632,7 +652,8 @@ export default function App() {
             setTourOpen(true);
           }, 350);
         }}
-        search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} />}
+        search={<Search onOpen={handleOpen} onOpenTicker={handleOpenTicker} resetKey={nav} user={user} openKey={searchKey} />}
+        onSearch={() => setSearchKey((k) => k + 1)}
         mood={<FearGreedGauge open={panel === "feargreed"} onOpenChange={setPanelOpen} />}
         topMood={<MoodChip onOpen={() => setPanelOpen(true)} />}
         topAccount={authReady && user ? (
@@ -733,6 +754,17 @@ export default function App() {
             markPicks={markPicks}
             onMarkPicks={setMarkPicks}
             showMarkFilter={!!user}
+            saved={presetsOn && (
+              <SavedFiltersBar
+                presets={presets}
+                current={currentSet}
+                signedIn={!!user}
+                canSave={filtersActive}
+                onApply={applyPreset}
+                onChange={setPresets}
+                onSignIn={() => promptSignIn("presets")}
+              />
+            )}
           />
 
           <div className="tabs" id="tabs" role="tablist" aria-label="Rank stocks by">

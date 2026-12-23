@@ -10,6 +10,8 @@ import type { User } from "firebase/auth";
 
 
 interface SearchProps {
+  /** Bumped to open the search from elsewhere (the phone tab bar). */
+  openKey?: number;
   onOpen: (s: Stock, list?: Stock[]) => void;
   onOpenTicker: (ticker: string) => void; // off-universe ticker -> partial modal
   /** Changing this clears the query — the app uses the current view, so moving page
@@ -18,7 +20,7 @@ interface SearchProps {
   user: User | null;
 }
 
-export default function Search({ onOpen, onOpenTicker, resetKey, user }: SearchProps) {
+export default function Search({ onOpen, onOpenTicker, resetKey, user, openKey = 0 }: SearchProps) {
   const STOCKS = useStocks();
   const [recent, pushRecent] = useRecentSearches(user);
   const [open, setOpen] = useState(false);
@@ -41,6 +43,11 @@ export default function Search({ onOpen, onOpenTicker, resetKey, user }: SearchP
     setActive(-1);
     inputRef.current?.focus();
   };
+
+  // a change of openKey (the phone tab bar's search button) opens it
+  useEffect(() => {
+    if (openKey) setOpen(true);
+  }, [openKey]);
 
   // moving page throws the search away
   useEffect(() => {
