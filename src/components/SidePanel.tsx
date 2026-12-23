@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { NavId } from "../route";
 import { flagOn } from "../featureFlags";
 
-// Side panel: replaces the bottom tab bar and the big masthead. Desktop: a narrow icon
+// Side panel: the section nav and the big masthead. On phones a bottom tab bar (TABS) carries the
+// sections too, in thumb reach. Desktop: a narrow icon
 // rail fixed on the left that widens on hover (or while one of its popovers is open).
 // Phone: hidden off-canvas; the ☰ in a slim top bar slides it in over a dimmed page.
 // It holds the wordmark, search, the section nav (Browse / Mine), market mood,
@@ -46,6 +47,13 @@ const BROWSE: { id: NavId; label: string }[] = [
   ...(flagOn("feed") ? [{ id: "feed" as NavId, label: "Feed" }] : []),
 ];
 const MINE: { id: NavId; label: string }[] = [{ id: "watch", label: "Watchlist" }];
+// the phone tab bar: four sections, search between the second and third
+const TABS: { id: NavId; label: string }[] = [
+  { id: "table", label: "Stocks" },
+  { id: "best", label: "Best" },
+  { id: "new", label: "New" },
+  { id: "watch", label: "Watchlist" },
+];
 
 interface SidePanelProps {
   nav: NavId;
@@ -63,9 +71,11 @@ interface SidePanelProps {
   closeKey?: string;
   /** Replays the first-visit tour. */
   onTour?: () => void;
+  /** Phone tab bar: the middle button opens search. */
+  onSearch?: () => void;
 }
 
-export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour }: SidePanelProps) {
+export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour, onSearch }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [closeKey]);
   useEffect(() => {
@@ -143,6 +153,29 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
           {account}
         </div>
       </aside>
+      {/* phone only: the sections in thumb reach, search in the middle */}
+      <nav className="tabbar" aria-label="Sections">
+        {TABS.map((it, i) => (
+          <span key={it.id} style={{ display: "contents" }}>
+            {i === 2 && onSearch && (
+              <button type="button" className="tb-search" aria-label="Search stocks" onMouseDown={(e) => e.preventDefault()} onClick={onSearch}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" />
+                </svg>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`tb-item${nav === it.id ? " on" : ""}`}
+              aria-current={nav === it.id ? "page" : undefined}
+              onClick={() => { onNav(it.id); window.scrollTo({ top: 0 }); }}
+            >
+              <span className="tb-ic" aria-hidden="true">{ICON[it.id]}</span>
+              <span className="tb-lb">{it.label}</span>
+            </button>
+          </span>
+        ))}
+      </nav>
     </>
   );
 }

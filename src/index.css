@@ -3575,3 +3575,59 @@ table.bt{table-layout:auto}
   .mkm-tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); max-width:none}
   .mkm-headD .mkm-ext-open{display:none}
 }
+
+/* ── phone tab bar: the sections in thumb reach, search in the middle ── */
+.tabbar{display:none}
+@media(max-width:640px){
+  .tabbar{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:32; align-items:center; justify-content:space-around;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background:var(--panel); border-top:1px solid var(--line);
+    box-shadow:0 -6px 20px -14px rgba(15,27,45,.35)}
+  .tb-item{appearance:none; border:0; background:none; flex:1 1 0; min-width:0; min-height:48px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px; color:var(--muted); font:inherit; font-size:11px; font-weight:600; cursor:pointer; border-radius:10px}
+  .tb-item svg{width:21px; height:21px}
+  .tb-item.on{color:var(--gold)}
+  .tb-item:focus-visible, .tb-search:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .tb-search{appearance:none; border:0; flex:none; width:52px; height:52px; margin:-14px 4px 0; border-radius:50%; background:var(--gold); color:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 16px -6px rgba(27,63,115,.6)}
+  /* the page clears the bar; search moves from the top bar to the tab bar */
+  .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+  .sp-topsearch .search-ico{display:none}
+  .like-toast{bottom:calc(92px + env(safe-area-inset-bottom, 0px))}
+  .dev-auth{bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+  .a2-card{bottom:calc(80px + env(safe-area-inset-bottom, 0px))}
+}
+
+/* ── saved filters: named sets above the table ── */
+.sfb{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0 4px}
+.sfb-lb{font-size:12.5px; font-weight:600; color:var(--muted); margin-right:2px}
+.sfb-chip{appearance:none; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 14px; border-radius:999px;
+  border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer}
+.sfb-chip:hover{border-color:var(--gold)}
+.sfb-chip.on{background:var(--gold); border-color:var(--gold); color:#fff}
+.sfb-add{color:var(--gold); border-style:dashed}
+.sfb-del{border-color:var(--line); color:var(--ink)}
+.sfb-del svg{color:var(--t-red, #c0392b)}
+.sfb-edit, .sfb-x{appearance:none; border:0; background:none; color:var(--muted); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; padding:6px 4px}
+.sfb-edit:hover, .sfb-x:hover{color:var(--ink)}
+.sfb-form{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.sfb-in{font:inherit; font-size:16px; min-height:36px; width:180px; padding:6px 12px; border-radius:999px; border:1px solid var(--gold); background:var(--panel); color:var(--ink)}
+.sfb-in:focus{outline:2px solid rgba(27,63,115,.25); outline-offset:1px}
+.sfb-go{appearance:none; min-height:36px; padding:6px 16px; border-radius:999px; border:0; background:var(--gold); color:#fff; font:inherit; font-size:13px; font-weight:700; cursor:pointer}
+.sfb-err{flex-basis:100%; font-size:12.5px; color:var(--t-red, #c0392b)}
+.sfb-chip:focus-visible, .sfb-edit:focus-visible, .sfb-go:focus-visible, .sfb-x:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+@media(max-width:640px){ .sfb-in{flex:1 1 140px; width:auto} }
+/* phone: one row that scrolls sideways, so "Edit" never sits alone on a line */
+@media(max-width:640px){
+  .sfb{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px}
+  .sfb::-webkit-scrollbar{display:none}
+  .sfb > *{flex:none}
+  .sfb-in{flex:none; width:150px}
+  .sfb-err{flex-basis:auto; white-space:nowrap}
+}
+/* naming a set: the row wraps and the name field takes its own line */
+@media(max-width:640px){
+  .sfb.sfb-naming{flex-wrap:wrap; overflow:visible; margin-right:0; padding-right:0}
+  .sfb-naming .sfb-form{flex:1 1 100%}
+  .sfb-naming .sfb-in{flex:1 1 auto; width:auto; min-width:0}
+  .sfb-naming .sfb-err{flex-basis:100%; white-space:normal}
+}
