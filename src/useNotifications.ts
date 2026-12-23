@@ -1,6 +1,7 @@
 import type { User } from "firebase/auth";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fireAlerts, reconcileMeta, type Dir, type Meta } from "./alertEngine";
+import { notifList } from "./notifList";
 import { DEV_AUTH, useFb } from "./watchlist";
 
 // Notifications reuse the exact persistence shape of useWatchlist: Firebase RTDB
@@ -128,10 +129,7 @@ export function useNotifications(
     const nref = f.ref(f.db, `notifications/${user.uid}`);
     const mref = f.ref(f.db, `watchmeta/${user.uid}`);
     const unNotif = f.onValue(nref, (snap) => {
-      const v =
-        (snap.val() as Record<string, Omit<Notification, "id" | "type"> & { type?: Notification["type"] }>) || {};
-      const arr = Object.entries(v).map(([id, n]) => ({ id, ...n, type: n.type ?? "price" }));
-      arr.sort((a, b) => b.at - a.at);
+      const arr = notifList<Notification>(snap.val());
       setNotifs(arr);
       writeNotifsCache(user.uid, arr);
     });

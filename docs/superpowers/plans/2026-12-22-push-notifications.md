@@ -1,6 +1,6 @@
 # Push Notifications Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Every in-app notification also reaches the user's phone or computer when MarketPulse is closed.
 
@@ -51,12 +51,12 @@
 - Icons in `public/push/`: `review.png`, `tracked.png` (192px).
 - Worker secret `VAPID_PRIVATE_KEY`; the public key goes in `src/push.ts` (Task 2).
 
-- [ ] **Step 1:** Generate the VAPID pair with `npx web-push generate-vapid-keys --json`. Store the private key with `wrangler secret put` (never print or commit it). Losing it invalidates every subscription.
-- [ ] **Step 2:** Write `ci/test-sw.mjs`: run `public/sw.js` in `node:vm` with a fake `self`. Assert: a `push` event calls `showNotification("T", { body: "B", icon: "/push/review.png", badge: "/badge-96.png", data: { url: "/s/AAPL" } })`; a push with no icon uses `/icon-192.png`; a push with no data still shows title `MarketPulse` (iOS revokes silent pushes); `notificationclick` closes it, then focuses and navigates an open window, else calls `openWindow(url)`; no `fetch` listener is registered.
-- [ ] **Step 3:** Run `node ci/test-sw.mjs`; expect FAIL (no file). Implement `public/sw.js`; expect PASS.
-- [ ] **Step 4:** Add the `pushsubs` rule: owner-only read/write like `watchlist`, with `$id` validated as having `endpoint`, `keys`, `at`, and `endpoint` matching
+- [x] **Step 1:** Generate the VAPID pair with `npx web-push generate-vapid-keys --json`. The private key is in `.env.local` (`VAPID_PRIVATE_KEY`); store it with `wrangler secret put` at deploy (never print or commit it). Losing it invalidates every subscription.
+- [x] **Step 2:** Write `ci/test-sw.mjs`: run `public/sw.js` in `node:vm` with a fake `self`. Assert: a `push` event calls `showNotification("T", { body: "B", icon: "/push/review.png", badge: "/badge-96.png", data: { url: "/s/AAPL" } })`; a push with no icon uses `/icon-192.png`; a push with no data still shows title `MarketPulse` (iOS revokes silent pushes); `notificationclick` closes it, then focuses and navigates an open window, else calls `openWindow(url)`; no `fetch` listener is registered.
+- [x] **Step 3:** Run `node ci/test-sw.mjs`; expect FAIL (no file). Implement `public/sw.js`; expect PASS.
+- [x] **Step 4:** Add the `pushsubs` rule: owner-only read/write like `watchlist`, with `$id` validated as having `endpoint`, `keys`, `at`, and `endpoint` matching
   `/^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//`.
-- [ ] **Step 5:** `npm test` passes. Commit `feat: service worker and storage rule for push`.
+- [x] **Step 5:** `npm test` passes. Commit `feat: service worker and storage rule for push`.
 
 ### Task 2: Opt-in in the bell panel
 
@@ -66,12 +66,12 @@
 - `src/push.ts` (pure): `VAPID_PUBLIC_KEY: string`; `type PushState = "unsupported" | "install" | "denied" | "off" | "on"`; `pushState(e: { ios: boolean; standalone: boolean; hasPush: boolean; permission: "default" | "granted" | "denied"; subscribed: boolean }): PushState`.
 - `src/usePush.ts`: `usePush(user: User | null): { state: PushState; enable(): Promise<void>; disable(): Promise<void> }` and `dropPush(uid: string): Promise<void>`.
 
-- [ ] **Step 1:** Write `src/push.check.ts`, asserting: iOS, not standalone, no push → `install`; not iOS, no push → `unsupported`; permission denied → `denied`; granted but not subscribed → `off`; granted and subscribed → `on`.
-- [ ] **Step 2:** `npm test` fails on it; implement `pushState`; it passes.
-- [ ] **Step 3:** Implement `usePush`. `enable` calls `Notification.requestPermission()` first, directly in the tap, then registers `/sw.js`, subscribes (`userVisibleOnly: true`) and saves the row. On load, if this browser is subscribed but its row is missing, save it again; never overwrite an existing `at`. iPadOS reports as Mac: treat `MacIntel` with `maxTouchPoints > 1` as iOS. `DEV_AUTH` → `unsupported`.
-- [ ] **Step 4:** In `signOut`, await `dropPush(uid)` (delete the row, unsubscribe) **before** `fb.signOut`, since the rule needs auth. Cap it at 2s and ignore errors, so sign-out never hangs.
-- [ ] **Step 5:** Add one row under the panel header, also shown when the list is empty. Copy: `off` "Get alerts on this device" + **Turn on**; `on` "Alerts are on for this device" + **Turn off**; `install` "To get alerts on iPhone: Share → Add to Home Screen, then open MarketPulse from there"; `denied` "Alerts are blocked in your browser settings"; `unsupported` no row.
-- [ ] **Step 6:** `npm test` and `npx tsc --noEmit` pass. Check the row in a phone-sized browser. Commit `feat: turn on device alerts from the bell`.
+- [x] **Step 1:** Write `src/push.check.ts`, asserting: iOS, not standalone, no push → `install`; not iOS, no push → `unsupported`; permission denied → `denied`; granted but not subscribed → `off`; granted and subscribed → `on`.
+- [x] **Step 2:** `npm test` fails on it; implement `pushState`; it passes.
+- [x] **Step 3:** Implement `usePush`. `enable` calls `Notification.requestPermission()` first, directly in the tap, then registers `/sw.js`, subscribes (`userVisibleOnly: true`) and saves the row. On load, if this browser is subscribed but its row is missing, save it again; never overwrite an existing `at`. iPadOS reports as Mac: treat `MacIntel` with `maxTouchPoints > 1` as iOS. `DEV_AUTH` → `unsupported`.
+- [x] **Step 4:** In `signOut`, await `dropPush(uid)` (delete the row, unsubscribe) **before** `fb.signOut`, since the rule needs auth. Cap it at 2s and ignore errors, so sign-out never hangs.
+- [x] **Step 5:** Add one row under the panel header, also shown when the list is empty. Copy: `off` "Get alerts on this device" + **Turn on**; `on` "Alerts are on for this device" + **Turn off**; `install` "To get alerts on iPhone: Share → Add to Home Screen, then open MarketPulse from there"; `denied` "Alerts are blocked in your browser settings"; `unsupported` no row.
+- [x] **Step 6:** `npm test` and `npx tsc --noEmit` pass. Check the row in a phone-sized browser. Commit `feat: turn on device alerts from the bell`.
 
 ### Task 3: The sender
 
@@ -83,7 +83,7 @@
 - The hourly `scheduled` handler only calls the `PushSender` Durable Object, which detects, writes, and stores the queue as rows of 20 devices.
 - Each `alarm()` sends one row, deletes it, and sets the next alarm until the queue is empty. Detection and sending are separate alarms.
 - Its own class, never `LiveRelay`: a CPU overrun here must not drop the live-quote socket.
-- Alarms can run twice, so every payload carries a `tag` (the newest notification id) that `sw.js` passes to `showNotification`; a repeat replaces instead of stacking.
+- Alarms can run twice, so every payload carries a `tag` (the newest notification id and its time) that `sw.js` passes to `showNotification`; a repeat replaces instead of stacking.
 - Read whole RTDB paths (one request each), stop at once when `pushsubs` is empty, and read `reviewseen` only when `reviews-recent.json` has a new `generatedAt`.
 
 **Produces** (pure, exported; patches are root-relative RTDB patches):
@@ -93,18 +93,18 @@
 - `toBatches(sends, size) → sends[][]`
 - `planPush(uid, { subs, notifs, now }) → { patch, sends: [{ id, sub, payload }] } | null`
 
-- [ ] **Step 1:** Write `ci/test-worker-push.mjs`:
+- [x] **Step 1:** Write `ci/test-worker-push.mjs`:
   - Reviews: no `seen` for a ticker → nothing (the app sets the baseline). A key not in `seen` → a `{type:"review",ticker,company,keys,at,read:false}` entry plus the key added to `reviewseen`. An existing unread review for that ticker → `keys` merged, `at` bumped, no second entry. An unwatched ticker → nothing.
   - Tracked: `tracked: true` → `notifications/<uid>/tracked-<KEY>` written and `trackreq/<uid>/<KEY>` nulled; still pending → nothing.
   - Push: unread, `at > sub.at`, `at > (pushed ?? 0)`, under 24h old → sent, with `pushed: at` in the patch. Read, already pushed, older than the opt-in, or no subs → not sent. An entry the client wrote is sent. An endpoint outside the Task 1 hosts is skipped.
   - Batches: `toBatches(sends, 20)` on 45 sends → 20, 20, 5; on none → `[]` and no alarm is set.
   - Text: review → `AAPL` / `New analyst rating` (`3 new analyst ratings` for 3 keys) / `review.png`. Tracked → `AAPL` / `Now tracking: ratings, targets and scores are available` / `tracked.png`. All open `/s/AAPL`. Unknown type → still sent: `AAPL` / `New alert` / `icon-192.png`. Several → `MarketPulse` / `New alerts: AAPL, MSFT, NVDA +2` / `icon-192.png`, opens `/watch`.
-- [ ] **Step 2:** Run it; expect FAIL. Implement the planners and `pushText`; expect PASS.
+- [x] **Step 2:** Run it; expect FAIL. Implement the planners and `pushText`; expect PASS.
 - [x] **Step 3:** Limits proven 2026-12-22 with a throwaway Worker (deleted): three chained alarms made 45 requests each, 135/135 succeeded, while a single alarm trying 60 failed after exactly 50, so every alarm has its own budget of 50. 40 alarms in a row encrypting 20 payloads, and 40 encrypting 45, all finished with no errors or retries. Keep batches of 20.
-- [ ] **Step 4:** Pick the push library: `@pushforge/builder` or `web-push-neo`, whichever is maintained and runs in `wrangler dev`. Ask the owner before installing.
-- [ ] **Step 5:** Implement `scheduled` and `PushSender`: write detections, then `pushed` stamps, **then** send (a crash loses one push rather than repeating it). TTL 86400, VAPID subject `https://marketpulse-app.web.app`. On 404/410 delete that sub (the app re-saves the device on next open if it is still subscribed). On 429/5xx or a network error keep the sub; log the status only and continue. Never log uids or endpoints. Return quietly if a secret is missing.
+- [x] **Step 4:** No library: `worker/webpush.js` does it on WebCrypto, checked against the RFC 8291 example and a real push to Chrome.
+- [x] **Step 5:** Implement `scheduled` and `PushSender`: write detections, then `pushed` stamps, **then** send (a crash loses one push rather than repeating it). TTL 86400, VAPID subject `https://marketpulse-app.web.app`. On 404/410 delete that sub (the app re-saves the device on next open if it is still subscribed). On 429/5xx or a network error keep the sub; log the status only and continue. Never log uids or endpoints. Return quietly if a secret is missing.
 - [ ] **Step 6:** Owner supplies the service-account JSON: the original file if still saved, else a new key from the Firebase console (GitHub secrets cannot be read back); store it with `wrangler secret put FIREBASE_SERVICE_ACCOUNT`.
-- [ ] **Step 7:** Document it in `CLAUDE.md`. `npm test` passes. Commit `feat: push in-app notifications to devices`.
+- [x] **Step 7:** Document it in `CLAUDE.md`. `npm test` passes. Commit `feat: push in-app notifications to devices`.
 
 ### Task 4: Verify on real devices
 

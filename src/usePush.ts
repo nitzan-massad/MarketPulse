@@ -11,7 +11,7 @@ export interface PushApi {
 }
 
 // Whose alerts this browser is subscribed to. A session that ended without our sign-out (expired,
-// revoked) leaves the subscription behind; the next account here must not inherit it.
+// revoked) leaves the subscription behind; nobody else here may keep getting its alerts.
 const PUSH_UID = "mp_push_uid";
 const getOwner = () => { try { return localStorage.getItem(PUSH_UID); } catch { return null; } };
 const setOwner = (uid: string) => { try { localStorage.setItem(PUSH_UID, uid); } catch { /* storage blocked */ } };
@@ -27,25 +27,26 @@ async function save(f: Fb, uid: string, sub: PushSubscription): Promise<void> {
   await f.set(rowRef(f, uid, await subId(sub.endpoint)), { endpoint: sub.endpoint, keys: { p256dh, auth }, at: f.serverTimestamp() });
 }
 
-export function usePush(user: User | null): PushApi {
+export function usePush(user: User | null, authReady: boolean): PushApi {
   const f = useFb();
   const uid = user?.uid;
   const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     setSubscribed(false);
-    if (DEV_AUTH || !f || !uid || !hasPush()) return;
+    if (DEV_AUTH || !f || !authReady || !hasPush()) return;
     let live = true;
     void (async () => {
       const sub = await currentSub();
       if (!sub) return;
-      if (getOwner() !== uid) return void (await sub.unsubscribe());
+      // also when nobody is signed in any more
+      if (!uid || getOwner() !== uid) return void (await sub.unsubscribe());
       if (live) setSubscribed(true);
       // the Worker drops a row the push service calls dead; still subscribed here means it isn't
       if (!(await f.get(rowRef(f, uid, await subId(sub.endpoint)))).exists()) await save(f, uid, sub);
     })().catch(() => { /* offline: next open */ });
     return () => { live = false; };
-  }, [f, uid]);
+  }, [f, uid, authReady]);
 
   const enable = useCallback(async () => {
     if (!f || !uid) return;

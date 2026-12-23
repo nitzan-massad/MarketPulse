@@ -1,5 +1,5 @@
 import type { AuthProvider, User } from "firebase/auth";
-import { dropPush } from "./push";
+import { signOutDevice } from "./push";
 import { WORKER_URL } from "./workerUrl";
 import { trackStateOf, type TrackRequestState } from "./trackState";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -429,14 +429,7 @@ export function useWatchlist(): WatchlistApi {
     writeLocal([]); // drop the boot cache so a signed-out reload paints empty
     writeMarks({});
     writeAuthHint(null);
-    void fbP.then(async (fb) => {
-      if (!fb) return;
-      // before the sign-out, while the rules still allow the delete: the next person on this
-      // device must not get this account's alerts
-      const uid = fb.auth.currentUser?.uid;
-      if (uid) await dropPush((id) => fb.remove(fb.ref(fb.db, `pushsubs/${uid}/${id}`)));
-      await fb.signOut(fb.auth);
-    });
+    void fbP.then((fb) => fb && signOutDevice(fb.auth, (path) => fb.remove(fb.ref(fb.db, path)), () => fb.signOut(fb.auth)));
   }, []);
 
   return { list, toggle, reorder, marks, toggleMark, user, authReady, signIn, signOut, ready: firebaseReady };

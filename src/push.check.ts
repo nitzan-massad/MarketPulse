@@ -2,7 +2,7 @@
 // Run:
 //   npx tsc src/push.ts src/push.check.ts --outDir /tmp/push --module commonjs --target es2020 \
 //     --lib es2020,dom --skipLibCheck && node /tmp/push/push.check.js
-import { dropPush, keyBytes, pushState, VAPID_PUBLIC_KEY } from "./push";
+import { dropPush, keyBytes, pushState, signOutDevice, VAPID_PUBLIC_KEY } from "./push";
 
 let failed = 0;
 function eq(label: string, got: unknown, want: unknown): void {
@@ -39,6 +39,22 @@ async function drops(): Promise<void> {
   let calls = 0;
   await dropPush(async () => void calls++, async () => null, 50);
   eq("not subscribed: nothing to delete", calls, 0);
+
+  // Signing out right after a reload: the page already shows the account, but Firebase is still
+  // restoring its session, so there is no currentUser yet.
+  const log: string[] = [];
+  const auth = {
+    currentUser: null as { uid: string } | null,
+    authStateReady: async () => { await new Promise((r) => setTimeout(r, 10)); auth.currentUser = { uid: "u1" }; },
+  };
+  const noisy = { endpoint: sub.endpoint, unsubscribe: async () => (log.push("unsubscribe"), true) };
+  await signOutDevice(auth, async (path) => void log.push(path.replace(/[0-9a-f]{32}$/, "ID")), async () => void log.push("signOut"), async () => noisy, 200);
+  eq("sign-out waits for the session, deletes the row, then signs out", log, ["unsubscribe", "pushsubs/u1/ID", "signOut"]);
+
+  log.length = 0;
+  const stuck = { currentUser: null, authStateReady: () => new Promise<void>(() => {}) };
+  await signOutDevice(stuck, async () => void log.push("remove"), async () => void log.push("signOut"), async () => noisy, 50);
+  eq("session never restores: still unsubscribed and signed out", log, ["unsubscribe", "signOut"]);
 }
 void drops().then(() => {
   if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }

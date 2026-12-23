@@ -22,7 +22,9 @@ export function planReviews(uid, { watchlist, seen, notifs, recent, now, newId }
     const key = reviewKey(r);
     if (old.some((k) => unmark(String(k)) === key)) continue;
     patch[`reviewseen/${uid}/${r.t}`] = [...old, key];
-    const open = Object.entries(notifs || {}).find(([, n]) => n?.type === "review" && n.ticker === r.t && !n.read);
+    // tracked-* ids are planTracked's: touching one here too would put two overlapping paths in the
+    // shared patch, which RTDB refuses whole
+    const open = Object.entries(notifs || {}).find(([id, n]) => n?.type === "review" && n.ticker === r.t && !n.read && !id.startsWith("tracked-"));
     if (open) {
       patch[`notifications/${uid}/${open[0]}/keys`] = [...new Set([...Object.values(open[1].keys ?? []), key])];
       patch[`notifications/${uid}/${open[0]}/at`] = now;
@@ -70,7 +72,9 @@ export function pushText(list) {
   return { title: n.ticker, body, url: `/s/${n.ticker}`, icon };
 }
 
-/** One push per device for everything unread it hasn't been sent. null = nothing to do. */
+/** One push per device for everything unread it hasn't been sent. null = nothing to do.
+ *  `tag` has the time in it: a send repeated by a retry replaces itself, but a bumped entry is a new
+ *  notification (one that reuses a tag still on screen arrives without sound). */
 export function planPush(uid, { subs, notifs, now }) {
   const due = Object.entries(notifs || {})
     .filter(([, n]) => n && !n.read && TICKER.test(n.ticker) && n.at > (n.pushed ?? 0) && n.at > now - MAX_AGE_MS)
@@ -85,7 +89,7 @@ export function planPush(uid, { subs, notifs, now }) {
     const mine = due.filter(([, n]) => n.at > at);
     if (!mine.length) continue;
     for (const [nid, n] of mine) patch[`notifications/${uid}/${nid}/pushed`] = n.at;
-    sends.push({ uid, id, sub: { endpoint, keys }, payload: { ...pushText(mine.map(([, n]) => n)), tag: mine[0][0] } });
+    sends.push({ uid, id, sub: { endpoint, keys }, payload: { ...pushText(mine.map(([, n]) => n)), tag: `${mine[0][0]}:${mine[0][1].at}` } });
   }
   return sends.length ? { patch, sends } : null;
 }

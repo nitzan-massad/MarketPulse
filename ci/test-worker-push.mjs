@@ -37,6 +37,13 @@ assert.deepEqual(
 );
 assert.ok(reviews({ notifs: { n9: { type: "review", ticker: "AAPL", at: 5, read: true } } })["notifications/u/id1"], "a read one is left alone");
 
+{
+  // a user can write this themselves; bumping it would clash with the landed-request write below and
+  // RTDB would refuse the whole run's patch, for everyone
+  const notifs = { "tracked-AAPL": { type: "review", ticker: "AAPL", at: 5, read: false } };
+  assert.ok(!Object.keys(reviews({ notifs })).some((k) => k.includes("tracked-AAPL")), "a tracked-* entry is never bumped as a review");
+}
+
 // ---- tracked ------------------------------------------------------------------------------
 assert.deepEqual(
   planTracked("u", { trackreq: { BRK_B: 1, NEW: 1, GONE: 1 }, trackRequests: { BRK_B: { tracked: true }, NEW: { tracked: false } }, now: NOW }),
@@ -59,11 +66,13 @@ const plan = (notifs, subs = { d1: sub() }) => planPush("u", { subs, notifs, now
   const p = plan({ a: n() });
   assert.deepEqual(p.patch, { "notifications/u/a/pushed": NOW - HOUR });
   assert.deepEqual(p.sends, [{ uid: "u", id: "d1", sub: { endpoint: FCM, keys: { p256dh: "p", auth: "a" } },
-    payload: { title: "AAPL", body: "New analyst rating", url: "/s/AAPL", icon: "/push/review.png", tag: "a" } }]);
+    payload: { title: "AAPL", body: "New analyst rating", url: "/s/AAPL", icon: "/push/review.png", tag: `a:${NOW - HOUR}` } }]);
 }
 assert.equal(plan({ a: n({ read: true }) }), null, "read");
 assert.equal(plan({ a: n({ pushed: NOW - HOUR }) }), null, "already pushed");
 assert.ok(plan({ a: n({ pushed: NOW - 2 * HOUR }) }), "bumped since it was pushed: again");
+assert.notEqual(plan({ a: n() }).sends[0].payload.tag, plan({ a: n({ at: NOW - 1 }) }).sends[0].payload.tag,
+  "a bumped entry gets a new tag: a push reusing one still on screen arrives silently");
 assert.equal(plan({ a: n({ at: NOW - 25 * HOUR }) }), null, "a day old");
 assert.equal(plan({ a: n() }, { d1: sub({ at: NOW }) }), null, "older than the opt-in");
 assert.equal(plan({ a: n() }, null), null);
@@ -91,7 +100,7 @@ assert.equal(text(n(), n({ type: "tracked" })).body, "New alerts: AAPL", "one ti
 {
   const p = plan({ old: n({ at: NOW - 2 * HOUR }), newest: n({ ticker: "MSFT" }) });
   assert.equal(p.sends.length, 1, "one push per device per run");
-  assert.equal(p.sends[0].payload.tag, "newest");
+  assert.equal(p.sends[0].payload.tag, `newest:${NOW - HOUR}`);
   assert.equal(p.sends[0].payload.body, "New alerts: MSFT, AAPL");
   assert.equal(Object.keys(p.patch).length, 2);
 }
@@ -158,7 +167,14 @@ function world({ db, status = () => 201, generatedAt = "g1", recentOk = true }) 
     if (u.host === "app.test") return recentOk ? Response.json({ generatedAt, items: [rev] }) : new Response("", { status: 503 });
     if (u.host.endsWith("firebasedatabase.app")) {
       assert.equal(init.headers.authorization, "Bearer tok");
-      if (init.method === "PATCH") return w.patches.push(JSON.parse(init.body)), Response.json({});
+      if (init.method === "PATCH") {
+        const p = JSON.parse(init.body);
+        const paths = Object.keys(p);
+        // like the real one: a path and something inside it can't be in one update
+        if (paths.some((a) => paths.some((b) => b.startsWith(a + "/")))) return new Response("", { status: 400 });
+        w.patches.push(p);
+        return Response.json({});
+      }
       const path = u.pathname.slice(1).replace(".json", "");
       w.reads.push(path);
       return Response.json(db[path] ?? null);
@@ -219,6 +235,15 @@ try {
     await w.run();
     assert.ok(!w.reads.includes("reviewseen"), "same generatedAt: reviews are skipped");
     assert.ok(w.reads.includes("notifications"));
+  }
+  {
+    const bad = { "tracked-AAPL": { type: "review", ticker: "AAPL", at: NOW - HOUR, read: false } };
+    const w = world({ db: {
+      pushsubs: { bad: { d1: dsub() }, u: { d2: dsub() } }, watchlist: { bad: { AAPL: 1 } }, reviewseen: { bad: { AAPL: ["old"] } },
+      trackreq: { bad: { AAPL: 1 } }, trackRequests: { AAPL: { tracked: true } }, notifications: { bad, u: { a: n() } },
+    } });
+    await w.run();
+    assert.equal(w.pushed.length, 2, "one user's odd data doesn't stop the others");
   }
   {
     const w = world({ recentOk: false, db: { pushsubs: { u: { d1: dsub() } }, notifications: { u: { a: n() } } } });

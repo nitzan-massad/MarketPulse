@@ -48,3 +48,20 @@ export async function dropPush(
   };
   await Promise.race([drop().catch(() => {}), new Promise((r) => setTimeout(r, capMs))]);
 }
+
+/** Sign out, first cutting this browser off from the account's alerts: the next person here must not
+ *  get them. The row's delete needs the session, which may still be restoring (the page shows the
+ *  account from a local hint before that); unsubscribing doesn't, so it happens either way. */
+export async function signOutDevice(
+  auth: { authStateReady: () => Promise<void>; currentUser: { uid: string } | null },
+  remove: (path: string) => Promise<unknown>,
+  signOut: () => Promise<unknown>,
+  getSub?: Parameters<typeof dropPush>[1],
+  capMs?: number,
+): Promise<void> {
+  await dropPush(async (id) => {
+    await auth.authStateReady();
+    if (auth.currentUser) await remove(`pushsubs/${auth.currentUser.uid}/${id}`);
+  }, getSub, capMs);
+  await signOut();
+}
