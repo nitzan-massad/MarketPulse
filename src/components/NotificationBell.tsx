@@ -3,6 +3,7 @@ import TapSwitch from "./TapSwitch";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { alertView } from "../alertEngine";
 import type { Notification } from "../useNotifications";
+import type { PushApi } from "../usePush";
 import { fmtMarkDate } from "./ThumbMark";
 import { DATE_LOCALE } from "../lib";
 import { ago } from "./Masthead";
@@ -18,6 +19,39 @@ interface Props {
   onClearAll: () => void;
   onOpen: (n: Notification) => void;
   reopenKey?: number; // bumped by the app to reopen the panel where the user left it
+  push: PushApi;
+}
+
+const PUSH_COPY = {
+  off: "Get alerts on this device",
+  on: "Alerts are on for this device",
+  install: "To get alerts on iPhone: Share → Add to Home Screen, then open MarketPulse from there",
+  denied: "Alerts are blocked in your browser settings",
+};
+
+/** "Get alerts on this device": the only place the app asks, and only on a tap. */
+function PushRow({ push }: { push: PushApi }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { state } = push;
+  if (state === "unsupported") return null;
+  const flip = () => {
+    // called straight from the click: iOS only shows its permission question inside the tap
+    const done = state === "on" ? push.disable() : push.enable();
+    setBusy(true);
+    setFailed(false);
+    done.catch(() => setFailed(true)).finally(() => setBusy(false));
+  };
+  return (
+    <div className="nb-push">
+      <span role="status">{failed ? "That didn't work. Please try again." : PUSH_COPY[state]}</span>
+      {(state === "off" || state === "on") && (
+        <button type="button" onClick={flip} disabled={busy}>
+          {state === "on" ? "Turn off" : "Turn on"}
+        </button>
+      )}
+    </div>
+  );
 }
 
 const BellIcon = (
@@ -59,6 +93,7 @@ export default function NotificationBell({
   onClearAll,
   onOpen,
   reopenKey = 0,
+  push,
 }: Props) {
   const [open, setOpen] = useState(false);
   useTldrs(open); // the one-line company summaries under each alert, loaded when the list first opens
@@ -298,6 +333,7 @@ export default function NotificationBell({
               ×
             </button>
           </div>
+          <PushRow push={push} />
 
           {notifications.length === 0 ? (
             <div className="nb-empty">

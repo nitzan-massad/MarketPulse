@@ -21,6 +21,7 @@ import { useLiveQuotes } from "./useLiveQuotes";
 import { WORKER_URL } from "./workerUrl";
 import { LiveCtx } from "./LivePx";
 import { useNotifications, type Notification } from "./useNotifications";
+import { usePush } from "./usePush";
 import { useReviewAlerts } from "./useReviewAlerts";
 import { DEV_AUTH, loadFirebase, noteView, requestTracking, useFb, useWatchlist, type Mark } from "./watchlist";
 import { useSavedFilters, type SavedFilters } from "./savedFilters";
@@ -480,6 +481,7 @@ export default function App() {
     return m;
   }, [watchlist, livePrice]);
   const notif = useNotifications(user, watchlist, watchPrices);
+  const push = usePush(user);
   // "(3) Market Pulse": an alert landing is visible from another tab
   useEffect(() => {
     document.title = notif.unreadCount ? `(${notif.unreadCount}) Market Pulse` : "Market Pulse";
@@ -710,6 +712,7 @@ export default function App() {
               onClearAll={notif.clearAll}
               onOpen={openFromNotification}
               reopenKey={bellReopen}
+              push={push}
             />
           )}
         meta={<Masthead poolN={STOCKS.length} />}

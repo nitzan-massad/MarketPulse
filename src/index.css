@@ -2170,6 +2170,13 @@ tbody tr:hover td.go span, tbody tr:focus-within td.go span{opacity:1}
 .nb-markall{appearance:none; border:0; background:none; margin-left:auto; font:600 12.5px var(--f-body); color:var(--gold); cursor:pointer; padding:4px 6px; border-radius:6px}
 .nb-markall:hover{background:var(--panel-2)}
 .nb-markall + .nb-x{margin-left:4px}
+/* "alerts on this device" */
+.nb-push{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 15px; border-bottom:1px solid var(--line);
+  background:var(--panel-2); font-size:12.5px; line-height:1.45; color:var(--ink)}
+.nb-push button{flex:none; appearance:none; border:1px solid var(--line); border-radius:var(--r-ctl); background:var(--panel); color:var(--gold);
+  font:600 12.5px var(--f-body); padding:7px 12px; cursor:pointer}
+.nb-push button:focus-visible{outline:2px solid var(--gold-soft); outline-offset:2px}
+.nb-push button:disabled{opacity:.6; cursor:default}
 
 /* ===== growth nudges (UX overhaul) ===== */
 .like-toast{position:fixed; z-index:70; left:50%; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);

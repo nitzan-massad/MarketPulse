@@ -1,0 +1,83 @@
+import type { User } from "firebase/auth";
+import { useCallback, useEffect, useState } from "react";
+import { isIos } from "./install";
+import { currentSub, dropPush, keyBytes, pushState, subId, VAPID_PUBLIC_KEY, type PushState } from "./push";
+import { DEV_AUTH, useFb, type Fb } from "./watchlist";
+
+export interface PushApi {
+  state: PushState;
+  enable: () => Promise<void>; // rejects when the browser or the save fails
+  disable: () => Promise<void>;
+}
+
+// Whose alerts this browser is subscribed to. A session that ended without our sign-out (expired,
+// revoked) leaves the subscription behind; the next account here must not inherit it.
+const PUSH_UID = "mp_push_uid";
+const getOwner = () => { try { return localStorage.getItem(PUSH_UID); } catch { return null; } };
+const setOwner = (uid: string) => { try { localStorage.setItem(PUSH_UID, uid); } catch { /* storage blocked */ } };
+
+const hasPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const standalone = () =>
+  matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+
+const rowRef = (f: Fb, uid: string, id: string) => f.ref(f.db, `pushsubs/${uid}/${id}`);
+async function save(f: Fb, uid: string, sub: PushSubscription): Promise<void> {
+  const { p256dh, auth } = sub.toJSON().keys ?? {};
+  // `at`: only alerts newer than this are pushed, so turning on never brings a burst of old ones
+  await f.set(rowRef(f, uid, await subId(sub.endpoint)), { endpoint: sub.endpoint, keys: { p256dh, auth }, at: f.serverTimestamp() });
+}
+
+export function usePush(user: User | null): PushApi {
+  const f = useFb();
+  const uid = user?.uid;
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    setSubscribed(false);
+    if (DEV_AUTH || !f || !uid || !hasPush()) return;
+    let live = true;
+    void (async () => {
+      const sub = await currentSub();
+      if (!sub) return;
+      if (getOwner() !== uid) return void (await sub.unsubscribe());
+      if (live) setSubscribed(true);
+      // the Worker drops a row the push service calls dead; still subscribed here means it isn't
+      if (!(await f.get(rowRef(f, uid, await subId(sub.endpoint)))).exists()) await save(f, uid, sub);
+    })().catch(() => { /* offline: next open */ });
+    return () => { live = false; };
+  }, [f, uid]);
+
+  const enable = useCallback(async () => {
+    if (!f || !uid) return;
+    // first, with nothing awaited before it: iOS only asks from inside the tap
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") return setSubscribed(false);
+    await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) });
+    try {
+      await save(f, uid, sub);
+    } catch (e) {
+      await sub.unsubscribe();
+      throw e;
+    }
+    setOwner(uid);
+    setSubscribed(true);
+  }, [f, uid]);
+
+  const disable = useCallback(async () => {
+    if (f && uid) await dropPush((id) => f.remove(rowRef(f, uid, id)));
+    setSubscribed(false);
+  }, [f, uid]);
+
+  const state: PushState = DEV_AUTH
+    ? "unsupported"
+    : pushState({
+        ios: isIos(navigator.userAgent, navigator.maxTouchPoints || 0, navigator.platform || ""),
+        standalone: standalone(),
+        hasPush: hasPush(),
+        permission: "Notification" in window ? Notification.permission : "default",
+        subscribed,
+      });
+  return { state, enable, disable };
+}
