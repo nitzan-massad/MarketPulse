@@ -3631,3 +3631,33 @@ table.bt{table-layout:auto}
   .sfb-naming .sfb-in{flex:1 1 auto; width:auto; min-width:0}
   .sfb-naming .sfb-err{flex-basis:100%; white-space:normal}
 }
+/* saved filters as a dropdown: the row is two controls however many there are */
+.sfb, .sfb.sfb-naming{flex-wrap:wrap; overflow:visible; margin-right:0; padding-right:0}
+.sfb-ddwrap{position:relative; flex:none; max-width:100%}
+.sfb-dd{appearance:none; display:inline-flex; align-items:center; gap:7px; min-height:36px; max-width:100%; padding:6px 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer}
+.sfb-dd:hover{border-color:var(--gold)}
+.sfb-dd svg{color:var(--gold); flex:none}
+.sfb-dd.on{background:var(--gold); border-color:var(--gold); color:#fff}
+.sfb-dd.on svg{color:#fff}
+.sfb-ddl{min-width:0; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sfb-n{font-size:11.5px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--gold); color:#fff;
+  display:inline-flex; align-items:center; justify-content:center}
+.sfb-car{margin-left:-2px}
+.sfb-menu{position:absolute; top:calc(100% + 6px); left:0; z-index:40; width:min(300px, calc(100vw - 32px)); max-height:min(360px, 60vh); overflow:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; box-shadow:0 14px 34px -14px rgba(15,27,45,.35)}
+.sfb-row{display:flex; align-items:center; border-radius:8px}
+.sfb-row:hover{background:var(--panel-2)}
+.sfb-pick{appearance:none; flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; min-height:42px; padding:8px 10px; border:0; background:none;
+  color:var(--ink); font:inherit; font-size:14px; font-weight:600; text-align:left; cursor:pointer; border-radius:8px}
+.sfb-chk{width:14px; flex:none; color:var(--gold); font-weight:700}
+.sfb-nm{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sfb-row.on .sfb-nm{color:var(--gold)}
+.sfb-rm{appearance:none; flex:none; width:40px; height:40px; border:0; background:none; color:var(--muted); border-radius:8px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center}
+.sfb-rm:hover{color:var(--t-red, #c0392b); background:var(--panel)}
+.sfb-dd:focus-visible, .sfb-pick:focus-visible, .sfb-rm:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
+@media(max-width:640px){
+  .sfb-ddl{max-width:150px}
+  .sfb-naming .sfb-form{flex:1 1 100%}
+}
