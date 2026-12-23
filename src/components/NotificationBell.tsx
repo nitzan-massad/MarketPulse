@@ -6,6 +6,7 @@ import type { Notification } from "../useNotifications";
 import type { PushApi } from "../usePush";
 import { fmtMarkDate } from "./ThumbMark";
 import { DATE_LOCALE } from "../lib";
+import { currentStocks } from "../stocks";
 import { ago } from "./Masthead";
 import { tldrOf, useTldrs } from "../tldr";
 
@@ -236,6 +237,8 @@ export default function NotificationBell({
       savedScroll.current = bodyRef.current?.scrollTop ?? 0;
       onOpen(n); // the panel stays open underneath — see modalUp() above
     };
+    // entries the hourly push run wrote carry no name (worker/push.js)
+    const company = n.company ?? currentStocks().find((s) => s.t === n.ticker)?.n;
     if (n.type === "tracked") {
       return (
         <button key={n.id} className={`nb-row${cls}`} style={style} role="menuitem" onClick={open}>
@@ -243,7 +246,7 @@ export default function NotificationBell({
           <span className="nb-mid">
             <span className="nb-msg">
               <span className="nb-tk">{n.ticker}</span>
-              {n.company ? <span className="nb-co"> · {n.company}</span> : null}
+              {company ? <span className="nb-co"> · {company}</span> : null}
             </span>
             <span className="nb-rev">Analyst ratings, targets and scores are now available</span>
             {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}
@@ -261,7 +264,7 @@ export default function NotificationBell({
           <span className="nb-mid">
             <span className="nb-msg">
               <span className="nb-tk">{n.ticker}</span>
-              {n.company ? <span className="nb-co"> · {n.company}</span> : null}
+              {company ? <span className="nb-co"> · {company}</span> : null}
             </span>
             <span className="nb-rev">{count === 1 ? "New analyst rating" : `${count} new analyst ratings`}</span>
             {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}

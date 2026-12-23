@@ -81,6 +81,17 @@ by the table's poll and a search prefetch); off-hours open/high/low come from th
 session's daily bar (`/bars?range=OHLC&day=`), Finnhub's `/quote` only as a fallback. Daily+ bars stop at yesterday — `chartBars.ts` `withLive` adds today from
 the quote. P/E history needs **split-only** closes (`splitOnlyCloses`: CNBC's `adjusted` also
 removes spin-offs). The Worker deploys by hand: `cd worker && npx wrangler deploy`.
+
+**Push notifications.** Everything in `notifications/<uid>` is also pushed to the user's devices
+(`pushsubs/<uid>/<id>`, turned on from the bell: `usePush.ts`, `push.ts`; shown by `public/sw.js`,
+which must never get a `fetch` handler). The sender is the Worker's hourly cron, not GitHub Actions
+(owner ruling): `worker/pushSender.js` finds new reviews and landed tracking requests itself, then
+pushes every unread entry newer than its `pushed` stamp, 20 devices per Durable Object alarm (free
+plan: 50 requests per call). A new notification type is pushed as is; its text and icon go in
+`pushText` (`worker/push.js`). Allowed push hosts are listed twice, `ENDPOINT` there and the
+`pushsubs` rule, and a test compares them. Secrets: `VAPID_PRIVATE_KEY` (losing or changing it
+invalidates every subscription) and `FIREBASE_SERVICE_ACCOUNT`.
+
 Watchlist, thumb marks, saved filters, notifications and review-seen sets persist to Firebase
 RTDB under `<path>/<uid>` — every path is enumerated in `database.rules.json`, so **adding a new
 RTDB path means adding a rule** (`firebase-rules.yml` auto-deploys it on push to `main` — no approval; the environment has no required reviewers). The Firebase web

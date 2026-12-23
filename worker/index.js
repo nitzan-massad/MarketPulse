@@ -6,6 +6,7 @@ const DISPATCH =
   "https://api.github.com/repos/nitzan-massad/MarketPulse/actions/workflows/track-requests.yml/dispatches";
 
 import { BROWSER_UA, CHUNK, CNBC_QUOTE, normSym, parseQuote, parseSymbols, rowsBySymbol } from "./cnbc.js";
+export { PushSender } from "./pushSender.js";
 import { barsUrl, NoData, parseBars, RANGES, sessionOhlc, splitOnlyCloses } from "./bars.js";
 
 // Finnhub free tier: 50 symbols on the one connection a key may hold.
@@ -235,6 +236,12 @@ export default {
     if (r.ok) console.log("dispatch ok", r.status, origin);
     else console.error("dispatch failed", r.status, origin, (await r.text()).slice(0, 500));
     return new Response(null, { status: r.ok ? 204 : 502, headers: cors });
+  },
+
+  // Hourly: push what is new in users' notification centers to their devices (pushSender.js).
+  async scheduled(_event, env) {
+    if (!env.FIREBASE_SERVICE_ACCOUNT || !env.VAPID_PRIVATE_KEY) return;
+    await env.PUSH.get(env.PUSH.idFromName("main")).fetch("https://push/run");
   },
 };
 

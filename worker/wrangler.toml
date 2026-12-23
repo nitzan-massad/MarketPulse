@@ -10,9 +10,21 @@ ORIGIN = "https://marketpulse-app.web.app"
 name = "LIVE"
 class_name = "LiveRelay"
 
+# Hourly push notifications. Secrets: VAPID_PRIVATE_KEY, FIREBASE_SERVICE_ACCOUNT.
+[[durable_objects.bindings]]
+name = "PUSH"
+class_name = "PushSender"
+
+[triggers]
+crons = ["0 * * * *"]
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LiveRelay"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PushSender"]
 
 # Keeps console.log/error from the "Track this stock" dispatch (dashboard: Workers → marketpulse-track → Logs).
 [observability]
