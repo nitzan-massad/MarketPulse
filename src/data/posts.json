@@ -1,5 +1,31 @@
 [
   {
+    "id": "LLY-2026-12-23T01:54:23.545Z",
+    "ts": "2026-12-23T01:54:23.545Z",
+    "kind": "steady",
+    "ticker": "LLY",
+    "name": "Eli Lilly & Co",
+    "sector": "Healthcare",
+    "text": "9 Pulse Score for 74 days straight.",
+    "score": 54,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "LLY appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 9,
+      "snapshots": 241,
+      "days": 73.9,
+      "upside": 21.7,
+      "consensus": "StrongBuy",
+      "analysts": 20
+    },
+    "descriptor": "Diabetes Medicine Developer",
+    "image": "LLY-2026-12-23T01-54-23-545Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "DASH-2026-12-22T19:42:39.750Z",
     "ts": "2026-12-22T19:42:39.750Z",
     "kind": "contrarian",
@@ -5410,33 +5436,6 @@
     },
     "descriptor": "Payroll Software",
     "image": "PCTY-2026-10-03T02-57-11-270Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "BKR-2026-10-02T23:36:33.770Z",
-    "ts": "2026-10-02T23:36:33.770Z",
-    "kind": "newcomer",
-    "ticker": "BKR",
-    "name": "Baker Hughes Company",
-    "sector": "Energy",
-    "text": "17 days on board, 33% upside.",
-    "score": 36,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (40% word overlap)"
-    ],
-    "facts": {
-      "seenIn": 85,
-      "windowSnapshots": 145,
-      "days": 17.7,
-      "upside": 32.7,
-      "consensus": "StrongBuy",
-      "analysts": 15,
-      "pulseScore": 9
-    },
-    "descriptor": "Oilfield Equipment",
-    "image": "BKR-2026-10-02T23-36-33-770Z.jpg",
     "imageSource": "flux"
   }
 ]
