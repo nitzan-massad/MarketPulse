@@ -566,10 +566,23 @@ export default function App() {
       /* storage blocked: treat as seen rather than show it on every visit */
     }
     if (!shouldShowTour(seen, nav, { cameFromLink: cameFromLink.current, overlayOpen })) return;
-    const id = setTimeout(() => {
+    // Wait for a quiet, drawn page: the phone menu and the notifications panel keep their open
+    // state to themselves, so they are read off the DOM; and the tour picks its steps from what
+    // is on screen, so the table's first rows must be there. Gives up after ~12s of waiting.
+    let id: ReturnType<typeof setTimeout>;
+    let tries = 0;
+    const attempt = () => {
+      const busy = !!document.querySelector(".sp.open, .nb-scrim");
+      const drawn = !!document.querySelector("#body tr");
+      if ((busy || !drawn) && ++tries < 20) {
+        id = setTimeout(attempt, 600);
+        return;
+      }
+      if (busy) return;
       tourAuto.current = true;
       setTourOpen(true);
-    }, 1200);
+    };
+    id = setTimeout(attempt, 1200);
     return () => clearTimeout(id);
   }, [STOCKS.length, nav, overlayOpen, tourSeenRemote, tourLocalKey]);
 
@@ -643,6 +656,7 @@ export default function App() {
         nav={nav}
         onNav={handleNav}
         closeKey={openStock?.t ?? ""}
+        modalUp={signInOpen}
         onTour={() => {
           if (nav !== "table") handleNav("table");
           if (tourTimer.current) clearTimeout(tourTimer.current);

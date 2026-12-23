@@ -1,10 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { fmtMc, fmtPx, secLabel, TIPS } from "../lib";
 import Info from "./Info";
 import { useStocks } from "../stocks";
 import type { Stock } from "../types";
 import type { Mark, MarkEntry } from "../watchlist";
-import { aiTone, Chip, ConsPill } from "./StockTable";
 import ThumbMark from "./ThumbMark";
 import { LivePx } from "../LivePx";
 import { warmChart } from "../warmChart";
@@ -18,102 +17,6 @@ interface BestOfBestProps {
   onMark: (t: string, v: Mark) => void;
 }
 
-export function Card({
-  s,
-  onOpen,
-  crown,
-  badge,
-  tests,
-  why,
-  marks,
-  onMark,
-}: {
-  s: Stock;
-  onOpen: (s: Stock) => void;
-  crown?: boolean;
-  badge?: ReactNode;
-  /** Pass / fail of the 3 Best-picks tests (analysts, Pulse, AI), drawn as ✓ / ✕ on each badge. */
-  tests?: [boolean, boolean, boolean];
-  /** One line on what a near-miss lacks, e.g. "AI score 73, needs 75". */
-  why?: string;
-  marks: Record<string, MarkEntry>;
-  onMark: (t: string, v: Mark) => void;
-}) {
-  const mv = marks[s.t]?.v;
-  const up = s.up == null ? null : (s.up > 0 ? "+" : "") + s.up.toFixed(Math.abs(s.up) >= 100 ? 0 : 1) + "%";
-  return (
-    // a div (not button) so the thumb buttons can nest inside; still fully clickable
-    <div
-      role="button"
-      tabIndex={0}
-      className={`pk-card${crown ? " crown" : ""}`}
-      {...warmChart(s.t)}
-      onClick={() => onOpen(s)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onOpen(s);
-        }
-      }}
-      aria-label={`Open ${s.t} — ${s.n} detail`}
-    >
-      <div className="pk-top">
-        <div className="pk-id">
-          <span className={`pk-tk${mv === "up" ? " mk-up" : mv === "down" ? " mk-down" : ""}`}>{s.t}</span>
-          {badge}
-          <span className="pk-co">{s.n || ""}</span>
-        </div>
-        <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
-      </div>
-
-      <div className="pk-hero">
-        <div>
-          <div className="pk-px"><LivePx t={s.t} px={s.px} track /></div>
-          <div className="pk-lab">Price</div>
-        </div>
-        <div className="pk-upw">
-          <div className={`pk-up${s.up != null && s.up < 0 ? " neg" : ""}`}>{up ?? "—"}</div>
-          <div className="pk-lab">Upside to target</div>
-        </div>
-      </div>
-
-      <div className="pk-badges">
-        <div className="pk-b">
-          <span className="pk-bl">{tests && <TestMark ok={tests[0]} />}Analysts</span>
-          <ConsPill con={s.con} />
-        </div>
-        <div className="pk-b">
-          <span className="pk-bl">{tests && <TestMark ok={tests[1]} />}Pulse Score</span>
-          <Chip v={s.ss} />
-        </div>
-        <div className="pk-b">
-          <span className="pk-bl">{tests && <TestMark ok={tests[2]} />}AI score</span>
-          {s.ai == null ? (
-            <span className="dash">—</span>
-          ) : (
-            <span className={`pk-ai ${aiTone(s.air)}`}>{s.ai}</span>
-          )}
-        </div>
-      </div>
-
-      {why && <div className="pk-why">{why}</div>}
-
-      <div className="pk-foot">
-        <span>{s.sec ? secLabel(s.sec) : "—"}</span>
-        <span>{fmtMc(s.mc)} company value</span>
-      </div>
-    </div>
-  );
-}
-
-function TestMark({ ok }: { ok: boolean }) {
-  return (
-    <span className={`pk-test${ok ? " ok" : " no"}`} role="img" aria-label={ok ? "passes" : "misses"}>
-      {ok ? "✓" : "✕"}
-    </span>
-  );
-}
-
 const conLabel = (con: string | null | undefined): string =>
   con ? con.replace(/([a-z])([A-Z])/g, "$1 $2") : "no rating";
 
@@ -123,8 +26,8 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
     const ai = STOCKS.map((r) => r.ai)
       .filter((x): x is number => x != null)
       .sort((a, b) => a - b);
-    const aiThreshold = ai[Math.ceil(0.9 * ai.length) - 1];
-    const aiOk = (r: Stock) => r.ai != null && r.ai >= aiThreshold;
+    const aiThreshold: number | undefined = ai[Math.ceil(0.9 * ai.length) - 1];
+    const aiOk = (r: Stock) => r.ai != null && aiThreshold != null && r.ai >= aiThreshold;
 
     const crown = STOCKS.filter((r) => isStrongBuy(r) && r.ss === 10 && aiOk(r)).sort(
       (a, b) => (b.ai! - a.ai!) || ((b.up ?? -Infinity) - (a.up ?? -Infinity)),
@@ -138,10 +41,8 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
     const two = rest.filter((r) => isStrongBuy(r) || aiOk(r));
     return { crown, two, aiThreshold };
   }, [STOCKS]);
-  // order the modal's ‹ › arrows page through: all 3 first, then 2 of 3
-  const navList = [...crown, ...two];
 
-  const testsOf = (r: Stock): [boolean, boolean, boolean] => [isStrongBuy(r), r.ss === 10, r.ai != null && r.ai >= aiThreshold];
+  const testsOf = (r: Stock): [boolean, boolean, boolean] => [isStrongBuy(r), r.ss === 10, r.ai != null && aiThreshold != null && r.ai >= aiThreshold];
 
   const [sort, setSort] = useState<SortKey>("ai");
   // groups folded shut by the reader (all start open)
@@ -160,8 +61,10 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
 
   const groups: { key: string; label: string; list: Stock[] }[] = [
     { key: "all", label: "Pass all 3", list: crown },
-    { key: "two", label: two.every(isStrongBuy) ? `Pass 2 · AI score under ${aiThreshold}` : "Pass 2 of 3", list: two },
+    { key: "two", label: two.every(isStrongBuy) && aiThreshold != null ? `Pass 2 · AI score under ${aiThreshold}` : "Pass 2 of 3", list: two },
   ].filter((g) => g.list.length > 0 || g.key === "all");
+  // the modal's ‹ › arrows page through the cards as shown: this sort, open groups only
+  const navList = groups.filter((g) => !shut.has(g.key)).flatMap((g) => sorted(g.list));
 
   const pct = (v: number | null | undefined, dp = 1): string =>
     v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) >= 100 ? 0 : dp) + "%";
@@ -228,7 +131,8 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
         <ol className="bp-tests">
           <li><span className="bp-n">1</span><span><b>Analysts</b> Strong Buy</span><Info tip={TIPS.rating} label="Analyst rating" /></li>
           <li><span className="bp-n">2</span><span><b>Pulse Score</b> 10/10</span><Info tip={TIPS.pulse} label="Pulse Score" /></li>
-          <li><span className="bp-n">3</span><span><b>AI score</b> {aiThreshold}+</span><Info tip={TIPS.ai} label="AI score" /></li>
+          {/* no AI scores in this snapshot (a partial refresh): no threshold to state */}
+          {aiThreshold != null && <li><span className="bp-n">3</span><span><b>AI score</b> {aiThreshold}+</span><Info tip={TIPS.ai} label="AI score" /></li>}
         </ol>
       </header>
 

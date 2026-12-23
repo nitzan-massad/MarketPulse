@@ -27,13 +27,18 @@ export default function ShareSheet({ title, url, text, preview, onCopy, onClose 
   const sheetRef = useRef<HTMLDivElement>(null);
   const canNative = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
+  // latest onClose without re-running the effect: hosts pass a fresh arrow each render, and a
+  // re-run threw focus back to the first app on every parent update
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     sheetRef.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        closeRef.current();
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -41,7 +46,7 @@ export default function ShareSheet({ title, url, text, preview, onCopy, onClose 
       window.removeEventListener("keydown", onKey, true);
       prev?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   const apps = [
     { id: "whatsapp", label: "WhatsApp", glyph: "W", bg: "#25D366", href: `https://wa.me/?text=${enc(`${text} ${url}`)}` },

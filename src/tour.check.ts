@@ -40,7 +40,8 @@ eq("other section: hide", shouldShowTour(null, "best", calm), false);
 eq("signed-in bell text doesn't ask to sign in", /sign in/i.test(TOUR_STEPS.find((s) => s.id === "bell")!.bodyIn ?? "sign in"), false);
 // copy stays short (owner asked for short, clear text)
 eq("every body under 70 chars", TOUR_STEPS.every((s) => s.body.length <= 70), true);
-eq("no 'usual' wording", TOUR_STEPS.some((s) => /usual/i.test(s.title + s.body)), false);
+eq("every signed-in body under 70 chars", TOUR_STEPS.every((s) => (s.bodyIn ?? "").length <= 70), true);
+eq("no 'usual' wording", TOUR_STEPS.some((s) => /usual/i.test(s.title + s.body + (s.bodyIn ?? ""))), false);
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("tour.check: all passed");

@@ -31,10 +31,13 @@ interface ShareButtonProps {
   /** The card previewed at the top of the sheet. */
   preview?: ReactNode;
   className?: string;
+  /** Told when the sheet opens and closes (a toast holds its timer meanwhile). */
+  onSheet?: (open: boolean) => void;
 }
 
-export default function ShareButton({ what, onShare, url, sheetTitle, text, preview, className }: ShareButtonProps) {
-  const [open, setOpen] = useState(false);
+export default function ShareButton({ what, onShare, url, sheetTitle, text, preview, className, onSheet }: ShareButtonProps) {
+  const [open, setOpenState] = useState(false);
+  const setOpen = (v: boolean) => { setOpenState(v); onSheet?.(v); };
   return (
     <>
       <button

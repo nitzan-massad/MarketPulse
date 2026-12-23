@@ -55,6 +55,11 @@ interface NewArrivalsProps {
   onMark: (t: string, v: Mark) => void;
 }
 
+function startOfToday(): number {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+}
+
 export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: NewArrivalsProps) {
   const STOCKS = useStocks();
   // recent analyst reviews across the screener, from the CI-built feed
@@ -109,10 +114,18 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
   }, [items]);
   const shown = useMemo(() => items.filter((x) => FILTERS[flt].test(x.review, x.info != null)), [items, flt]);
 
+  // local midnight of today; moves on at the next midnight (and when a sleeping tab wakes),
+  // so a tab left open overnight never shows yesterday's rows as "Today"
+  const [today, setToday] = useState(startOfToday);
+  useEffect(() => {
+    const t = setTimeout(() => setToday(startOfToday()), today + 86400000 - Date.now() + 1000);
+    const wake = () => document.visibilityState === "visible" && setToday(startOfToday());
+    document.addEventListener("visibilitychange", wake);
+    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", wake); };
+  }, [today]);
+
   // newest first, split into Today / This week / Earlier so the page reads like a short news list
   const groups = useMemo(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const week = today - 6 * 86400000;
     const gs = [
       { key: "today", label: "Today", rows: shown.filter((x) => x.when >= today) },
@@ -120,7 +133,7 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
       { key: "older", label: "Earlier this month", rows: shown.filter((x) => x.when < week) },
     ];
     return gs.filter((g) => g.rows.length > 0);
-  }, [shown]);
+  }, [shown, today]);
 
   return (
     <div className="bob">

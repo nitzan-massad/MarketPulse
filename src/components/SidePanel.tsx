@@ -1,5 +1,5 @@
 import LogoMark from "./LogoMark";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavId } from "../route";
 import { flagOn } from "../featureFlags";
 
@@ -73,11 +73,45 @@ interface SidePanelProps {
   onTour?: () => void;
   /** Phone tab bar: the middle button opens search. */
   onSearch?: () => void;
+  /** True while a modal (sign-in) is up: the phone drawer closes under it. */
+  modalUp?: boolean;
 }
 
-export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour, onSearch }: SidePanelProps) {
+export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour, onSearch, modalUp }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [closeKey]);
+  useEffect(() => { if (modalUp) setOpen(false); }, [modalUp]);
+
+  // Phone: the closed drawer is off-canvas but still in the page, so it is made inert (no tab
+  // stops, nothing read aloud). Open: focus moves into it, and the page behind stops scrolling.
+  const asideRef = useRef<HTMLElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const [phone, setPhone] = useState(() => typeof matchMedia !== "undefined" && matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 640px)");
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useEffect(() => {
+    const el = asideRef.current;
+    if (el) el.inert = phone && !open;
+  }, [phone, open]);
+  useEffect(() => {
+    if (!phone || !open) return;
+    asideRef.current?.querySelector<HTMLElement>(".sp-close")?.focus({ preventScroll: true });
+    const html = document.documentElement;
+    const prev = [document.body.style.overflow, html.style.overflow];
+    document.body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    const burger = burgerRef.current;
+    return () => {
+      document.body.style.overflow = prev[0];
+      html.style.overflow = prev[1];
+      // back to the ☰, unless focus already went somewhere on purpose (a modal opened)
+      if (!document.activeElement || document.activeElement === document.body || asideRef.current?.contains(document.activeElement)) burger?.focus({ preventScroll: true });
+    };
+  }, [phone, open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -106,7 +140,7 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
   return (
     <>
       <div className="sp-top">
-        <button type="button" className="sp-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        <button ref={burgerRef} type="button" className="sp-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -118,7 +152,7 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
         {topAccount && <div className="sp-topacct">{topAccount}</div>}
       </div>
       {open && <div className="sp-dim" onClick={() => setOpen(false)} aria-hidden="true" />}
-      <aside className={`sp${open ? " open" : ""}`} aria-label="Menu">
+      <aside ref={asideRef} className={`sp${open ? " open" : ""}`} aria-label="Menu">
         <div className="sp-brand">
           <span className="sp-mark" aria-hidden="true"><LogoMark size={24} /></span>
           <span className="sp-logo sp-lb" aria-label="Market Pulse"><span aria-hidden="true">arket <span className="em">Pulse</span></span></span>

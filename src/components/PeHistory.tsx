@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { hasPeHistory, PE_MAX, peColumns, peLevels, peSeries, peStats, type EpsPoint, type PePoint, type PeRange } from "../peHistory";
 import { tickerTarget } from "../share";
@@ -57,8 +57,19 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
   // `/s/TSM/pe`: the link opens the stock modal with this chart on top
   const share = useShare(tickerTarget(ticker, "pe"), ticker);
 
+  // focus moves into the dialog on open and back to what opened it on close
+  const dlgRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    dlgRef.current?.focus({ preventScroll: true });
+    return () => prev?.focus?.({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
+    // a reload starts clean: an old error must not sit beside the new chart
+    setFailed(false);
+    setAll(null);
     // CI's precomputed file first (public/pe/<T>.json, ci/scrape-pe.mjs): no API call and no
     // shared rate limit. Off-universe tickers have no file, so fall back to computing it live.
     loadStatic(ticker)
@@ -85,6 +96,8 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
   const newest = all?.[all.length - 1];
   const now = nowPe != null ? (nowPe > 0 ? nowPe : null) : newest?.v ?? null;
   const losing = now == null && ((nowPe != null && nowPe <= 0) || !!newest?.loss);
+  // profitable, but the P/E is past the chart's ceiling: not a loss, so never "needs a profit"
+  const veryHigh = !losing && ((nowPe != null && nowPe > PE_MAX) || (nowPe == null && !!newest?.high));
   const hasCols = cols.some((c) => c.state !== "none");
 
   // the scale always fits the tallest column and both lines; nothing is cut off
@@ -111,10 +124,11 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
   }
 
   const headline = losing ? "No P/E: losing money"
+    : veryHigh ? `P/E is over ${PE_MAX}×`
     : now == null ? "No P/E right now"
       : !levels ? `P/E is ${x1(now)}`
         : now < levels.lo ? "P/E is low" : now > levels.hi ? "P/E is high" : "P/E is medium";
-  const explain = now == null ? "P/E needs a profit." : `You pay $${short(now)} for $1 of yearly profit.`;
+  const explain = veryHigh ? "Profit is tiny next to the price." : now == null ? "P/E needs a profit." : `You pay $${short(now)} for $1 of yearly profit.`;
 
   const per = RANGES.find(([k]) => k === range)![1];
   const when = (c: (typeof cols)[number]) => (c.label === c.year ? c.year : `${c.label} ${c.year}`);
@@ -127,7 +141,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
 
   return createPortal(
     <div className="mkm-scrim mkm-scrim-top" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="mkm-modal mkm-modal-fc" data-burst={share.burst ?? undefined} role="dialog" aria-modal="true" aria-label={`${ticker} P/E history`}>
+      <div ref={dlgRef} tabIndex={-1} className="mkm-modal mkm-modal-fc" data-burst={share.burst ?? undefined} role="dialog" aria-modal="true" aria-label={`${ticker} P/E history`}>
         <div className="mkm-titlebar">
           <div className="mkm-fctitle">
             <div className="mkm-fcname">
