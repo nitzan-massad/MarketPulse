@@ -9,6 +9,24 @@
     "tourseen":      { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
     "presets":       { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
     "recent":        { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
+    "pushsubs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".validate": "$id.matches(/^[0-9a-f]{32}$/) && newData.hasChildren(['endpoint', 'keys', 'at'])",
+          "endpoint": { ".validate": "newData.isString() && newData.val().length < 1000 && newData.val().matches(/^https:\\/\\/(fcm\\.googleapis\\.com|[a-z0-9.-]+\\.push\\.apple\\.com|[a-z0-9.-]+\\.push\\.services\\.mozilla\\.com|[a-z0-9.-]+\\.notify\\.windows\\.com)\\//)" },
+          "keys": {
+            ".validate": "newData.hasChildren(['p256dh', 'auth'])",
+            "p256dh": { ".validate": "newData.isString() && newData.val().length < 200" },
+            "auth": { ".validate": "newData.isString() && newData.val().length < 100" },
+            "$other": { ".validate": false }
+          },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "trackreq":      { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
     "views": {
       "$t": { ".write": "$t.matches(/^[A-Z0-9_-]{1,12}$/) && newData.val() === now" }
