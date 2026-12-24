@@ -1,5 +1,32 @@
 [
   {
+    "id": "PODD-2026-12-24T19:06:59.550Z",
+    "ts": "2026-12-24T19:06:59.550Z",
+    "kind": "contrarian",
+    "ticker": "PODD",
+    "name": "Insulet",
+    "sector": "Healthcare",
+    "text": "12% upside, AI sees more, Pulse doesn't.",
+    "score": 64,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "pulseScore": 1,
+      "aiScore": 66,
+      "aiRating": "Neutral",
+      "consensus": "Neutral",
+      "upside": 12.2,
+      "price": 141.85,
+      "analysts": 18,
+      "bullish": "ai"
+    },
+    "descriptor": "Insulin Delivery Systems",
+    "image": "PODD-2026-12-24T19-06-59-550Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "NUAI-2026-12-24T10:47:59.721Z",
     "ts": "2026-12-24T10:47:59.721Z",
     "kind": "movement",
@@ -5411,35 +5438,6 @@
     },
     "descriptor": "Construction Management",
     "image": "PCOR-2026-10-04T10-58-24-438Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "CMPS-2026-10-03T22:43:06.895Z",
-    "ts": "2026-10-03T22:43:06.895Z",
-    "kind": "record",
-    "ticker": "CMPS",
-    "name": "COMPASS Pathways",
-    "sector": "Healthcare",
-    "text": "~120% upside, window's highest by far.",
-    "score": 54,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band",
-      "CMPS appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 120.2,
-      "windowLow": 66.8,
-      "windowHigh": 120.2,
-      "snapshots": 145,
-      "days": 30.2,
-      "price": 11.9,
-      "priceTarget": 26.2,
-      "analysts": 14,
-      "sectorMedianUpside": 37.4
-    },
-    "descriptor": "Psilocybin Therapy Developer",
-    "image": "CMPS-2026-10-03T22-43-06-895Z.jpg",
     "imageSource": "flux"
   }
 ]

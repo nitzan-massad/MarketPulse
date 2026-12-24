@@ -423,5 +423,10 @@
     "name": "EQT",
     "descriptor": "Natural Gas Extractor",
     "scene": "operating a drilling rig control panel with hydraulic valves and pressure gauges nearby"
+  },
+  "PODD": {
+    "name": "Insulet",
+    "descriptor": "Insulin Delivery Systems",
+    "scene": "assembling tiny pumps for wearable insulin pods on a factory workbench"
   }
 }
