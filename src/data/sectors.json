@@ -2,48 +2,48 @@
  "asOf": "2026-12-24",
  "sectors": {
   "BasicMaterials": {
-   "pe": 17.54,
-   "fpe": 14.01
+   "pe": 17.6,
+   "fpe": 14.08
   },
   "CommunicationServices": {
-   "pe": 16.87,
-   "fpe": 18.19
+   "pe": 16.92,
+   "fpe": 18.24
   },
   "ConsumerCyclical": {
-   "pe": 24.42,
-   "fpe": 21.22
+   "pe": 24.49,
+   "fpe": 21.29
   },
   "ConsumerDefensive": {
-   "pe": 25.69,
-   "fpe": 21.46
+   "pe": 25.7,
+   "fpe": 21.47
   },
   "Energy": {
-   "pe": 10.97,
-   "fpe": 10
+   "pe": 10.98,
+   "fpe": 10.01
   },
   "Financial": {
-   "pe": 14.45,
-   "fpe": 13.3
+   "pe": 14.49,
+   "fpe": 13.34
   },
   "Healthcare": {
-   "pe": 32.95,
-   "fpe": 19.43
+   "pe": 33.02,
+   "fpe": 19.47
   },
   "Industrials": {
-   "pe": 34.12,
-   "fpe": 27.66
+   "pe": 34.26,
+   "fpe": 27.77
   },
   "RealEstate": {
-   "pe": 36.67,
-   "fpe": 30.58
+   "pe": 36.69,
+   "fpe": 30.62
   },
   "Technology": {
-   "pe": 25.41,
-   "fpe": 14.55
+   "pe": 25.47,
+   "fpe": 14.58
   },
   "Utilities": {
    "pe": 18.58,
-   "fpe": 16.73
+   "fpe": 16.74
   }
  }
 }

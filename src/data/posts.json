@@ -1,5 +1,36 @@
 [
   {
+    "id": "NUAI-2026-12-24T10:47:59.721Z",
+    "ts": "2026-12-24T10:47:59.721Z",
+    "kind": "movement",
+    "ticker": "NUAI",
+    "name": "New Era Energy & Digital",
+    "sector": "Technology",
+    "text": "~92% upside, down from 115% today, 4 analysts.",
+    "score": 38,
+    "reasons": [
+      "6 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 115.3,
+      "upsideTo": 92.3,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "StrongBuy",
+      "price": 5.72,
+      "priceTarget": 11,
+      "analysts": 4,
+      "sector": "Technology",
+      "pulseScoreFrom": 6,
+      "pulseScoreTo": 9
+    },
+    "descriptor": "Energy Resource Explorer",
+    "image": "NUAI-2026-12-24T10-47-59-721Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "VERA-2026-12-24T01:58:35.804Z",
     "ts": "2026-12-24T01:58:35.804Z",
     "kind": "movement",
@@ -5409,33 +5440,6 @@
     },
     "descriptor": "Psilocybin Therapy Developer",
     "image": "CMPS-2026-10-03T22-43-06-895Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "NET-2026-10-03T18:56:31.219Z",
-    "ts": "2026-10-03T18:56:31.219Z",
-    "kind": "newcomer",
-    "ticker": "NET",
-    "name": "Cloudflare Inc",
-    "sector": "Technology",
-    "text": "27 analysts covering, just 23 days.",
-    "score": 56,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "NET appeared in a recent post"
-    ],
-    "facts": {
-      "seenIn": 80,
-      "windowSnapshots": 145,
-      "days": 23.5,
-      "upside": 0.2,
-      "consensus": "Buy",
-      "analysts": 27,
-      "pulseScore": 6
-    },
-    "descriptor": "Cloud Security Provider",
-    "image": "NET-2026-10-03T18-56-31-219Z.jpg",
     "imageSource": "flux"
   }
 ]
