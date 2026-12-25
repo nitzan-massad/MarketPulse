@@ -1,5 +1,32 @@
 [
   {
+    "id": "SPCX-2026-12-25T19:05:41.838Z",
+    "ts": "2026-12-25T19:05:41.838Z",
+    "kind": "contrarian",
+    "ticker": "SPCX",
+    "name": "SpaceX",
+    "sector": "Industrials",
+    "text": "84% upside, quant and AI disagree.",
+    "score": 64,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "pulseScore": 10,
+      "aiScore": 50,
+      "aiRating": "Neutral",
+      "consensus": "StrongBuy",
+      "upside": 84.9,
+      "price": 155.15,
+      "analysts": 24,
+      "bullish": "quant"
+    },
+    "descriptor": "Spacecraft Manufacturer",
+    "image": "SPCX-2026-12-25T19-05-41-838Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "WFC-2026-12-25T10:58:05.296Z",
     "ts": "2026-12-25T10:58:05.296Z",
     "kind": "newcomer",
@@ -5408,33 +5435,6 @@
     },
     "descriptor": "Eye Therapy Developer",
     "image": "IRD-2026-10-05T21-53-07-659Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-05T12:18:31.421Z",
-    "ts": "2026-10-05T12:18:31.421Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~165% upside, sector's median just 39.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 165.1,
-      "price": 14.45,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 38.6
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-05T12-18-31-421Z.jpg",
     "imageSource": "flux"
   }
 ]
