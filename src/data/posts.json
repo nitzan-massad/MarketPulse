@@ -1,5 +1,30 @@
 [
   {
+    "id": "ONDS-2026-12-25T07:11:04.662Z",
+    "ts": "2026-12-25T07:11:04.662Z",
+    "kind": "surprise",
+    "ticker": "ONDS",
+    "name": "Ondas",
+    "sector": "Technology",
+    "text": "~197% upside, dwarfs sector's 48% median.",
+    "score": 30,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upside": 196.6,
+      "price": 5.17,
+      "priceTarget": 15.33,
+      "consensus": "StrongBuy",
+      "analysts": 9,
+      "sector": "Technology",
+      "sectorMedianUpside": 47.8
+    },
+    "descriptor": "Wireless Network Solutions"
+  },
+  {
     "id": "PODD-2026-12-24T19:06:59.550Z",
     "ts": "2026-12-24T19:06:59.550Z",
     "kind": "contrarian",
@@ -5410,34 +5435,6 @@
     },
     "descriptor": "Rocket Manufacturer",
     "image": "SPCX-2026-10-04T18-37-47-912Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PCOR-2026-10-04T10:58:24.438Z",
-    "ts": "2026-10-04T10:58:24.438Z",
-    "kind": "contrarian",
-    "ticker": "PCOR",
-    "name": "Procore Technologies Inc",
-    "sector": "Technology",
-    "text": "12 analysts see 33% upside, AI score 66.",
-    "score": 32,
-    "reasons": [
-      "6 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (50% word overlap)"
-    ],
-    "facts": {
-      "pulseScore": 1,
-      "aiScore": 66,
-      "aiRating": "Neutral",
-      "consensus": "StrongBuy",
-      "upside": 32.9,
-      "price": 50.95,
-      "analysts": 12,
-      "bullish": "ai"
-    },
-    "descriptor": "Construction Management",
-    "image": "PCOR-2026-10-04T10-58-24-438Z.jpg",
     "imageSource": "flux"
   }
 ]
