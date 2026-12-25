@@ -1,5 +1,32 @@
 [
   {
+    "id": "WFC-2026-12-25T10:58:05.296Z",
+    "ts": "2026-12-25T10:58:05.296Z",
+    "kind": "newcomer",
+    "ticker": "WFC",
+    "name": "Wells Fargo",
+    "sector": "Financial",
+    "text": "6 days in, 24% upside already.",
+    "score": 34,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "seenIn": 25,
+      "windowSnapshots": 241,
+      "days": 6.9,
+      "upside": 24,
+      "consensus": "Buy",
+      "analysts": 15,
+      "pulseScore": 6
+    },
+    "descriptor": "Bank and Lender",
+    "image": "WFC-2026-12-25T10-58-05-296Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "ONDS-2026-12-25T07:11:04.662Z",
     "ts": "2026-12-25T07:11:04.662Z",
     "kind": "surprise",
@@ -5408,33 +5435,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-05T12-18-31-421Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "SPCX-2026-10-04T18:37:47.912Z",
-    "ts": "2026-10-04T18:37:47.912Z",
-    "kind": "movement",
-    "ticker": "SPCX",
-    "name": "Space Exploration Technologies Corp.",
-    "sector": "General",
-    "text": "~51% upside, consensus downgraded to Buy.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "upsideFrom": 51.3,
-      "upsideTo": 51.5,
-      "consensusFrom": "StrongBuy",
-      "consensusTo": "Buy",
-      "price": 158.96,
-      "priceTarget": 240.76,
-      "analysts": 23,
-      "sector": "General"
-    },
-    "descriptor": "Rocket Manufacturer",
-    "image": "SPCX-2026-10-04T18-37-47-912Z.jpg",
     "imageSource": "flux"
   }
 ]

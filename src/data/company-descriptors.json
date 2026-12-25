@@ -428,5 +428,10 @@
     "name": "Insulet",
     "descriptor": "Insulin Delivery Systems",
     "scene": "assembling tiny pumps for wearable insulin pods on a factory workbench"
+  },
+  "WFC": {
+    "name": "Wells Fargo",
+    "descriptor": "Bank and Lender",
+    "scene": "inspecting loan documents with a customer at a wooden desk"
   }
 }

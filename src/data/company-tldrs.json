@@ -1560,8 +1560,8 @@
   "Develops robotic systems for deploying small arms and maintaining infrastructure."
  ],
  "NGEN": [
-  "c866c8a65d",
-  "Develops treatments to repair and protect the nervous system from damage."
+  "539dffe538",
+  "Develops innovative therapies for neurological conditions involving nerve damage treatment."
  ],
  "DKNG": [
   "569cd5b8da",
@@ -2402,5 +2402,9 @@
  "VFC": [
   "9a151bae05",
   "Designs and distributes branded apparel, footwear, and accessories globally."
+ ],
+ "ZNTL": [
+  "2aa0f0e2c4",
+  "Develops novel small molecule therapeutics targeting cancer biological pathways."
  ]
 }
