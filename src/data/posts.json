@@ -1,5 +1,27 @@
 [
   {
+    "id": "RAPP-2026-12-26T18:02:36.769Z",
+    "ts": "2026-12-26T18:02:36.769Z",
+    "kind": "list",
+    "ticker": "RAPP",
+    "name": "Rapport Therapeutics, Inc.",
+    "sector": "Healthcare",
+    "text": "199% upside, tops the list of 5.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "RAPP appeared in a recent post"
+    ],
+    "facts": {
+      "members": "Rapport Therapeutics (198.9% to $68), Ondas (196.6% to $15.33), D-Wave Quantum (171.2% to $24.9), Sandisk (155.7% to $223.63), Vera Therapeutics (152.9% to $74.67)",
+      "count": 5,
+      "leader": "Rapport Therapeutics",
+      "leaderUpside": 198.9
+    },
+    "descriptor": "CNS Therapeutics Developer"
+  },
+  {
     "id": "SPCX-2026-12-25T19:05:41.838Z",
     "ts": "2026-12-25T19:05:41.838Z",
     "kind": "contrarian",
@@ -5411,30 +5433,6 @@
     },
     "descriptor": "Eye Therapy Developer",
     "image": "IRD-2026-10-06T04-00-51-897Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "IRD-2026-10-05T21:53:07.659Z",
-    "ts": "2026-10-05T21:53:07.659Z",
-    "kind": "list",
-    "ticker": "IRD",
-    "name": "Opus Genetics",
-    "sector": "Healthcare",
-    "text": "197% upside leads the pack.",
-    "score": 54,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band",
-      "IRD appeared in a recent post"
-    ],
-    "facts": {
-      "members": "Opus Genetics (196.9% to $13.6), Fervo Energy Company Class A (165.1% to $38.3), Vera Therapeutics (158.5% to $78.63), Praxis Precision Medicines (153.8% to $750), Terawulf (137.4% to $36.77)",
-      "count": 5,
-      "leader": "Opus Genetics",
-      "leaderUpside": 196.9
-    },
-    "descriptor": "Eye Therapy Developer",
-    "image": "IRD-2026-10-05T21-53-07-659Z.jpg",
     "imageSource": "flux"
   }
 ]
