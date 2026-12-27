@@ -238,13 +238,21 @@ const firstSlot = (pts: PePoint[], range: PeRange) => {
   return Math.max(slotOf(pts[0].d, months), slotOf(pts[pts.length - 1].d, months) - count + 1);
 };
 
-/** Median and average over exactly the weeks the columns of this range cover. */
-export function peStats(pts: PePoint[], range: PeRange): { med: number; avg: number } | null {
+/** The typical (median) P/E over exactly the weeks the columns of this range cover. A median,
+ *  not an average: a few weeks near PE_MAX pulled MRK's 5Y average to 79x while every year sat
+ *  between 13x and 66x, so an average line floated above all the columns. */
+export function peStats(pts: PePoint[], range: PeRange): { med: number } | null {
   if (!pts.length) return null;
   const from = firstSlot(pts, range), [months] = COLS[range];
   const v = pts.filter((p) => slotOf(p.d, months) >= from).map((p) => p.v).filter((x): x is number => x != null).sort((a, b) => a - b);
-  return v.length ? { med: quantile(v, 0.5), avg: v.reduce((a, b) => a + b, 0) / v.length } : null;
+  return v.length ? { med: quantile(v, 0.5) } : null;
 }
+
+/** Enough real P/E weeks (half a year) to call today low / medium / high and draw a typical
+ *  line. A chart can still exist with fewer (hasPeHistory counts "over 1000x" weeks too), but
+ *  SPRY's 20 scattered weeks drew three zones and a 566x average over five loss years. */
+export const MIN_PE_WEEKS = 26;
+export const enoughPe = (pts: PePoint[]): boolean => pts.filter((p) => p.v != null).length >= MIN_PE_WEEKS;
 
 /** Whole calendar periods, oldest first, ending with the one in progress. A period with
  *  no weeks in the middle of the series stays as "none", so time never skips. */

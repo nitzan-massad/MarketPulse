@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { hasPeHistory, PE_MAX, peColumns, peLevels, peSeries, peStats, type EpsPoint, type PePoint, type PeRange } from "../peHistory";
+import { enoughPe, hasPeHistory, PE_MAX, peColumns, peLevels, peSeries, peStats, type EpsPoint, type PePoint, type PeRange } from "../peHistory";
 import { tickerTarget } from "../share";
 import { trackedPayload } from "../stocks";
 import { useShare } from "../useShare";
@@ -90,8 +90,10 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
   }, [ticker, loadSeries, eps, peq, pending]);
 
   const cols = useMemo(() => (all ? peColumns(all, range) : []), [all, range]);
-  const levels = useMemo(() => (all ? peLevels(all) : null), [all]);
-  const stats = useMemo(() => (all ? peStats(all, range) : null), [all, range]);
+  // too few real weeks: no zones and no typical line, rather than a verdict built on noise
+  const enough = !!all && enoughPe(all);
+  const levels = useMemo(() => (all && enough ? peLevels(all) : null), [all, enough]);
+  const stats = useMemo(() => (all && enough ? peStats(all, range) : null), [all, enough, range]);
   // live P/E when the modal has one; until it loads (or if it never does) the newest week's
   const newest = all?.[all.length - 1];
   const now = nowPe != null ? (nowPe > 0 ? nowPe : null) : newest?.v ?? null;
@@ -101,7 +103,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
   const hasCols = cols.some((c) => c.state !== "none");
 
   // the scale always fits the tallest column and both lines; nothing is cut off
-  const cap = Math.max(levels ? levels.hi * 1.4 : 0, 1.12 * Math.max(now ?? 0, stats?.avg ?? 0, sectorPe ?? 0, ...cols.map((c) => c.v ?? 0))) || 1;
+  const cap = Math.max(levels ? levels.hi * 1.4 : 0, 1.12 * Math.max(now ?? 0, stats?.med ?? 0, sectorPe ?? 0, ...cols.map((c) => c.v ?? 0))) || 1;
   const at = (v: number) => (Math.min(v, cap) / cap) * 100;
   const pct = (v: number) => Math.max(2, at(v));
   const GAP = 9; // % of the plot (~17px): the least distance between two names on the same side
@@ -113,7 +115,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
     { k: "lo", name: "Low", from: 0, to: levels.lo, y: Math.min(at(levels.lo / 2), mid - GAP) },
   ];
   const lines = [
-    { k: "avg", name: "Average", v: stats?.avg ?? null },
+    { k: "typ", name: "Typical", v: stats?.med ?? null },
     { k: "sec", name: "Sector", v: sectorPe },
   ].filter((l): l is { k: string; name: string; v: number } => l.v != null && l.v > 0)
     .sort((a, b) => a.v - b.v).map((l) => ({ ...l, y: at(l.v) }));
@@ -228,11 +230,12 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
 
             <dl className="pe-facts">
               <div><dt>Now</dt><dd>{now != null ? x1(now) : "—"}</dd></div>
-              <div><dt>{range} median</dt><dd>{stats ? x1(stats.med) : "—"}</dd></div>
-              <div><dt><i className="avg" />{range} average</dt><dd>{stats ? x1(stats.avg) : "—"}</dd></div>
+              <div><dt><i className="typ" />Typical ({range})</dt><dd>{stats ? x1(stats.med) : "—"}</dd></div>
               <div><dt><i className="sec" />Sector average</dt><dd>{sectorPe != null ? x1(sectorPe) : "—"}</dd></div>
             </dl>
-            <p className="pe-note">Low, medium, high: vs. its own past 5 years. Low isn’t always a bargain.</p>
+            <p className="pe-note">{all && !enough
+              ? "Under half a year with a P/E: too little to say low, medium or high."
+              : "Typical: half the weeks were above it, half below. Low, medium, high: vs. its own past 5 years. Low isn’t always a bargain."}</p>
           </div>
         </div>
         {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}
