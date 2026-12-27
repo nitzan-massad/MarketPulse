@@ -1,35 +1,4 @@
-:root{
-  /* Editorial palette (2026-11 reskin of the Steel Navy theme). --gold is the app's
-     accent token throughout and is NAVY (the brand colour), not gold; buy/hold/sell keep
-     green/accent/red. The *-soft tokens are the tinted pill grounds for each signal. */
-  --bg:#F4F6F9; --panel:#FFFFFF; --panel-2:#EDF1F6; --line:#DDE3EB;
-  --ink:#0F1B2D; --muted:#5E6A7C; --faint:#8E99AA;
-  --gold:#1E3A6E; --gold-soft:#2A4C86;
-  --green:#16803C; --green-2:#359d6a; --amber:#A86A0C; --red:#B42318; --red-2:#a72f22;
-  --teal:#0E7466;
-  --accent-soft:#E1F2EE; --up-soft:#E4F4E9; --down-soft:#FBEAE8; --mid-soft:#FBF1DF;
-  --r-card:6px; --r-ctl:6px; --r-pill:999px;
-  --f-logo:"Playfair Display",Georgia,"Times New Roman",serif;
-  --f-display:var(--f-body);
-  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --shadow-hover:0 8px 24px -12px rgba(15,27,45,.25);
-  color-scheme:light;
-  /* Fear & Greed ramp. Deliberately NOT red->amber->green: ColorBrewer flags RdYlGn as
-     colourblind-unsafe at every class count, amber->green is 1.43:1 under protanopia, and
-     no three-band ramp can clear 3:1 against each other AND the panel (that needs 27:1,
-     above the 21:1 maximum). So it diverges red -> neutral grey -> teal, reusing --red-2,
-     --red and --teal. Colour only ever reinforces: the band is also stated as a numeral
-     and a text label, never by hue alone (WCAG 1.4.1). Greed reading teal rather than
-     green is also truer — extreme greed is a sell signal, not a good thing. */
-  --fg-ef:#a72f22; --fg-fe:#c73a2b; --fg-nu:#8794a5; --fg-gr:#2a8f99; --fg-eg:#0E7466;
-  /* stock detail modal — same editorial palette */
-  --t-bg:#FFFFFF; --t-panel:#EDF1F6; --t-line:#DDE3EB; --t-line-2:#E7ECF2;
-  --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C;
-  --t-gold:#1E3A6E; --t-green:#16803C; --t-red:#B42318; --t-teal:#0E7466; --t-amber:#A86A0C;
-  /* modal headlines share the body face (Inter dropped with the editorial reskin) */
-  --t-head:var(--f-body);
-}
+
 *{box-sizing:border-box}
 html,body{margin:0}
 html{touch-action:manipulation; scrollbar-gutter:stable} /* no double-tap zoom (iOS); gutter: modals lock body overflow, keep its width so the page does not jump */
@@ -111,8 +80,8 @@ h1 .em{font-style:italic; font-weight:800; color:var(--gold)}
 .rule{height:1px; background:var(--line); margin:18px 0}
 .metaline{display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; font-size:14px; color:var(--muted); padding-bottom:14px}
 .metaline b{color:var(--ink); font-family:var(--f-num); font-variant-numeric:tabular-nums; font-weight:600}
-.metaline span.live{color:var(--green); font-weight:600}
-.metaline span.live{display:inline-flex; align-items:center; gap:6px}
+
+.metaline span.live{color:var(--green); font-weight:600; display:inline-flex; align-items:center; gap:6px}
 .metaline span.live::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:pulse 2.4s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
@@ -185,7 +154,7 @@ select:focus{outline:none; border-color:var(--gold-soft)}
 
 /* table */
 .tablewrap{margin:16px auto 0; width:max-content; max-width:100%; overflow-x:auto; overflow-y:hidden; border:1px solid var(--line); border-radius:var(--r-card); background:var(--panel)}
-table{border-collapse:collapse}
+
 thead th{
   position:sticky; top:0; z-index:3; background:var(--panel-2); text-align:right;
   font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:600;
@@ -195,7 +164,7 @@ thead th.l{text-align:left}
 thead th.c{text-align:center}
 /* The pill alone is centred on the row (the price line); the buy/hold/sell split bar is
    out of flow so it hangs beneath instead of lifting the pill above the numbers beside it. */
-td.con-cell{text-align:left; position:relative}
+
 /* buy/hold/sell as a thin split bar hanging under the pill (mockup .mini-split) */
 
   
@@ -203,8 +172,8 @@ td.con-cell{text-align:left; position:relative}
 thead th:hover{color:var(--ink)}
 thead th.sorted{color:var(--ink)}
 thead th .ar{color:inherit; margin-left:5px; opacity:0; font-size:9px}
-thead th.sorted .ar{font-size:inherit}
-thead th.sorted .ar{opacity:1}
+
+thead th.sorted .ar{font-size:inherit; opacity:1}
 tbody td{padding:12px 14px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap;
   font-variant-numeric:tabular-nums; vertical-align:middle}
 tbody tr{height:63px} /* reserves the space the out-of-flow secondary lines hang into */
@@ -400,8 +369,7 @@ td.tk .tk-inner:has(> .tmk.set) .tk-main .co{right:0}
 .wl-star:hover{color:var(--amber); transform:scale(1.12)}
 .wl-star.on{color:var(--amber)}
 /* watchlist — aligned, contained table */
-.wl-wrap{margin:8px 0 0; width:100%; overflow-x:auto; overflow-y:hidden;
-  border:1px solid var(--line); border-radius:var(--r-card); background:var(--panel)}
+
 /* content-width so the fixed columns can't squeeze the ticker to 0 — the wrap
    scrolls instead; ★ + Ticker stay pinned left */
 .wl-table{width:max-content; min-width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px}
@@ -635,7 +603,7 @@ footer a{color:var(--gold-soft)}
 }
 
 /* ---- resizable columns (table-layout:fixed makes th widths authoritative) ---- */
-table{table-layout:fixed}
+table{border-collapse:collapse; table-layout:fixed}
 thead th, tbody td{overflow:hidden; text-overflow:ellipsis}
 .col-resize{
   position:absolute; top:0; right:0; width:10px; height:100%;
@@ -1110,7 +1078,7 @@ body:has(.mkm-bare) .mkm-scrim-top{background:transparent; backdrop-filter:none}
    and a bare (notification-opened) card shows */
 .mkm-under{opacity:0; visibility:hidden; pointer-events:none}
 .mkm-bare:has(.mkm-card-up) .mkm-stage{opacity:1; visibility:visible; pointer-events:auto}
-.mkm-fcsub{font-size:12px; color:var(--t-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
 /* phones: the 6-col grid crushes the analyst name to an ellipsis — reflow to a
    2-row card so name + firm get full width (stacked, smaller) and never clip */
 @media(max-width:560px){
@@ -1266,7 +1234,6 @@ body:has(.mkm-bare) .mkm-scrim-top{background:transparent; backdrop-filter:none}
   font-size:clamp(24px,4vw,40px); line-height:1; letter-spacing:-.015em; margin:.05em 0 .16em;
 }
 .bob-title .em{font-style:italic; font-weight:800; color:var(--gold)}
-.bob-dek{font-family:var(--f-body); font-size:clamp(14px,1.6vw,16px); color:var(--muted); font-weight:400; margin:0 0 10px}
 
 .bob-counts{display:flex; gap:10px; align-items:baseline; font-size:14px; color:var(--muted); flex-wrap:wrap}
 .bob-counts b{color:var(--gold); font-weight:700; font-variant-numeric:tabular-nums}
@@ -1413,7 +1380,6 @@ body:has(.nb-scrim){overflow:hidden}
    already unambiguous, and a caret only adds an offset to keep in sync.
    The panel is ~380px tall against a 432px cap, so it never scrolls. */
 
-.fg-root{position:relative; display:flex}
 .fg-trigger{appearance:none; border:1px solid var(--line); background:var(--panel); padding:6px 12px 6px 8px; gap:10px; border-radius:var(--r-ctl);
   cursor:pointer; display:flex; align-items:center; transition:background .15s, border-color .15s; font-family:var(--f-body); color:var(--ink); text-align:left}
 .fg-txt{display:flex; flex-direction:column; gap:3px}
@@ -1479,8 +1445,7 @@ body:has(.nb-scrim){overflow:hidden}
 .fg-title{margin:0; font-size:18px; font-weight:800; color:var(--ink); font-family:var(--f-display); letter-spacing:-.01em}
 .fg-rule{height:1px; background:var(--line); margin:13px 0 11px}
 .fg-ranges{margin-bottom:9px}
-.fg-sect{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted);
-  font-weight:600; margin-bottom:7px}
+
 .fg-spark{display:block; width:100%; height:auto; overflow:visible}
 /* the 52-week high/low values, parked in the right margin so they never sit on the line */
 .fg-ax{font-family:var(--f-num); font-size:7px; font-weight:700}
@@ -2089,7 +2054,7 @@ th.mk, td.mk{padding-left:8px; padding-right:2px; text-align:center}
 .tmk-pick.down:hover, .tmk-pick.down.on{color:var(--red); border-color:var(--red); background:var(--down-soft)}
 /* row affordance: arrow after the ticker, "Details ›" on hover */
 .sym-go{color:var(--gold-soft); margin-left:5px; font-family:var(--f-body); font-weight:700}
-td.go{color:var(--gold); font-size:13px; font-weight:600; text-align:right; padding-left:4px}
+
 td.go span{opacity:0; transition:opacity .12s}
 tbody tr:hover td.go span, tbody tr:focus-within td.go span{opacity:1}
 /* Pulse Score chip */
@@ -2144,7 +2109,7 @@ tbody tr:hover td.go span, tbody tr:focus-within td.go span{opacity:1}
 .mkm-bbtog{text-transform:none; letter-spacing:0; font-size:12px; font-family:var(--f-body)}
 /* analyst ratings window */
 .mkm-modal-fc{width:min(860px, calc(100vw - 32px))}
-.mkm-fcsub{display:flex; align-items:center; gap:8px; white-space:normal}
+.mkm-fcsub{font-size:12px; color:var(--t-muted); overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:8px; white-space:normal}
 .mkm-tkchip{background:var(--t-gold); color:#fff; font:700 12px var(--f-num); padding:3px 8px; border-radius:6px}
 
 @media(min-width:561px){ .mkm-fchead, .mkm-fcfrow{grid-template-columns:96px minmax(180px,1fr) 104px 96px 150px 80px} }
@@ -2161,7 +2126,7 @@ tbody tr:hover td.go span, tbody tr:focus-within td.go span{opacity:1}
 .mp-share{text-transform:none; letter-spacing:0; font-size:13px; font-weight:600}
 
 /* ===== Market mood (UX overhaul) ===== */
-.fg-root{align-items:center; gap:2px}
+.fg-root{position:relative; display:flex; align-items:center; gap:2px}
 .fg-txt{display:flex; flex-direction:column; align-items:flex-start; line-height:1.15}
 .fg-name{font-size:11px; font-weight:600; color:var(--muted); letter-spacing:0; text-transform:none}
 .fg-valrow{display:flex; align-items:baseline; gap:6px}
@@ -2182,7 +2147,7 @@ tbody tr:hover td.go span, tbody tr:focus-within td.go span{opacity:1}
 .fg-zones li small{margin-left:auto; font-family:var(--f-num); font-size:12px}
 .fg-zones li.on{background:var(--panel-2); color:var(--ink); font-weight:700}
 .fg-zones li.on::after{content:"Now"; font-size:11px; font-weight:700; color:var(--gold); margin-left:8px}
-.fg-sect{text-transform:none; letter-spacing:0; font-size:13px}
+.fg-sect{color:var(--muted); font-weight:600; margin-bottom:7px; text-transform:none; letter-spacing:0; font-size:13px}
 @media(max-width:640px){
   .fg-name{display:none}
   .fg-root > .info{display:none}
@@ -2278,7 +2243,7 @@ td.mk, th.mk{text-overflow:clip}
   background:var(--panel-2); border-right:1px solid var(--line); overflow:hidden;
   transition:width .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s}
 .sp-lb{opacity:var(--lbo); transition:opacity .12s; white-space:nowrap}
-.sp-brand{display:flex; align-items:center; gap:10px; height:40px; margin-bottom:8px; flex:none}
+
 .sp-mark{flex:none; width:48px; text-align:center; font:700 21px var(--f-logo); color:var(--ink); letter-spacing:-.02em}
 .sp-mark .em, .sp-logo .em{color:var(--gold); font-style:italic}
 .sp-logo{font:700 21px var(--f-logo); color:var(--ink); margin:0}
@@ -2369,7 +2334,7 @@ button, input, select, textarea{font-family:inherit}
 .bob-title{font-family:var(--f-body) !important; font-size:clamp(24px,2.4vw,30px) !important; font-weight:700 !important;
   line-height:1.15; letter-spacing:-.015em; color:var(--ink); margin:0 0 4px}
 .bob-title .em{font-style:normal !important; font-weight:inherit !important; color:inherit !important}
-.bob-dek{font-size:15px; color:var(--muted); margin:0 0 8px; max-width:70ch}
+.bob-dek{font-family:var(--f-body); font-weight:400; font-size:15px; color:var(--muted); margin:0 0 8px; max-width:70ch}
 .bob-counts b{color:var(--ink)}
 
 /* labels: sentence case everywhere */
@@ -2383,7 +2348,7 @@ td .co, .co, td.sec{white-space:normal !important; overflow:visible !important; 
   overflow-wrap:break-word; max-width:none}
 
 /* same table chrome on New and Watchlist as on Stocks */
- .wl-wrap{border:1px solid var(--line); border-radius:var(--r-card); background:var(--panel)}
+ .wl-wrap{margin:8px 0 0; width:100%; overflow-x:auto; overflow-y:hidden; border:1px solid var(--line); border-radius:var(--r-card); background:var(--panel)}
  .wl-table th{background:var(--panel-2); border-bottom:1px solid var(--line)}
  .wl-table tbody tr:hover td{background:var(--panel-2)}
 
@@ -2392,19 +2357,7 @@ td .co, .co, td.sec{white-space:normal !important; overflow:visible !important; 
    Soft warm-grey ground, white content, deep-teal brand, dark-teal side panel, Manrope.
    Tokens are overridden here so every existing rule picks them up.
    ============================================================ */
-:root{
-  --bg:#F5F6F4; --panel:#FFFFFF; --panel-2:#EFF2EF; --line:#E2E6E3;
-  --ink:#1B2624; --muted:#61706C; --faint:#8E9A96;
-  --gold:#0F766E; --gold-soft:#14918A;
-  --green:#15803D; --green-2:#2F9E5B; --red:#B91C1C; --red-2:#A72F22; --amber:#A16207; --teal:#0F766E;
-  --accent-soft:#DDF1EE; --up-soft:#E3F4E8; --down-soft:#FBE9E7; --mid-soft:#FBF1DF;
-  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-logo:"Manrope",system-ui,sans-serif;
-  --side:#0F3D3E; --side-2:#15504F; --side-ink:#FFFFFF; --side-muted:rgba(255,255,255,.66); --side-line:rgba(255,255,255,.12); --mint:#7FD8CB;
-  --t-bg:#FFFFFF; --t-panel:#EFF2EF; --t-line:#E2E6E3; --t-line-2:#E9ECE9;
-  --t-ink:#1B2624; --t-muted:#45524E; --t-faint:#61706C;
-  --t-gold:#0F766E; --t-green:#15803D; --t-red:#B91C1C; --t-teal:#0F766E;
-}
+
 body{background:var(--bg)}
 /* logo: one word-mark in the body face, "Pulse" in the brand colour */
 .sp-logo, .sp-mark{font-family:var(--f-logo); font-weight:800; letter-spacing:-.02em}
@@ -2513,7 +2466,7 @@ body{background:var(--bg)}
 /* rail: the dotted-M logo, and no tall empty bands where hidden labels sit */
 .logomark{display:block; flex:none}
 .sp-mark{display:grid !important; place-items:center; width:48px; height:40px; color:var(--mint)}
-.sp-brand{margin-bottom:calc(2px + 6px * var(--lbo)); gap:8px}
+
 .sp-meta{max-height:calc(var(--lbo) * 120px); overflow:hidden; padding-top:calc(8px * var(--lbo)); padding-bottom:calc(4px * var(--lbo))}
 .sp-sec{height:calc(9px + 17px * var(--lbo)); margin-top:calc(4px + 4px * var(--lbo)); padding-bottom:calc(4px * var(--lbo))}
 .sp-top .sp-logo:not(:empty){align-items:center; gap:8px}
@@ -2586,7 +2539,7 @@ th.mk, td.mk{text-align:center}
 @media(max-width:640px){  .wl-table th.mk, .wl-table td.mk{width:86px; min-width:86px} }
 
 /* "Details" is just a chevron in a slim last column; tighter cell padding overall */
-td.go{padding:0 8px 0 0 !important; text-align:center; color:var(--muted)}
+td.go{font-size:13px; font-weight:600; padding-left:4px; padding:0 8px 0 0 !important; text-align:center; color:var(--muted)}
 td.go svg{display:block; margin:0 auto; opacity:.35; transition:opacity .12s, color .12s, transform .12s}
 tbody tr:hover td.go svg, tbody tr:focus-within td.go svg{opacity:1; color:var(--gold); transform:translateX(2px)}
 th.go{padding:0 !important}
@@ -2598,10 +2551,10 @@ th.go{padding:0 !important}
 .fg-means dt{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em}
 .fg-means dt.fear{color:var(--red)} .fg-means dt.greed{color:var(--green)}
 .fg-means dd{margin:0; font-size:14px; line-height:1.45; color:var(--ink-2, var(--ink))}
-.fg-note{margin:10px 0 0; font-size:12px; color:var(--muted)}
-.fg-note{margin-bottom:12px}
+
+.fg-note{margin:10px 0 0; font-size:12px; color:var(--muted); margin-bottom:12px}
 /* logo lockup: the dotted mark IS the "M" of Market, sitting on the text's baseline */
-.sp-brand{gap:0; align-items:flex-end; height:44px; padding-bottom:6px}
+.sp-brand{display:flex; flex:none; margin-bottom:calc(2px + 6px * var(--lbo)); gap:0; align-items:flex-end; height:44px; padding-bottom:6px}
 .sp-mark{height:auto !important; align-self:flex-end}
 .sp-brand .sp-logo{font-size:31px; line-height:.74; font-weight:800; letter-spacing:-.03em;
   margin-left:calc(-10.5px * var(--lbo)); white-space:nowrap}
@@ -2615,7 +2568,7 @@ th.go{padding:0 !important}
 .fg-zl{font:700 9.5px var(--f-body)} .fg-zl.ef{fill:var(--fg-ef)} .fg-zl.fe{fill:var(--fg-fe)} .fg-zl.nu{fill:var(--muted)}
 .fg-zl.gr{fill:var(--fg-gr)} .fg-zl.eg{fill:var(--fg-eg)}
 .fg-zv{font:700 11px var(--f-num); fill:var(--ink)} .fg-zv.ef{fill:var(--fg-ef)} .fg-zv.fe{fill:var(--fg-fe)}
-.fg-zd{font:500 9.5px var(--f-body); fill:var(--muted)}
+
 /* drivers: one bar from the middle, left = fear, right = greed */
 .fg-dvaxis{display:flex; justify-content:space-between; margin:0 0 6px 132px; font-size:11px; font-weight:700; color:var(--muted)}
 .fg-dvaxis .ef{color:var(--fg-ef)} .fg-dvaxis .eg{color:var(--fg-gr)}
@@ -2660,7 +2613,7 @@ th.go{padding:0 !important}
  
 
 /* Analyst rating (R2): the pill, then "5 Buy · 2 Hold" under it, both on the left */
-td.con-cell{text-align:left}
+td.con-cell{position:relative; text-align:left}
 td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:var(--muted); white-space:nowrap; font-family:var(--f-body)}
 /* Every table reads left to right: headers and values start at the column's left edge,
    so a short number no longer sits far from its neighbour. Icon-only columns keep centre. */
@@ -2678,7 +2631,7 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .fg-body .fg-note{font-size:13px}
 .fg-dvrow .fg-cname{font-size:14.5px}
 .fg-dvaxis{font-size:12px}
-.fg-zl{font-size:10.5px} .fg-zd{font-size:10.5px} .fg-zv{font-size:12px}
+.fg-zl{font-size:10.5px} .fg-zd{font:500 9.5px var(--f-body); fill:var(--muted); font-size:10.5px} .fg-zv{font-size:12px}
 /* mood chip in the top bar, beside search */
 .sp-topmood{display:flex; align-items:center; margin-right:8px}
 .mood-chip{position:relative; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 12px 0 8px;
@@ -2723,7 +2676,7 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 
 .mkm-fctitle .mkm-fcsub{display:block !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .mkm-fctitle .mkm-fcsub .mkm-tkchip{display:inline-block; margin-right:6px; vertical-align:middle}
-.mkm-oe1{white-space:nowrap}
+
 @media(max-width:640px){ .mkm-bbtabs button{white-space:nowrap; font-size:13px; padding-left:8px; padding-right:8px} }
 /* localhost-only sign-in preview switch */
 .dev-auth{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:90; display:inline-flex; align-items:center; gap:8px;
@@ -2751,7 +2704,7 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
 .chip{font-size:15px; height:28px; padding:0 7px}
 .chip small{font-size:11.5px}
 /* Open-in button (C): chart icon, app name, out-arrow */
-.mkm-oe1{gap:8px; padding-left:6px !important; font-weight:700}
+.mkm-oe1{white-space:nowrap; gap:8px; padding-left:6px !important; font-weight:700}
 .mkm-oe-ic{display:grid; place-items:center; width:26px; height:26px; border-radius:8px; background:color-mix(in srgb, var(--side, #0F3D3E) 10%, transparent); color:var(--side, #0F3D3E); font-style:normal}
 /* Market mood popup, option 3: summary box + Trend card + Drivers card + folding meanings */
 .fg-sum{border:1px solid; border-radius:14px; padding:14px 16px; margin-bottom:4px}
@@ -2810,16 +2763,7 @@ td.con-cell .con-split{display:block; margin-top:4px; font-size:11.5px; color:va
    White ground, deep-navy side panel, navy brand. Only brand/surface tokens change:
    rating, up/down and Fear & Greed colours keep their own tokens.
    ============================================================ */
-:root{
-  --bg:#FFFFFF; --panel:#FFFFFF; --panel-2:#F3F6FA; --line:#E3E8F0;
-  --ink:#0F1B2D; --muted:#5E6A7C; --faint:#8E99AA;
-  --gold:#1E3A6E; --gold-soft:#2A4C86;
-  --side:#14284B; --side-2:#1C3560; --mint:#8FB4FF;
-  --shadow-hover:0 8px 24px -12px rgba(15,27,45,.25);
-  --t-bg:#FFFFFF; --t-panel:#F3F6FA; --t-line:#E3E8F0; --t-line-2:#EAEEF4;
-  --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C;
-  --t-gold:#1E3A6E;
-}
+:root{--r-card:6px; --r-ctl:6px; --r-pill:999px; --f-display:var(--f-body); --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:light; --fg-ef:#a72f22; --fg-fe:#c73a2b; --fg-nu:#8794a5; --fg-gr:#2a8f99; --fg-eg:#0E7466; --t-amber:#A86A0C; --t-head:var(--f-body); --green:#15803D; --green-2:#2F9E5B; --red:#B91C1C; --red-2:#A72F22; --amber:#A16207; --teal:#0F766E; --accent-soft:#DDF1EE; --up-soft:#E3F4E8; --down-soft:#FBE9E7; --mid-soft:#FBF1DF; --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; --f-logo:"Manrope",system-ui,sans-serif; --side-ink:#FFFFFF; --side-muted:rgba(255,255,255,.66); --side-line:rgba(255,255,255,.12); --t-green:#15803D; --t-red:#B91C1C; --t-teal:#0F766E; --bg:#FFFFFF; --panel:#FFFFFF; --panel-2:#F3F6FA; --line:#E3E8F0; --ink:#0F1B2D; --muted:#5E6A7C; --faint:#8E99AA; --gold:#1E3A6E; --gold-soft:#2A4C86; --side:#14284B; --side-2:#1C3560; --mint:#8FB4FF; --shadow-hover:0 8px 24px -12px rgba(15,27,45,.25); --t-bg:#FFFFFF; --t-panel:#F3F6FA; --t-line:#E3E8F0; --t-line-2:#EAEEF4; --t-ink:#0F1B2D; --t-muted:#3E4A5C; --t-faint:#5E6A7C; --t-gold:#1E3A6E}
 
 /* Market mood popup: scroll stays inside the popup (the page behind is locked in JS);
    the body takes the space left under the header so it can always scroll back to the top. */
@@ -2885,7 +2829,7 @@ button.pe-col{cursor:pointer}
 .mkm-pcta-btn:focus-visible{outline:2px solid var(--t-gold); outline-offset:2px}
 @media(min-width:700px){.mkm-pcta{display:flex; align-items:center; gap:16px; padding:12px 18px}
   .mkm-pcta-s{flex:1; text-align:left; margin:0; font-size:13.5px}.mkm-pcta-btn{width:auto; padding:0 26px}}
-.mkm-modal.has-pbar .mkm-scroll{padding-bottom:104px}
+
 .mkm-pload{flex:none; margin:4px 12px 6px; display:flex; align-items:center; gap:10px; padding:10px 14px;
   border-radius:14px; color:#fff; font-size:13px; background:color-mix(in srgb, var(--t-gold) 70%, #000);
   box-shadow:0 12px 26px -8px rgba(15,27,45,.45); animation:mkmFade .3s ease-out both}
@@ -3033,7 +2977,7 @@ button.pe-col{cursor:pointer}
 .bc-grp.all .bc-toggle{background:#E9F6EE; color:#13663A}
 .bc-grp.two .bc-toggle{background:#EEF3FC; color:#1E3A6E}
 .bc-grp.one .bc-toggle{background:#F2F4F7; color:#46536A}
-.bc-gn{font-size:12px; font-weight:700; min-width:22px; height:20px; padding:0 6px; border-radius:99px; display:inline-grid; place-items:center; background:rgba(255,255,255,.75)}
+
 .bc-toggle .bp-dots i{width:8px; height:8px}
 
 .bc-strip{display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 16px; margin:0 -2px; scrollbar-width:thin; overscroll-behavior-x:contain}
@@ -3045,17 +2989,15 @@ button.pe-col{cursor:pointer}
 .bc-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
 .bc-id{display:flex; flex-direction:column; min-width:0}
 .bc-id b{font-family:var(--f-num); font-size:17px; color:var(--ink)}
-.bc-id span{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
 .bc-upv{font-size:28px; line-height:1.05; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums}
 .bc-upv.neg{color:var(--red)}
-.bc-lab{font-size:12px; color:var(--muted)}
-.bc-tests{margin:0 !important}
+
 .bc-foot{margin-top:auto; display:flex; justify-content:space-between; gap:8px; padding-top:9px; border-top:1px solid var(--line); font-size:12px; color:var(--muted)}
 .bc-foot span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 @media(max-width:760px){.bc-card{flex-basis:72%; aspect-ratio:auto; min-height:230px}}
 @media(prefers-reduced-motion:reduce){.bc-card{transition:none}.bc-card:hover{transform:none}}
-.bc-tests{gap:3px !important; flex-wrap:nowrap !important}.bc-tests li{font-size:11px; padding:3px 6px 3px 5px; gap:3px; white-space:nowrap}
+.bc-tests{margin:0 !important; gap:3px !important; flex-wrap:nowrap !important}.bc-tests li{font-size:11px; padding:3px 6px 3px 5px; gap:3px; white-space:nowrap}
 /* Best picks cards scroll down, not sideways: a wrapping grid per group */
 .bc-strip{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; overflow:visible; scroll-snap-type:none; padding:2px 0 6px; margin:0}
 .bc-card{flex:none; aspect-ratio:auto; min-height:224px}
@@ -3070,7 +3012,7 @@ button.pe-col{cursor:pointer}
 .bc-toggle{width:100%; justify-content:flex-start; background:none !important; padding:10px 2px; font-size:16px; border-radius:10px}
 .bc-toggle .bc-gl{font-weight:800}
 .bc-toggle .bc-chev{margin-left:auto; width:30px; height:30px; padding:7px; box-sizing:border-box; border-radius:50%; background:rgba(255,255,255,.8); box-shadow:0 1px 2px rgba(15,32,64,.08)}
-.bc-gn{background:#fff; box-shadow:0 1px 2px rgba(15,32,64,.08)}
+.bc-gn{font-size:12px; font-weight:700; min-width:22px; height:20px; padding:0 6px; border-radius:99px; display:inline-grid; place-items:center; background:#fff; box-shadow:0 1px 2px rgba(15,32,64,.08)}
 .bc-grp.all .bc-toggle{color:#13663A}.bc-grp.two .bc-toggle{color:#1E3A6E}.bc-grp.one .bc-toggle{color:#46536A}
 .bc-grp.shut .bc-head{margin-bottom:0}
 @media(max-width:760px){.bc-grp{padding:4px 10px 12px; border-radius:16px}.bc-toggle{font-size:15px}}
@@ -3084,8 +3026,7 @@ button.pe-col{cursor:pointer}
 @media(max-width:760px){.bc-grp{padding:0 10px 12px}.bc-head{margin:0 -10px 12px; padding:2px 10px}}
 /* card text: labelled stats, two balanced columns */
 .bc-card{gap:12px; padding:16px}
-.bc-nums{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
-.bc-stat{display:flex; flex-direction:column; gap:2px; min-width:0}
+
 .bc-stat-r{text-align:right; align-items:flex-end}
 .bc-lab{font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.01em}
 .bc-upv{font-size:30px; line-height:1.05}
@@ -3097,7 +3038,7 @@ button.pe-col{cursor:pointer}
 .bc-foot dt{font-size:11px; font-weight:600; color:var(--muted)}
 .bc-foot dd{margin:0; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bc-foot .bc-stat-r{align-items:flex-end}
-.bc-nums{align-items:start}.bc-stat{display:grid; grid-template-rows:auto 36px auto; gap:2px}.bc-stat > *{align-self:end}.bc-stat-r{justify-items:end}.bc-stat .bc-lab{align-self:start}
+.bc-nums{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); align-items:start}.bc-stat{flex-direction:column; min-width:0; display:grid; grid-template-rows:auto 36px auto; gap:2px}.bc-stat > *{align-self:end}.bc-stat-r{justify-items:end}.bc-stat .bc-lab{align-self:start}
 /* What's new as cards: one per stock, grouped Today / This week / Earlier */
 .bc-grp.nw{background:#F4F7FC; border-color:#D6E0F0}
 .bc-grp.nw .bc-head{background:#E6EDF8; border-bottom-color:#D6E0F0}
@@ -3146,7 +3087,7 @@ button.pe-col{cursor:pointer}
 .nb-ico.price-up{background:#178A4C !important}
 .nb-ico.price-dn{background:#C2413B !important}
 .nb-row.read .nb-ico{opacity:.75}
-.nb-tl{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.35; color:var(--muted); margin-top:3px}
+
 /* What's new filter chips */
 .nf-bar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
 .nf-chip{all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:0 14px; border-radius:99px;
@@ -3157,7 +3098,7 @@ button.pe-col{cursor:pointer}
 .nf-n{font-size:12px; font-weight:700; opacity:.7; font-variant-numeric:tabular-nums}
 @media(max-width:760px){.nf-bar{flex-wrap:nowrap; overflow-x:auto; margin:0 -16px 14px; padding:0 16px 2px; scrollbar-width:none}.nf-chip{flex:none}}
 /* full company name on cards: up to two lines, the rest on hover */
-.bc-id span{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3}
+.bc-id span{font-size:12px; color:var(--muted); text-overflow:ellipsis; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3}
 /* "Add to home screen" card (5th visit) and the share sheet's line */
 .a2-card{position:fixed; z-index:350; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom,0px)); width:min(460px, calc(100vw - 24px));
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ico txt x" "acts acts acts"; gap:12px 12px; align-items:center;
@@ -3182,13 +3123,13 @@ button.pe-col{cursor:pointer}
 .nb-ico svg{width:20px; height:20px}
 .nb-row.read .nb-ico{opacity:1}
 @media(min-width:761px){.nb-pop{width:400px}}
-.nb-tl{-webkit-line-clamp:3}
+.nb-tl{display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.35; color:var(--muted); margin-top:3px; -webkit-line-clamp:3}
 .a2-card{left:12px; right:12px; transform:none; width:auto; max-width:460px; margin:0 auto}
 @media(max-width:430px){.mkm-pxgrp{order:1}}
 @media(max-width:430px){.mkm-head > *{order:2}.mkm-head > .mkm-pxgrp{order:1}}
 
 /* stock window: ticker with company · sector under it; the head opens with the summary + Show more */
-.mkm-tbid{display:flex; flex-direction:column; min-width:0; gap:1px}
+
 .mkm-tbco{font-size:12.5px; color:var(--t-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:42ch}
 
 @media(max-width:430px){.mkm-tbco{max-width:24ch; font-size:12px}}
@@ -3212,7 +3153,7 @@ button.pe-col{cursor:pointer}
   .nf-bar{gap:6px}
 }
 .nf-chip{position:relative}
-.mkm-modal:not(.mkm-modal-fc) .mkm-titlebar{flex-wrap:wrap; row-gap:0}.mkm-tbid{display:contents}.mkm-tbco{order:99; flex-basis:100%; max-width:none; margin-top:-2px}
+.mkm-modal:not(.mkm-modal-fc) .mkm-titlebar{flex-wrap:wrap; row-gap:0}.mkm-tbid{flex-direction:column; min-width:0; gap:1px; display:contents}.mkm-tbco{order:99; flex-basis:100%; max-width:none; margin-top:-2px}
 @media(max-width:760px){.nf-bar{flex-wrap:wrap; overflow:visible}}
 /* the old head summary lines stay hidden */
 
