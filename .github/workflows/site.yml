@@ -98,6 +98,7 @@ jobs:
       - name: Snapshot previous data (for the data-loss gate)
         if: github.event_name != 'push'
         run: |
+          node ci/rename-tickers.mjs # before the copies, so a renamed ticker is not a "vanished" one
           cp src/data/stocks.json "$RUNNER_TEMP/prev-stocks.json"
           cp src/data/seen.json "$RUNNER_TEMP/prev-seen.json"
           cp -r public/forecasts "$RUNNER_TEMP/prev-forecasts"

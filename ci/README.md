@@ -30,6 +30,7 @@ uses whatever is on `main`.
   and sector come from the analysis call now (the forecast call carries ratings only). That call has no
   best-analyst block, so enrich no longer fills a blank best-basis `pt`/`up`/`con`/`b`/`h`/`s` (D1). A renamed ticker
   (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
+  A symbol change upstream does not redirect goes in `CHANGES` in `ci/rename-tickers.mjs`.
   **The function ids in SRC_MAP change when upstream redeploys** — every ticker then fails and the health
   gate trips; refresh the two ids from the site's JS bundle (`handler(x("<64-hex id>"))` in the
   forecast / AI-outlook route chunks). The Upside / Risks points come from the analysis call's
