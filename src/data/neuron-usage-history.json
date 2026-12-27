@@ -1,65 +1,5 @@
 [
   {
-    "ts": "2026-10-20T19:32:02.064Z",
-    "date": "2026-10-20",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 60,
-      "descriptor": 0,
-      "image": 0
-    },
-    "measuredNeurons": 2490.57,
-    "estimatedNeurons": 0,
-    "totalNeurons": 2490.57,
-    "publishedCount": 0,
-    "stageMs": {
-      "writer": 27909,
-      "descriptor": 0,
-      "image": 0,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 60,
-      "used": 0,
-      "outscored": 0,
-      "rejected": 60
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 55,
-      "fabricated number": 5
-    },
-    "hookOutcomes": {
-      "surprise": {
-        "attempted": 2,
-        "published": 0
-      },
-      "contrarian": {
-        "attempted": 2,
-        "published": 0
-      },
-      "newcomer": {
-        "attempted": 2,
-        "published": 0
-      },
-      "list": {
-        "attempted": 1,
-        "published": 0
-      },
-      "record": {
-        "attempted": 2,
-        "published": 0
-      },
-      "steady": {
-        "attempted": 2,
-        "published": 0
-      },
-      "movement": {
-        "attempted": 1,
-        "published": 0
-      }
-    }
-  },
-  {
     "ts": "2026-10-20T23:09:34.253Z",
     "date": "2026-10-20",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9436,6 +9376,62 @@
     "rejectionReasons": {
       "duplicate of a recent post": 46,
       "fabricated number": 4
+    },
+    "hookOutcomes": {
+      "record": {
+        "attempted": 1,
+        "published": 0
+      },
+      "steady": {
+        "attempted": 2,
+        "published": 0
+      },
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "surprise": {
+        "attempted": 2,
+        "published": 0
+      },
+      "contrarian": {
+        "attempted": 2,
+        "published": 0
+      },
+      "newcomer": {
+        "attempted": 2,
+        "published": 0
+      }
+    }
+  },
+  {
+    "ts": "2026-12-27T20:11:07.373Z",
+    "date": "2026-12-27",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 50,
+      "descriptor": 0,
+      "image": 0
+    },
+    "measuredNeurons": 2058.6,
+    "estimatedNeurons": 0,
+    "totalNeurons": 2058.6,
+    "publishedCount": 0,
+    "stageMs": {
+      "writer": 22335,
+      "descriptor": 0,
+      "image": 0,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 50,
+      "used": 0,
+      "outscored": 0,
+      "rejected": 50
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 48,
+      "fabricated number": 2
     },
     "hookOutcomes": {
       "record": {
