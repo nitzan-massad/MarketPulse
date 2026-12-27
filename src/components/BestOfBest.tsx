@@ -72,28 +72,18 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
   const cardOf = (r: Stock) => {
     const tests = testsOf(r);
     return (
-      // a div (not button) so the thumb buttons can nest inside; still fully clickable
-      <div
-        key={r.t}
-        role="button"
-        tabIndex={0}
-        className="bc-card"
-        {...warmChart(r.t)}
-        onClick={() => onOpen(r, navList)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onOpen(r, navList);
-          }
-        }}
-        aria-label={`Open ${r.t}, ${r.n}`}
-      >
+      // The ticker is the card's one button, stretched over the whole card (.bc-open::after), so a
+      // tap anywhere opens it; the thumbs sit above that layer as buttons of their own. No button
+      // inside a button, so a screen reader reads the card's content as text.
+      <div key={r.t} className="bc-card" {...warmChart(r.t)}>
         <div className="bc-top">
           <div className="bc-id">
-            <b>{r.t}</b>
+            <button type="button" className="bc-open" onClick={() => onOpen(r, navList)} aria-label={`Open ${r.t}, ${r.n}`}>
+              <b>{r.t}</b>
+            </button>
             <span title={r.n || undefined}>{r.n}</span>
           </div>
-          <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <div className="bc-marks">
             <ThumbMark split ticker={r.t} mark={marks[r.t]} onMark={(v) => onMark(r.t, v)} />
           </div>
         </div>

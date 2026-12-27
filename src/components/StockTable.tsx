@@ -1,5 +1,5 @@
 import ScrollHint from "./ScrollHint";
-import { useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import TapSwitch from "./TapSwitch";
 import { COLS, consClass, consLabel, fmtMc, fmtPx, isNew, secLabel } from "../lib";
 import type { Stock } from "../types";
@@ -136,6 +136,13 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     window.addEventListener("pointerup", up);
   }
 
+  // the host passes fresh arrows each render; rows get stable wrappers so their memo holds
+  const handlers = useRef({ onOpen, onToggleTrack, onMark });
+  handlers.current = { onOpen, onToggleTrack, onMark };
+  const openRow = useCallback((st: Stock) => handlers.current.onOpen(st), []);
+  const toggleRow = useCallback((t: string) => handlers.current.onToggleTrack(t), []);
+  const markRow = useCallback((t: string, v: Mark) => handlers.current.onMark(t, v), []);
+
   // Every row renders at once (no "Load more" paging).
   const shown = rows;
 
@@ -186,95 +193,22 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
               </td>
             </tr>
           ) : (
-            shown.map((s, i) => {
-              const isHl = hl === sort;
-              return (
-                <tr
-                  key={s.t}
-                  ref={observe?.(s.t)}
-                  className={`row-open ${isHl ? "hl" : ""}`}
-                  style={{ animationDelay: `${Math.min(i, 40) * 14}ms` }}
-                  {...warmChart(s.t)}
-                  onClick={() => onOpen(s)}
-                >
-                  <td className="tk">
-                    <div className="tk-inner">
-                      <div className="tk-main">
-                        <span className="tk-top">
-                          <button
-                            className={`wl-star ${watchlist.includes(s.t) ? "on" : ""}`}
-                            type="button"
-                            title={watchlist.includes(s.t) ? "Remove from watchlist" : "Add to watchlist"}
-                            aria-label={watchlist.includes(s.t) ? `Remove ${s.t} from watchlist` : `Add ${s.t} to watchlist`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onToggleTrack(s.t);
-                            }}
-                          >
-                            {watchlist.includes(s.t) ? "★" : "☆"}
-                            <TapSwitch />
-                          </button>
-                          <button
-                            className={`sym ${marks[s.t]?.v === "up" ? "mk-up" : marks[s.t]?.v === "down" ? "mk-down" : ""}`}
-                            type="button"
-                          >
-                            {s.t}
-                            <span className="sym-go" aria-hidden="true">›</span>
-                          </button>
-                          {isNew(s.t) && (
-                            <span className="newtag" title="Recently added to the lists">NEW</span>
-                          )}
-                        </span>
-                        <div className="co" title={s.n || undefined}>{s.n || ""}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="num" data-label="Price">
-                    <LivePx t={s.t} px={s.px} />
-                  </td>
-                  <td data-label="Day %">
-                    {(() => {
-                      const chg = live[s.t] ?? s.chg;
-                      const isLive = ticking && live[s.t] != null;
-                      if (chg == null) return <span className="dash">—</span>;
-                      return (
-                        <span
-                          className={`chg ${chg > 0 ? "up" : chg < 0 ? "dn" : "flat"}${isLive ? " is-live" : ""}`}
-                        >
-                          <span aria-hidden="true">{chg > 0 ? "▲ " : chg < 0 ? "▼ " : ""}</span>
-                          <span className="sr-only">{chg < 0 ? "−" : chg > 0 ? "+" : ""}</span>
-                          {Math.abs(chg).toFixed(2)}%
-                        </span>
-                      );
-                    })()}
-                  </td>
-                  <td className="con-cell" data-label="Consensus">
-                    <ConsPill con={s.con} />
-                    <MiniSplit b={s.b} h={s.h} s={s.s} />
-                  </td>
-                  <td className="pt" data-label="Predicted Price">
-                    {s.pt == null ? <span className="dash">—</span> : fmtPx(s.pt)}
-                  </td>
-                  <td data-label="Upside">
-                    <UpBar up={s.up} />
-                  </td>
-                  <td data-label="Pulse Score">
-                    <Chip v={s.ss} />
-                  </td>
-                  <td data-label="AI Score">
-                    <AiScore ai={s.ai} air={s.air} />
-                  </td>
-                  <td className="sec" data-label="Sector">{secLabel(s.sec) || "—"}</td>
-                  <td className="num" data-label="Market Cap">{fmtMc(s.mc)}</td>
-                  <td className="mk">
-                    <ThumbMark split ticker={s.t} mark={marks[s.t]} onMark={(v) => onMark(s.t, v)} />
-                  </td>
-                  <td className="go" aria-hidden="true" title="Details">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
-                  </td>
-                </tr>
-              );
-            })
+            shown.map((s, i) => (
+              <Row
+                key={s.t}
+                s={s}
+                i={i}
+                isHl={hl === sort}
+                rowRef={observe?.(s.t)}
+                starred={watchlist.includes(s.t)}
+                mark={marks[s.t]}
+                liveChg={live[s.t]}
+                ticking={ticking}
+                onOpen={openRow}
+                onToggleTrack={toggleRow}
+                onMark={markRow}
+              />
+            ))
           )}
         </tbody>
       </table>
@@ -283,3 +217,109 @@ export default function StockTable({ rows, sort, dir, hl, onSort, live = {}, tic
     </div>
   );
 }
+
+interface RowProps {
+  s: Stock;
+  i: number;
+  isHl: boolean;
+  rowRef?: (el: HTMLElement | null) => void;
+  starred: boolean;
+  mark: MarkEntry | undefined;
+  liveChg: number | undefined;
+  ticking: boolean;
+  onOpen: (s: Stock) => void;
+  onToggleTrack: (t: string) => void;
+  onMark: (t: string, v: Mark) => void;
+}
+
+// One row, memoized: a live-price tick or a 👍 on one stock re-renders that row, not all ~600.
+// Every prop is a plain value or a stable callback (the table wraps its handlers), so the
+// default shallow compare is exact. LivePx subscribes to its own ticker's price.
+// ponytail: still ~600 rows in the DOM; virtualizing is the next step if phones stay slow.
+const Row = memo(function Row({ s, i, isHl, rowRef, starred, mark, liveChg, ticking, onOpen, onToggleTrack, onMark }: RowProps) {
+  return (
+    <tr
+      ref={rowRef}
+      className={`row-open ${isHl ? "hl" : ""}`}
+      style={{ animationDelay: `${Math.min(i, 40) * 14}ms` }}
+      {...warmChart(s.t)}
+      onClick={() => onOpen(s)}
+    >
+      <td className="tk">
+        <div className="tk-inner">
+          <div className="tk-main">
+            <span className="tk-top">
+              <button
+                className={`wl-star ${starred ? "on" : ""}`}
+                type="button"
+                title={starred ? "Remove from watchlist" : "Add to watchlist"}
+                aria-label={starred ? `Remove ${s.t} from watchlist` : `Add ${s.t} to watchlist`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleTrack(s.t);
+                }}
+              >
+                {starred ? "★" : "☆"}
+                <TapSwitch />
+              </button>
+              <button
+                className={`sym ${mark?.v === "up" ? "mk-up" : mark?.v === "down" ? "mk-down" : ""}`}
+                type="button"
+              >
+                {s.t}
+                <span className="sym-go" aria-hidden="true">›</span>
+              </button>
+              {isNew(s.t) && (
+                <span className="newtag" title="Recently added to the lists">NEW</span>
+              )}
+            </span>
+            <div className="co" title={s.n || undefined}>{s.n || ""}</div>
+          </div>
+        </div>
+      </td>
+      <td className="num" data-label="Price">
+        <LivePx t={s.t} px={s.px} />
+      </td>
+      <td data-label="Day %">
+        {(() => {
+          const chg = liveChg ?? s.chg;
+          const isLive = ticking && liveChg != null;
+          if (chg == null) return <span className="dash">—</span>;
+          return (
+            <span
+              className={`chg ${chg > 0 ? "up" : chg < 0 ? "dn" : "flat"}${isLive ? " is-live" : ""}`}
+            >
+              <span aria-hidden="true">{chg > 0 ? "▲ " : chg < 0 ? "▼ " : ""}</span>
+              <span className="sr-only">{chg < 0 ? "−" : chg > 0 ? "+" : ""}</span>
+              {Math.abs(chg).toFixed(2)}%
+            </span>
+          );
+        })()}
+      </td>
+      <td className="con-cell" data-label="Consensus">
+        <ConsPill con={s.con} />
+        <MiniSplit b={s.b} h={s.h} s={s.s} />
+      </td>
+      <td className="pt" data-label="Predicted Price">
+        {s.pt == null ? <span className="dash">—</span> : fmtPx(s.pt)}
+      </td>
+      <td data-label="Upside">
+        <UpBar up={s.up} />
+      </td>
+      <td data-label="Pulse Score">
+        <Chip v={s.ss} />
+      </td>
+      <td data-label="AI Score">
+        <AiScore ai={s.ai} air={s.air} />
+      </td>
+      <td className="sec" data-label="Sector">{secLabel(s.sec) || "—"}</td>
+      <td className="num" data-label="Market Cap">{fmtMc(s.mc)}</td>
+      <td className="mk">
+        <ThumbMark split ticker={s.t} mark={mark} onMark={(v) => onMark(s.t, v)} />
+      </td>
+      <td className="go" aria-hidden="true" title="Details">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </td>
+    </tr>
+  );
+});

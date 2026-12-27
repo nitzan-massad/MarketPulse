@@ -15,6 +15,22 @@ export interface TourStep {
 
 export const TOUR_KEY = "mp_tour_v1";
 
+/** Keys the app has written since well before the tour shipped (2026-12-21). One of them at boot
+ *  means this browser has been here before: an existing user, who never gets the first-visit tour. */
+const RETURNING_KEYS = ["mp_filters", "mp_watchlist", "mp_colw", "mp_recent", "mp_auth_user", "mp_review_seen",
+  "mp_notifs", "mp_notifs_cache", "mp_watch_meta", "mp_marks"];
+export function isReturningVisitor(keys: string[]): boolean {
+  return keys.some((k) => RETURNING_KEYS.includes(k));
+}
+/** Read once, as the first module main.tsx loads, before anything this visit writes a key. */
+export const RETURNING_AT_BOOT: boolean = (() => {
+  try {
+    return typeof localStorage !== "undefined" && isReturningVisitor(Object.keys(localStorage));
+  } catch {
+    return false;
+  }
+})();
+
 export const TOUR_STEPS: TourStep[] = [
   { id: "hello", sel: [], title: "Welcome to Market Pulse", body: "US stocks ranked by analysts, our Pulse Score and AI. Quick tour?" },
   { id: "menu", sel: ['.sp-burger', '.sp-nav'], title: "Menu", body: "Stocks, Best picks, New stocks and your Watchlist." },
