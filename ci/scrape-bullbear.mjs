@@ -5,7 +5,7 @@
 // Strictly additive + per-ticker failure-tolerant: a bad ticker is skipped, never fatal.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { nearEarningsNow } from "./scrape-earnings.mjs";
-import { parseBullBearPayload } from "./bullbear-payload.mjs";
+import { parseBullBearPayload, sourceLooksDead } from "./bullbear-payload.mjs";
 import { makeBreaker, health } from "./src-fetch.mjs";
 import { getPayload } from "./upstream.mjs";
 
@@ -76,10 +76,10 @@ for (const t of targets) {
   }
 }
 console.log(`done: ${ok} written, ${empty} empty, ${fail} failed, ${skipped} skipped (breaker open)`);
-// Tripwire: a big run that wrote NOTHING means the source moved again (the old stock-analysis
+// Tripwire (sourceLooksDead): a run that wrote NOTHING for 10+ tickers that recently had a thesis means the source moved again (the old stock-analysis
 // payload died exactly this way, silently, as "N empty"). Warn loudly; the step is continue-on-error so it never blocks
 // the deploy. Off for ONLY runs: track-requests.yml fails the lite run on any non-zero exit.
-if (!ONLY && ok === 0 && targets.length >= 10) {
+if (!ONLY && sourceLooksDead(targets, ages, ok)) {
   console.log(`::warning::bullbear: 0 of ${targets.length} written — upstream payload or source likely changed (see ci/bullbear-payload.mjs)`);
   process.exitCode = 1;
 }

@@ -18,6 +18,15 @@ export function extractJson(s) {
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&"));
 }
 
+// Tripwire: did a run that wrote nothing hit a dead source? Counts only tickers that had a thesis within
+// 14 days of the NEWEST file. Never-covered and long-gone tickers are retried every run and say nothing
+// about the source. Measured from the newest file, not today, so it stays red while the source is down.
+export function sourceLooksDead(targets, ages, ok) {
+  const newest = Math.max(0, ...ages.values());
+  const expected = targets.filter((t) => ages.get(t) > 0 && newest - ages.get(t) <= 14 * 864e5);
+  return ok === 0 && expected.length >= 10;
+}
+
 export function parseBullBearPayload(json, ticker) {
   const list = json?.models?.stocks_extra;
   if (!Array.isArray(list)) throw new Error("no stocks_extra in payload");
