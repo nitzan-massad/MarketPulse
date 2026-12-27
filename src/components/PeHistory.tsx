@@ -235,7 +235,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
             </dl>
             <p className="pe-note">{all && !enough
               ? "Under half a year with a P/E: too little to say low, medium or high."
-              : "Typical: half the weeks were above it, half below. Low, medium, high: vs. its own past 5 years. Low isn’t always a bargain."}</p>
+              : <><b>Typical</b> is {name}’s normal P/E over the past 5 years. <b>Low / Medium / High</b> compare {name} with its own past, not with other stocks.</>}</p>
           </div>
         </div>
         {share.burst && <ShareBurst id={share.burst} onDone={share.onBurstDone} />}

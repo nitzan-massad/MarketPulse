@@ -2815,7 +2815,7 @@ button.pe-col{cursor:pointer}
 .pe-facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0 12px; padding:14px 0; border:solid var(--t-line); border-width:1px 0}
 .pe-facts dt{font-size:13.5px; color:var(--t-faint); white-space:nowrap} .pe-facts dd{margin:3px 0 0; font-size:19px; font-weight:800; color:var(--t-ink)}
 .pe-facts dt i{display:inline-block; width:20px; margin-right:6px; border-top:2.5px dashed; vertical-align:4px}
-.pe-note{margin:0; font-size:13px; line-height:1.45; color:var(--t-faint)}
+.pe-note{margin:0; font-size:13px; line-height:1.45; color:var(--t-faint)} .pe-note b{font-weight:700; color:var(--t-muted)}
 .pe-lab em{font-style:normal} .pe-lab q{display:none; quotes:none}
 @media(max-width:640px){
   .pe-lab em{display:none} .pe-lab q{display:inline} .pe-track b{font-size:13px}
