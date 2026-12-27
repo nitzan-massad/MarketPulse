@@ -42,8 +42,10 @@ export const BANDS: [number, Band][] = [
   [100, { key: "eg", label: "Extreme Greed", short: "EXT GREED" }],
 ];
 
+/** Band of the number as shown (rounded), so "45" never reads "Neutral". */
 export function bandOf(score: number): Band {
-  for (const [to, band] of BANDS) if (score <= to) return band;
+  const s = Math.round(score);
+  for (const [to, band] of BANDS) if (s <= to) return band;
   return BANDS[BANDS.length - 1][1];
 }
 
@@ -150,10 +152,15 @@ export function shortDate(iso: string): string {
  * What a screen reader hears instead of the dial. The SVG itself is aria-hidden, so this
  * is the only description of the reading — it carries the number, the band and the move.
  */
+/** Whole-point move over the last 7 days of history, the figure the popup shows. */
+export function weekChange(fg: FearGreed): number {
+  const wk = sliceDays(fg.history, 7);
+  return wk.length > 1 ? Math.round(fg.score) - Math.round(wk[0].v) : 0;
+}
+
 export function ariaSummary(fg: FearGreed): string {
-  const t = trend(fg.score, fg.previous.week);
-  const move =
-    t.dir === "flat" ? "unchanged from a week ago" : `${t.delta} ${t.dir} from a week ago`;
+  const d = weekChange(fg);
+  const move = d === 0 ? "unchanged from a week ago" : `${Math.abs(d)} ${d > 0 ? "up" : "down"} from a week ago`;
   return `Fear and Greed Index ${Math.round(fg.score)} of 100, ${bandOf(fg.score).label}, ${move}. Show breakdown`;
 }
 

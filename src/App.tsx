@@ -64,7 +64,7 @@ const loadSignIn = () => import("./components/SignInModal");
 import LikeToast from "./components/LikeToast";
 import Tour from "./components/Tour";
 import InstallPrompt from "./components/InstallPrompt";
-import { adoptAnonTour, shouldShowTour, TOUR_KEY } from "./tour";
+import { adoptAnonTour, RETURNING_AT_BOOT, shouldShowTour, TOUR_KEY } from "./tour";
 import { hasFlag } from "./accountFlags";
 const StockModal = lazy(loadModal);
 const PostFeed = lazy(() => loadFeed().then((m) => ({ default: m.PostFeed })));
@@ -539,6 +539,8 @@ export default function App() {
   // Not gated on auth: it never resolves when the auth SDK is blocked, and the tour doesn't
   // depend on who is signed in (a bell that isn't drawn yet is simply skipped).
   const overlayOpen = !!openStock || !!panel || signInOpen;
+  const hasHistory = useRef(false);
+  hasHistory.current = watchlist.length > 0 || Object.keys(marks).length > 0;
   // Signed in, the local cache of the flag is per account: on a shared browser one account's
   // "seen" must not hide (or mark) the tour for the next one.
   const tourLocalKey = user ? `${TOUR_KEY}:${user.uid}` : TOUR_KEY;
@@ -565,11 +567,34 @@ export default function App() {
     } catch {
       /* storage blocked: treat as seen rather than show it on every visit */
     }
+    // an existing user (this browser was here before the tour existed): mark it seen, never show
+    if (seen == null && RETURNING_AT_BOOT) {
+      try { localStorage.setItem(tourLocalKey, "returning"); } catch { /* ignore */ }
+      return;
+    }
     if (!shouldShowTour(seen, nav, { cameFromLink: cameFromLink.current, overlayOpen })) return;
-    const id = setTimeout(() => {
+    // Wait for a quiet, drawn page: the phone menu and the notifications panel keep their open
+    // state to themselves, so they are read off the DOM; and the tour picks its steps from what
+    // is on screen, so the table's first rows must be there. Gives up after ~12s of waiting.
+    let id: ReturnType<typeof setTimeout>;
+    let tries = 0;
+    const attempt = () => {
+      const busy = !!document.querySelector(".sp.open, .nb-scrim");
+      const drawn = !!document.querySelector("#body tr");
+      if ((busy || !drawn) && ++tries < 20) {
+        id = setTimeout(attempt, 600);
+        return;
+      }
+      if (busy) return;
+      // signed in on a new browser, but the account already has a watchlist or 👍/👎: not new
+      if (hasHistory.current) {
+        try { localStorage.setItem(tourLocalKey, "returning"); } catch { /* ignore */ }
+        return;
+      }
       tourAuto.current = true;
       setTourOpen(true);
-    }, 1200);
+    };
+    id = setTimeout(attempt, 1200);
     return () => clearTimeout(id);
   }, [STOCKS.length, nav, overlayOpen, tourSeenRemote, tourLocalKey]);
 
@@ -643,6 +668,7 @@ export default function App() {
         nav={nav}
         onNav={handleNav}
         closeKey={openStock?.t ?? ""}
+        modalUp={signInOpen}
         onTour={() => {
           if (nav !== "table") handleNav("table");
           if (tourTimer.current) clearTimeout(tourTimer.current);

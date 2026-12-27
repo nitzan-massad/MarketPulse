@@ -8,7 +8,7 @@ import CloseButton from "./CloseButton";
 import ShareButton, { ShareFail } from "./ShareButton";
 import Info from "./Info";
 import { TIPS } from "../lib";
-import { ariaSummary, BANDS, bandOf, needlePoint, RANGES, shortDate, sliceDays, type FearGreed } from "../feargreed";
+import { ariaSummary, BANDS, bandOf, needlePoint, RANGES, shortDate, sliceDays, weekChange, type FearGreed } from "../feargreed";
 
 const fg = data as FearGreed;
 
@@ -104,21 +104,28 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
   // children of its own, so it takes tabIndex=-1 to have somewhere to fire from).
   useEffect(() => {
     if (!open) return;
+    // whatever opened it (the sidebar dial, or the phone top-bar chip) gets focus back on close
+    const opener = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onDoc = (e: MouseEvent) => {
+      const t = e.target as Element;
+      // the share sheet is portaled outside the panel: a press in it must not close the popup
+      if (t.closest?.(".mp-ssheet-bg")) return;
       // the popup is centered over a scrim now: a press outside the panel closes it
-      if (panelRef.current && !panelRef.current.contains(e.target as Node) && !btnRef.current?.contains(e.target as Node)) onOpenChange(false);
+      if (panelRef.current && !panelRef.current.contains(t) && !btnRef.current?.contains(t)) onOpenChange(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       onOpenChange(false);
-      btnRef.current?.focus();
     };
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
+      // skip an opener that is hidden now (the phone's closed drawer)
+      const back = opener?.isConnected && opener.getClientRects().length ? opener : null;
+      back?.focus({ preventScroll: true });
     };
   }, [open, onOpenChange]);
 
@@ -186,10 +193,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
             <ShareButton what="the Fear &amp; Greed index" onShare={share.onShare} url={share.url} sheetTitle="Send the market mood" text="Fear & Greed index on Market Pulse" />
             <CloseButton
               what="the Fear &amp; Greed index"
-              onClose={() => {
-                onOpenChange(false);
-                btnRef.current?.focus();
-              }}
+              onClose={() => onOpenChange(false)}
             />
           </div>
           {share.copyFailed && <ShareFail url={share.url} />}
@@ -206,8 +210,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
                 <div className={`fg-sumb ${band.key}`}>{band.label.charAt(0) + band.label.slice(1).toLowerCase()}</div>
                 <div className="fg-sumc">
                   {(() => {
-                    const wk = sliceDays(fg.history, 7);
-                    const d = wk.length > 1 ? Math.round(fg.score) - Math.round(wk[0].v) : 0;
+                    const d = weekChange(fg);
                     return d === 0 ? "No change this week" : `${d < 0 ? "▼" : "▲"} ${Math.abs(d)} this week`;
                   })()} · 0–100 scale
                 </div>
@@ -316,7 +319,7 @@ export default function FearGreedGauge({ open, onOpenChange }: Props) {
  *  what it means in a line; click opens the full panel. */
 export function MoodChip({ onOpen }: { onOpen: () => void }) {
   const band = bandOf(fg.score);
-  const mean = fg.score < 45 ? "Investors are nervous and selling." : fg.score > 55 ? "Investors are eager and buying." : "Investors are calm.";
+  const mean = band.key === "ef" || band.key === "fe" ? "Investors are nervous and selling." : band.key === "nu" ? "Investors are calm." : "Investors are eager and buying.";
   return (
     <button type="button" className={`mood-chip ${band.key}`} onClick={onOpen}
             aria-label={`Market mood ${Math.round(fg.score)}, ${band.label}. Show details`}>

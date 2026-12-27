@@ -1,3 +1,5 @@
+// first: tour.ts records whether this browser was here before, ahead of any key this visit writes
+import "./tour";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

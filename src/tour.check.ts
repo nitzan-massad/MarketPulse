@@ -2,7 +2,7 @@
 // Run:
 //   npx tsc src/tour.ts src/tour.check.ts --outDir /tmp/tour --module commonjs --target es2020 \
 //     --lib es2020,dom --skipLibCheck && node /tmp/tour/tour.check.js
-import { adoptAnonTour, placeCard, shouldShowTour, TOUR_STEPS } from "./tour";
+import { isReturningVisitor, adoptAnonTour, placeCard, shouldShowTour, TOUR_STEPS } from "./tour";
 
 let failed = 0;
 function eq(label: string, got: unknown, want: unknown): void {
@@ -40,7 +40,14 @@ eq("other section: hide", shouldShowTour(null, "best", calm), false);
 eq("signed-in bell text doesn't ask to sign in", /sign in/i.test(TOUR_STEPS.find((s) => s.id === "bell")!.bodyIn ?? "sign in"), false);
 // copy stays short (owner asked for short, clear text)
 eq("every body under 70 chars", TOUR_STEPS.every((s) => s.body.length <= 70), true);
-eq("no 'usual' wording", TOUR_STEPS.some((s) => /usual/i.test(s.title + s.body)), false);
+eq("every signed-in body under 70 chars", TOUR_STEPS.every((s) => (s.bodyIn ?? "").length <= 70), true);
+eq("no 'usual' wording", TOUR_STEPS.some((s) => /usual/i.test(s.title + s.body + (s.bodyIn ?? ""))), false);
+
+// existing users: any key the app wrote before the tour shipped
+eq("brand-new browser: not returning", isReturningVisitor([]), false);
+eq("only this visit's flags: not returning", isReturningVisitor(["mp:ff", "mp_visits", "mp_tour_v1"]), false);
+eq("had filters saved: returning", isReturningVisitor(["mp_filters"]), true);
+eq("was signed in here: returning", isReturningVisitor(["mp_auth_user", "mp:ff"]), true);
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("tour.check: all passed");

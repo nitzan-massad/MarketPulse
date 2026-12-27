@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import TapSwitch from "./TapSwitch";
 import { createPortal } from "react-dom";
 import type { Mark, MarkEntry } from "../watchlist";
@@ -142,6 +142,14 @@ export default function ThumbMark({ mark, onMark, both, compact, ticker, split }
   const trig = useRef<HTMLButtonElement>(null);
   const [pop, setPop] = useState<{ left: number; top: number } | null>(null);
   const [tip, setTip] = useState<{ which: Mark; x: number; y: number; below: boolean } | null>(null);
+  const tipId = useId();
+  // the tip is pinned to where the button was: a scroll would leave it floating, so close it
+  useEffect(() => {
+    if (!tip) return;
+    const off = () => setTip(null);
+    window.addEventListener("scroll", off, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", off, { capture: true });
+  }, [tip]);
   useEffect(() => {
     if (!pop) return;
     const close = (e: Event) => {
@@ -232,7 +240,7 @@ export default function ThumbMark({ mark, onMark, both, compact, ticker, split }
         className={`tmk-sb ${which} ${v === which ? "on" : ""}`}
         aria-label={`${which === "up" ? "Like" : "Dislike"} ${ticker ?? "this stock"}`}
         aria-pressed={v === which}
-        aria-describedby={tip?.which === which ? "tmk-tip" : undefined}
+        aria-describedby={tip?.which === which ? tipId : undefined}
         onClick={(e) => { setTip(null); press(which, e); }}
         onMouseEnter={(e) => showTip(which, e.currentTarget)}
         onMouseLeave={() => setTip(null)}
@@ -249,7 +257,7 @@ export default function ThumbMark({ mark, onMark, both, compact, ticker, split }
         {btn("down", DOWN)}
         {tip &&
           createPortal(
-            <div id="tmk-tip" role="tooltip" className={`tmk-tip${tip.below ? " below" : ""}`} style={{ left: tip.x, top: tip.y }}>
+            <div id={tipId} role="tooltip" className={`tmk-tip${tip.below ? " below" : ""}`} style={{ left: tip.x, top: tip.y }}>
               {tipText(tip.which)}
             </div>,
             document.body,

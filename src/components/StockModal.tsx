@@ -1242,7 +1242,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   // covered cards pass no user, so they attach no RTDB listener
   const trackReq = useTrackRequest(stock.t, covered ? null : user);
   // the floating partial-data bar (offer, then loading); while the card is still loading we show nothing
-  const pbar = !covered && !loadingUncovered && !noData && (trackReq === "none" || trackReq === "pending");
+  // "none" draws a bar only once there is a button for it (onRequestTrack lands after sign-in
+  // syncs); before that the reserved space was an empty gap
+  const pbar = !covered && !loadingUncovered && !noData && (trackReq === "pending" || (trackReq === "none" && !!onRequestTrack));
 
   return (
     <>
@@ -1333,7 +1335,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             <div className="mkm-pload" role="status">
               <span className="mkm-pload-spin" aria-hidden="true" />
               <span className="mkm-pload-t"><b>Loading {stock.t}</b> · ready in ~3–5 min</span>
-              <svg className="mkm-pload-bell" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-label="We'll notify you">
+              <svg className="mkm-pload-bell" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="We'll notify you">
                 <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
             </div>

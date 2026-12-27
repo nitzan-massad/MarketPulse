@@ -10,7 +10,7 @@
 //     --module commonjs --target es2020 --lib es2020,dom --resolveJsonModule \
 //     --esModuleInterop --skipLibCheck \
 //   && node /tmp/fg/feargreed.check.js
-import { ariaSummary, bandOf, clamp01, extremes, needlePoint, shortDate, sliceDays, sparkPath, trend, yOf, zoomDomain,
+import { ariaSummary, bandOf, weekChange, clamp01, extremes, needlePoint, shortDate, sliceDays, sparkPath, trend, yOf, zoomDomain,
   type FearGreed } from "./feargreed";
 
 let n = 0;
@@ -29,7 +29,9 @@ const near = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol;
 // ── bands: CNN's cuts, and the boundaries are inclusive upper bounds ───────────
 eq(bandOf(0).key, "ef", "0 is Extreme Fear");
 eq(bandOf(25).key, "ef", "25 is the top of Extreme Fear, not the bottom of Fear");
-eq(bandOf(25.1).key, "fe", "just past 25 crosses into Fear");
+eq(bandOf(25.4).key, "ef", "25.4 shows as 25, so it stays Extreme Fear");
+eq(bandOf(25.5).key, "fe", "25.5 shows as 26: Fear");
+eq(bandOf(45.4).key, "fe", "45.4 shows as 45: Fear, never \"45 Neutral\"");
 eq(bandOf(33.3).key, "fe", "the live reading this shipped with is Fear");
 eq(bandOf(45).key, "fe", "45 is still Fear");
 eq(bandOf(50).key, "nu", "50 is Neutral — the scale has a true midpoint");
@@ -160,9 +162,11 @@ const fg: FearGreed = {
   asOf: "2026-09-11T23:59:53",
   previous: { close: 33.1, week: 45.2, month: 60.1, year: 60.3 },
   components: [],
-  history: [],
+  history: [{ d: "2026-09-05", v: 45.2 }, { d: "2026-09-11", v: 33.3 }],
 };
 const label = ariaSummary(fg);
+eq(weekChange(fg), -12, "week change is the shown figure: 33 - 45");
+ok(label.includes("12 down"), "…and the summary says the same number as the popup");
 ok(label.includes("33"), "the summary states the reading");
 ok(label.includes("Fear"), "…and the band");
 ok(label.includes("down"), "…and which way it moved");
