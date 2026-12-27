@@ -338,7 +338,10 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-        run: npx --yes firebase-tools deploy --only hosting --project marketpulse-df5d9 --non-interactive
+        # one retry: Firebase sometimes answers with an HTML error page (run 51014540329)
+        run: |
+          deploy() { npx --yes firebase-tools deploy --only hosting --project marketpulse-df5d9 --non-interactive; }
+          deploy || { sleep 20; deploy; }
 
       # The github.io redirect stub is NOT deployed here: it never changes, Pages keeps serving the
       # last deploy, and a Pages API flake used to skip the two steps below. See redirect.yml.
