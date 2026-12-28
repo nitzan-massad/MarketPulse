@@ -1,33 +1,5 @@
 [
   {
-    "ts": "2026-10-21T02:41:05.734Z",
-    "date": "2026-10-21",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 0,
-      "descriptor": 0,
-      "image": 0
-    },
-    "measuredNeurons": 0,
-    "estimatedNeurons": 0,
-    "totalNeurons": 0,
-    "publishedCount": 0,
-    "stageMs": {
-      "writer": 174,
-      "descriptor": 0,
-      "image": 0,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 0,
-      "used": 0,
-      "outscored": 0,
-      "rejected": 0
-    },
-    "rejectionReasons": {},
-    "hookOutcomes": {}
-  },
-  {
     "ts": "2026-10-21T10:26:03.592Z",
     "date": "2026-10-21",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9451,6 +9423,62 @@
       },
       "contrarian": {
         "attempted": 1,
+        "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-28T11:54:28.679Z",
+    "date": "2026-12-28",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 50,
+      "descriptor": 0,
+      "image": 0
+    },
+    "measuredNeurons": 2060.16,
+    "estimatedNeurons": 0,
+    "totalNeurons": 2060.16,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 19612,
+      "descriptor": 0,
+      "image": 1134,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 50,
+      "used": 1,
+      "outscored": 0,
+      "rejected": 49
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 47,
+      "fabricated number": 2
+    },
+    "hookOutcomes": {
+      "surprise": {
+        "attempted": 2,
+        "published": 0
+      },
+      "record": {
+        "attempted": 1,
+        "published": 0
+      },
+      "steady": {
+        "attempted": 2,
+        "published": 0
+      },
+      "list": {
+        "attempted": 1,
+        "published": 0
+      },
+      "newcomer": {
+        "attempted": 2,
+        "published": 0
+      },
+      "contrarian": {
+        "attempted": 2,
         "published": 1
       }
     }

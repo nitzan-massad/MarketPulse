@@ -1,5 +1,35 @@
 [
   {
+    "id": "ORLY-2026-12-28T11:54:24.438Z",
+    "ts": "2026-12-28T11:54:24.438Z",
+    "kind": "contrarian",
+    "ticker": "ORLY",
+    "name": "O'Reilly Auto",
+    "sector": "ConsumerCyclical",
+    "text": "20% upside, analysts agree, AI loves it.",
+    "score": 52,
+    "reasons": [
+      "2 digits of concrete detail",
+      "length in band",
+      "ORLY appeared in a recent post"
+    ],
+    "facts": {
+      "pulseScore": 2,
+      "aiScore": 73,
+      "aiRating": "Outperform",
+      "consensus": "StrongBuy",
+      "upside": 20.4,
+      "price": 89.67,
+      "analysts": 15,
+      "bullish": "ai"
+    },
+    "descriptor": "Auto Parts Supplier",
+    "image": "ORLY-2026-12-28T11-54-24-438Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY 4.0",
+    "imageAttribution": "Harrison Keely — Wikimedia Commons (CC BY 4.0)"
+  },
+  {
     "id": "CDNS-2026-12-28T01:36:17.522Z",
     "ts": "2026-12-28T01:36:17.522Z",
     "kind": "contrarian",
@@ -5406,33 +5436,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-06T20-15-49-465Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-06T11:50:32.740Z",
-    "ts": "2026-10-06T11:50:32.740Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~194% upside, 12 analysts, triples sector median.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 193.9,
-      "price": 13.46,
-      "priceTarget": 39.56,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 36.2
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-06T11-50-32-740Z.jpg",
     "imageSource": "flux"
   }
 ]
