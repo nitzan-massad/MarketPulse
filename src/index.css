@@ -3338,11 +3338,12 @@ button.pe-col{cursor:pointer}
 .bc-card:has(.bc-open:focus-visible){outline:2px solid var(--gold); outline-offset:2px}
 .bc-marks{position:relative; z-index:2}
 
-/* analyst ratings: back to the top of a long list */
-.mkm-totop{position:absolute; right:16px; bottom:16px; z-index:6; width:44px; height:44px; border-radius:50%;
-  display:grid; place-items:center; background:var(--gold); color:#fff; border:0; cursor:pointer;
-  box-shadow:0 6px 18px -6px rgba(15,27,45,.45); animation:mkm-totop-in .2s ease-out}
-.mkm-totop:hover{filter:brightness(1.12)}
+/* analyst ratings: back to the top of a long list. Centered, light: the round jump button chat
+   apps float over a long thread */
+.mkm-totop{position:absolute; left:50%; bottom:18px; z-index:6; width:40px; height:40px; margin-left:-20px; border-radius:50%;
+  display:grid; place-items:center; background:var(--t-bg); color:var(--t-ink); border:1px solid var(--t-line); cursor:pointer;
+  box-shadow:0 4px 14px -4px rgba(15,27,45,.22), 0 1px 3px rgba(15,27,45,.08); animation:mkm-totop-in .2s ease-out}
+.mkm-totop:hover{background:var(--t-panel)}
 .mkm-totop:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
 @keyframes mkm-totop-in{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){ .mkm-totop{animation:none} }
