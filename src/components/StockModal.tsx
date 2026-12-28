@@ -978,6 +978,10 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     fcFromHighlight.current = true;
     // keys saved by an older reviewKey may still carry bidi marks; reviewKey strips them now
     const keys = new Set(highlightReviews.map(unmark));
+    // a batch (a stock whose whole list refreshed at once: FCX's 16 on Dec 20) marks nothing: every
+    // row glowed, and the side mark ran down the whole list like a scrollbar. A few ratings: glow,
+    // mark and scroll to them.
+    if (keys.size > MAX_MARKED) return;
     setHotKeys(keys);
     setPinKeys(keys); // outlives the 2s glow, but only for this one highlight-opened view
     const id = window.setTimeout(() => setHotKeys(new Set()), 2000);
@@ -2248,6 +2252,8 @@ function TargetRuler({ px, pt, up: upPct, n, spread, usd }: {
    neighbour costs a render and no network. The fetch happens when you land (see `active`
    in StockCard) and is cancelled when you leave. */
 const MOUNT_RADIUS = 1;
+// a notification with more ratings than this opens the list plain (see the highlight effect)
+const MAX_MARKED = 3;
 // ponytail: module-level, one modal is open at a time. Shared by every card so the next card's
 // ratings list doesn't count the rest of the same trackpad swipe as a new one.
 const fcWheel = { acc: 0, last: 0, fired: false };
