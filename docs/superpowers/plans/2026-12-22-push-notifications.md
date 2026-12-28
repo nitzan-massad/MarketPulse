@@ -84,10 +84,10 @@
 - Each `alarm()` sends one row, deletes it, and sets the next alarm until the queue is empty. Detection and sending are separate alarms.
 - Its own class, never `LiveRelay`: a CPU overrun here must not drop the live-quote socket.
 - Alarms can run twice, so every payload carries a `tag` (the newest notification id and its time) that `sw.js` passes to `showNotification`; a repeat replaces instead of stacking.
-- Read whole RTDB paths (one request each), stop at once when `pushsubs` is empty, and read `reviewseen` only when `reviews-recent.json` has a new `generatedAt`.
+- Go through subscribed users 6 per alarm, reading only their own paths (1 MB cap each, so one account can't exhaust the Worker's memory). Stop at once when `pushsubs` is empty, and read `reviewseen` only when `reviews-recent.json` has a new `generatedAt`.
 
 **Produces** (pure, exported; patches are root-relative RTDB patches):
-- `planReviews(uid, { watchlist, seen, notifs, recent, now, newId }) → patch`; `recent` = `items` of `reviews-recent.json` (newest review per ticker)
+- `planReviews(uid, { watchlist, seen, notifs, recent, now, newId }) → patch`; `recent` = `items` of `reviews-recent.json` (tickers with a review in the last 7 days, with `keys` of all of them)
 - `planTracked(uid, { trackreq, trackRequests, now }) → patch`
 - `pushText(n) → { title, body, url, icon }`, the only place that knows notification types
 - `toBatches(sends, size) → sends[][]`
@@ -114,7 +114,7 @@
 
 ## Known limits
 
-- Scale: estimated tens of thousands of devices per hour, limited by the daily Durable Object quota shared with live quotes. If that quota runs out, live quotes stop too until 00:00 UTC.
+- Scale: detection goes through 6 users at a time, estimated a few thousand subscribed users per hour; sending is also limited by the daily Durable Object quota shared with live quotes. If that quota runs out, live quotes stop too until 00:00 UTC.
 - Reviews: pushed within an hour of a data refresh, which itself runs about every 3h on GitHub. Tracked stocks: up to 1h.
-- Two new reviews for one ticker in the same refresh are pushed as one; the app adds the other when opened.
+- Several new reviews for one ticker in the same refresh are one push with a count (`keys` in `reviews-recent.json` lists every review of the last 7 days).
 - An open tab and the Worker can detect the same event at once and list it twice in the bell. Rare; fix with a fixed entry id if it happens.

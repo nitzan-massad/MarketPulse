@@ -1132,7 +1132,8 @@ extra Sector option (`lib.ts` `inSector`).
 
 `ci/build-reviews-recent.mjs` reads the forecast files on disk and writes
 `public/reviews-recent.json` — the newest analyst review per ticker whose date is within
-`RECENT_DAYS` (default 7): `{ generatedAt, days, items: [{ t, n, f, r, pt, opt, d }] }`.
+`RECENT_DAYS` (default 7): `{ generatedAt, days, items: [{ t, n, f, r, pt, opt, d, keys }] }`.
+`keys` lists every review of that ticker in the window, for the push Worker (`worker/push.js`).
 New Arrivals loads this one small file (instead of hundreds of forecast files) to surface
 stocks with a fresh review. `site.yml` runs it after the scrapes and commits the JSON. The
 `n|f|d|r|pt` fields match `reviewAlerts.reviewKey`, so clicking a review row opens the stock's

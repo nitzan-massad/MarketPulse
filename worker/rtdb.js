@@ -32,16 +32,24 @@ export async function accessToken(json) {
   return (await r.json()).access_token;
 }
 
-async function call(token, method, path, body) {
-  const r = await fetch(`${DB}/${path}.json`, {
+async function call(token, method, path, { query = "", body, max = Infinity } = {}) {
+  const r = await fetch(`${DB}/${path}.json${query}`, {
     method,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!r.ok) throw new Error(`rtdb ${method} ${r.status}`);
-  return r.json();
+  let size = 0;
+  let text = "";
+  const utf8 = new TextDecoder();
+  for await (const chunk of r.body) {
+    if ((size += chunk.length) > max) throw new Error("rtdb: too big");
+    text += utf8.decode(chunk, { stream: true });
+  }
+  return JSON.parse(text + utf8.decode());
 }
-export const read = (token, path) => call(token, "GET", path);
+/** `max` bytes: past it the read stops and throws, so one account's data can't fill the Worker's memory. */
+export const read = (token, path, { query, max = 1_000_000 } = {}) => call(token, "GET", path, { query, max });
 /** Root-relative multi-path update: all of it lands, or none. Empty = no request. */
-export const patch = (token, body) => (Object.keys(body).length ? call(token, "PATCH", "", body) : null);
+export const patch = (token, body) => (Object.keys(body).length ? call(token, "PATCH", "", { body }) : null);

@@ -25,7 +25,8 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL(e.notification.data?.url || "/", self.location.origin).href;
   e.waitUntil(
     (async () => {
-      const [win] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // only tabs this worker controls: navigate() fails on the rest, and focus() uses up the tap
+      const [win] = await self.clients.matchAll({ type: "window" });
       try {
         if (win) return await (await win.focus()).navigate(url);
       } catch {

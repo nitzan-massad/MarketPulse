@@ -27,19 +27,24 @@ assert.deepEqual(reviews({ seen: null }), {});
 assert.deepEqual(reviews({ seen: { AAPL: [KEY] } }), {}, "already seen");
 assert.deepEqual(reviews({ seen: { AAPL: ["\u200eAnn|Firm|2026-12-20|Buy|300"] } }), {}, "seen, stored with an invisible mark");
 assert.deepEqual(reviews({ seen: { AAPL: { 0: "x", 5: KEY } } }), {}, "RTDB returns a sparse array as an object");
+{
+  // the newest one is known; a second firm's from the same day sorts below it
+  const p = reviews({ recent: [{ ...rev, keys: [KEY, "Bob|Bank|2026-12-20|Hold|250"] }], seen: { AAPL: [KEY] } });
+  assert.deepEqual(p["notifications/u/id1"].keys, ["Bob|Bank|2026-12-20|Hold|250"], "every recent review counts, not just the top one");
+  assert.deepEqual(p["reviewseen/u/AAPL"], [KEY, "Bob|Bank|2026-12-20|Hold|250"]);
+}
 assert.deepEqual(reviews({ watchlist: { MSFT: 1 } }), {}, "not watched");
 assert.deepEqual(reviews({ watchlist: null }), {});
 assert.equal(Object.keys(reviews({ watchlist: ["AAPL"] })).length, 2, "legacy array watchlist");
 assert.deepEqual(
   reviews({ notifs: { n9: { type: "review", ticker: "AAPL", keys: ["k0"], at: 5, read: false } } }),
-  { "notifications/u/n9/keys": ["k0", KEY], "notifications/u/n9/at": NOW, "reviewseen/u/AAPL": ["old", KEY] },
-  "an unread review for the ticker is bumped, not doubled",
+  { "notifications/u/n9": { type: "review", ticker: "AAPL", keys: ["k0", KEY], at: NOW, read: false }, "reviewseen/u/AAPL": ["old", KEY] },
+  "an unread review for the ticker is bumped, not doubled; written whole, so it survives being cleared or read meanwhile",
 );
 assert.ok(reviews({ notifs: { n9: { type: "review", ticker: "AAPL", at: 5, read: true } } })["notifications/u/id1"], "a read one is left alone");
 
 {
-  // a user can write this themselves; bumping it would clash with the landed-request write below and
-  // RTDB would refuse the whole run's patch, for everyone
+  // a user can write this themselves; the landed-request write below uses the same path
   const notifs = { "tracked-AAPL": { type: "review", ticker: "AAPL", at: 5, read: false } };
   assert.ok(!Object.keys(reviews({ notifs })).some((k) => k.includes("tracked-AAPL")), "a tracked-* entry is never bumped as a review");
 }
@@ -53,7 +58,7 @@ assert.deepEqual(planTracked("u", { trackreq: null, trackRequests: null, now: NO
 
 // ---- applying a detection patch to the notifications already read ---------------------------
 assert.deepEqual(
-  applyNotifs("u", { a: { at: 1, read: false } }, { "notifications/u/b": { at: 2 }, "notifications/u/a/at": 9, "reviewseen/u/X": ["k"], "notifications/v/c": { at: 3 } }),
+  applyNotifs("u", { a: { at: 1, read: false } }, { "notifications/u/b": { at: 2 }, "notifications/u/a": { at: 9, read: false }, "reviewseen/u/X": ["k"], "notifications/v/c": { at: 3 } }),
   { a: { at: 9, read: false }, b: { at: 2 } },
 );
 
@@ -65,7 +70,7 @@ const plan = (notifs, subs = { d1: sub() }) => planPush("u", { subs, notifs, now
 {
   const p = plan({ a: n() });
   assert.deepEqual(p.patch, { "notifications/u/a/pushed": NOW - HOUR });
-  assert.deepEqual(p.sends, [{ uid: "u", id: "d1", sub: { endpoint: FCM, keys: { p256dh: "p", auth: "a" } },
+  assert.deepEqual(p.sends, [{ uid: "u", id: "d1", at: NOW - 48 * HOUR, sub: { endpoint: FCM, keys: { p256dh: "p", auth: "a" } },
     payload: { title: "AAPL", body: "New analyst rating", url: "/s/AAPL", icon: "/push/review.png", tag: `a:${NOW - HOUR}` } }]);
 }
 assert.equal(plan({ a: n({ read: true }) }), null, "read");
@@ -149,8 +154,8 @@ const device = async () => {
 };
 const keys = await device();
 
-function world({ db, status = () => 201, generatedAt = "g1", recentOk = true }) {
-  const w = { reads: [], patches: [], pushed: [], log: [], alarm: null, order: [] };
+function world({ db, status = () => 201, recentOk = true, fail = () => false }) {
+  const w = { recentOk, reads: [], patches: [], pushed: [], log: [], alarm: null, order: [] };
   const kv = new Map();
   w.kv = kv;
   const storage = {
@@ -164,7 +169,7 @@ function world({ db, status = () => 201, generatedAt = "g1", recentOk = true }) 
     const u = new URL(url);
     w.order.push(`${init.method ?? "GET"} ${u.host}${u.pathname}`);
     if (u.host === "oauth2.googleapis.com") return Response.json({ access_token: "tok", expires_in: 3600 });
-    if (u.host === "app.test") return recentOk ? Response.json({ generatedAt, items: [rev] }) : new Response("", { status: 503 });
+    if (u.host === "app.test") return w.recentOk ? Response.json({ generatedAt: "g1", items: [rev] }) : new Response("", { status: 503 });
     if (u.host.endsWith("firebasedatabase.app")) {
       assert.equal(init.headers.authorization, "Bearer tok");
       if (init.method === "PATCH") {
@@ -172,12 +177,15 @@ function world({ db, status = () => 201, generatedAt = "g1", recentOk = true }) 
         const paths = Object.keys(p);
         // like the real one: a path and something inside it can't be in one update
         if (paths.some((a) => paths.some((b) => b.startsWith(a + "/")))) return new Response("", { status: 400 });
+        if (fail("PATCH", paths)) return new Response("", { status: 503 });
         w.patches.push(p);
         return Response.json({});
       }
       const path = u.pathname.slice(1).replace(".json", "");
       w.reads.push(path);
-      return Response.json(db[path] ?? null);
+      if (fail("GET", path)) return new Response("", { status: 503 });
+      const v = path.split("/").reduce((o, k) => o?.[k], db) ?? null;
+      return Response.json(u.searchParams.has("shallow") && v ? Object.fromEntries(Object.keys(v).map((k) => [k, true])) : v);
     }
     w.pushed.push({ url, ...init });
     const s = status(url);
@@ -185,6 +193,8 @@ function world({ db, status = () => 201, generatedAt = "g1", recentOk = true }) 
     return new Response(null, { status: s });
   };
   const o = new PushSender({ storage }, env, vapidPub);
+  w.poke = () => o.fetch();
+  w.step = () => o.alarm();
   w.run = async () => {
     await o.fetch();
     let alarms = 0;
@@ -230,11 +240,65 @@ try {
     assert.equal(h["content-encoding"], "aes128gcm");
     assert.match(h.authorization, /^vapid t=/);
     assert.equal(w.pushed[0].redirect, "manual");
+    assert.ok(!w.reads.some((p) => p.includes("other")) && !w.reads.includes("notifications"), "only users with a device are read, one by one");
     // same snapshot an hour later: reviewseen isn't read again
     w.reads.length = 0;
     await w.run();
-    assert.ok(!w.reads.includes("reviewseen"), "same generatedAt: reviews are skipped");
-    assert.ok(w.reads.includes("notifications"));
+    assert.ok(!w.reads.includes("reviewseen/u"), "same generatedAt: reviews are skipped");
+    assert.ok(w.reads.includes("notifications/u"));
+  }
+  {
+    // one account stores more than the Worker can hold: that account is skipped, nobody else
+    const w = world({ db: { pushsubs: { big: { d1: dsub() }, u: { d2: dsub() } }, notifications: { big: { a: n(), junk: "x".repeat(2e6) }, u: { a: n() } } } });
+    await w.run();
+    assert.equal(w.pushed.length, 1);
+    assert.ok(!w.patches.some((p) => Object.keys(p).some((k) => k.includes("/big/"))));
+  }
+  {
+    // a user or the feed that failed gets the same snapshot again next hour
+    let down = true;
+    const w = world({ db: { pushsubs: { u: { d1: dsub() } }, watchlist: { u: { AAPL: 1 } }, reviewseen: { u: { AAPL: ["old"] } } }, fail: (_m, p) => down && String(p).includes("watchlist") });
+    await w.run();
+    assert.equal(w.pushed.length, 0);
+    down = false;
+    w.recentOk = false;
+    await w.run();
+    w.recentOk = true;
+    await w.run();
+    assert.equal(w.pushed.length, 1, "not lost");
+  }
+  {
+    // the call is killed (memory, CPU) while on the first page of users: the next one moves on
+    const pushsubs = {}, notifications = {};
+    for (let i = 0; i < 12; i++) { pushsubs[`u${i}`] = { d: dsub() }; notifications[`u${i}`] = { a: n() }; }
+    let killed;
+    const dying = new Promise((r) => (killed = r));
+    const w = world({ db: { pushsubs, notifications } });
+    const f = globalThis.fetch;
+    globalThis.fetch = (url, i) => (String(url).includes("/pushsubs/u0.json") ? (killed(), new Promise(() => {})) : f(url, i));
+    await w.poke();
+    void w.step();
+    await dying;
+    await new Promise((r) => setTimeout(r, 50));
+    w.pushed.length = 0;
+    await w.run();
+    assert.equal(w.pushed.length, 6, "the users behind it still get theirs");
+    globalThis.fetch = f;
+    await w.run();
+    assert.equal(w.pushed.length, 18, "and the skipped page is tried again next hour (this fake keeps no stamps, so all 12)");
+  }
+  {
+    // the next hourly poke lands while a long run is still going: carry on, don't start over
+    const pushsubs = {};
+    for (let i = 0; i < 20; i++) pushsubs[`u${i}`] = { d: dsub() };
+    const w = world({ db: { pushsubs } });
+    const kv0 = w.kv;
+    await w.poke();
+    await w.step();
+    const left = kv0.get("detect").uids.length;
+    assert.ok(left > 0 && left < 20);
+    await w.poke();
+    assert.equal(kv0.get("detect").uids.length, left);
   }
   {
     const bad = { "tracked-AAPL": { type: "review", ticker: "AAPL", at: NOW - HOUR, read: false } };
@@ -257,11 +321,19 @@ try {
     const fate = { [`${FCM}0`]: 410, [`${FCM}1`]: 404, [`${FCM}2`]: 500, [`${FCM}3`]: 429, [`${FCM}4`]: "throw" };
     pushsubs.u5.d5.keys = { p256dh: "junk", auth: "junk" };
     const w = world({ db: { pushsubs, notifications }, status: (u) => fate[u] ?? 201 });
-    assert.equal(await w.run(), 4, "1 detect + 3 batches");
+    await w.run();
     assert.equal(w.pushed.length, 44, "all but the device whose keys can't encrypt");
-    assert.deepEqual(w.patches.slice(1), [{ "pushsubs/u0/d0": null, "pushsubs/u1/d1": null }], "only dead devices are removed");
+    assert.deepEqual(w.patches.filter((p) => Object.keys(p).some((k) => k.startsWith("pushsubs"))).reduce((a, p) => ({ ...a, ...p }), {}),
+      { "pushsubs/u0/d0": null, "pushsubs/u1/d1": null }, "only dead devices are removed");
     assert.equal([...w.kv.keys()].filter((k) => k.startsWith("q:")).length, 0);
     assert.ok(!logged.join("\n").match(/googleapis|u\d|d\d\b/), "no users or endpoints in the log");
+  }
+  {
+    // Google has answered 410 for a seconds-old subscription that worked a moment later
+    const w = world({ db: { pushsubs: { u: { d: { ...dsub(), at: NOW - 60_000 } } }, notifications: { u: { a: n({ at: NOW - 1000 }) } } }, status: () => 410 });
+    await w.run();
+    assert.equal(w.pushed.length, 1);
+    assert.ok(!w.patches.some((p) => "pushsubs/u/d" in p), "a device just turned on is not removed");
   }
   {
     // a batch is taken off the queue before it is sent, so a crash can't repeat or block it

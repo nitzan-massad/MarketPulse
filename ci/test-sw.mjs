@@ -17,7 +17,7 @@ function load(windows = []) {
     addEventListener: (type, fn) => (on[type] = fn),
     location: { origin: "https://app.test" },
     registration: { showNotification: async (title, opts) => void shown.push([title, JSON.parse(JSON.stringify(opts))]) },
-    clients: { matchAll: async () => windows, openWindow: async (u) => void opened.push(u), claim: async () => void claimed++ },
+    clients: { matchAll: async (o) => windows.filter((w) => !w.uncontrolled || o?.includeUncontrolled), openWindow: async (u) => void opened.push(u), claim: async () => void claimed++ },
   };
   vm.runInNewContext(src, { self, URL });
   const fire = async (type, ev = {}) => {
@@ -66,10 +66,13 @@ const click = (url) => {
   assert.deepEqual(sw.opened, ["https://app.test/s/AAPL"]);
 }
 {
-  // navigate() rejects for a page this worker doesn't control
-  const win = { focus: async () => win, navigate: async () => { throw new TypeError("uncontrolled"); } };
+  // a page this worker doesn't control can't be navigated, and focusing it uses up the tap that
+  // openWindow needs: leave it alone
+  let focused = false;
+  const win = { uncontrolled: true, focus: async () => ((focused = true), win), navigate: async () => { throw new TypeError("uncontrolled"); } };
   const sw = load([win]);
   await sw.fire("notificationclick", click("/s/AAPL"));
+  assert.equal(focused, false);
   assert.deepEqual(sw.opened, ["https://app.test/s/AAPL"]);
 }
 {

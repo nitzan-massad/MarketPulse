@@ -12,24 +12,24 @@ const MAX_AGE_MS = 24 * 3_600_000;
 const MAX_DEVICES = 10;
 
 /** New reviews on watched stocks, as src/useReviewAlerts.ts finds them in an open tab.
- *  `recent`: the newest review per ticker (public/reviews-recent.json). */
+ *  `recent`: the tickers with a review in the last days (public/reviews-recent.json). */
 export function planReviews(uid, { watchlist, seen, notifs, recent, now, newId }) {
   const watched = new Set(Array.isArray(watchlist) ? watchlist : Object.keys(watchlist || {}));
   const patch = {};
   for (const r of recent) {
     if (!watched.has(r.t) || !DB_KEY.test(r.t) || !seen?.[r.t]) continue; // no baseline yet: the app sets it
     const old = Object.values(seen[r.t]);
-    const key = reviewKey(r);
-    if (old.some((k) => unmark(String(k)) === key)) continue;
-    patch[`reviewseen/${uid}/${r.t}`] = [...old, key];
-    // tracked-* ids are planTracked's: touching one here too would put two overlapping paths in the
-    // shared patch, which RTDB refuses whole
+    const known = new Set(old.map((k) => unmark(String(k))));
+    const keys = (r.keys ?? [reviewKey(r)]).filter((k) => !known.has(k)); // no `keys`: a snapshot from before it had them
+    if (!keys.length) continue;
+    patch[`reviewseen/${uid}/${r.t}`] = [...old, ...keys];
+    // tracked-* ids are planTracked's, which would overwrite this
     const open = Object.entries(notifs || {}).find(([id, n]) => n?.type === "review" && n.ticker === r.t && !n.read && !id.startsWith("tracked-"));
     if (open) {
-      patch[`notifications/${uid}/${open[0]}/keys`] = [...new Set([...Object.values(open[1].keys ?? []), key])];
-      patch[`notifications/${uid}/${open[0]}/at`] = now;
+      // whole, not just the changed fields: the user may clear or read it before this lands
+      patch[`notifications/${uid}/${open[0]}`] = { ...open[1], keys: [...new Set([...Object.values(open[1].keys ?? []), ...keys])], at: now, read: false };
     } else {
-      patch[`notifications/${uid}/${newId()}`] = { type: "review", ticker: r.t, keys: [key], at: now, read: false };
+      patch[`notifications/${uid}/${newId()}`] = { type: "review", ticker: r.t, keys, at: now, read: false };
     }
   }
   return patch;
@@ -50,8 +50,8 @@ export function planTracked(uid, { trackreq, trackRequests, now }) {
 export function applyNotifs(uid, notifs, patch) {
   const out = { ...notifs };
   for (const [path, v] of Object.entries(patch)) {
-    const [root, u, id, field] = path.split("/");
-    if (root === "notifications" && u === uid) out[id] = field ? { ...out[id], [field]: v } : v;
+    const [root, u, id] = path.split("/");
+    if (root === "notifications" && u === uid) out[id] = v;
   }
   return out;
 }
@@ -89,7 +89,7 @@ export function planPush(uid, { subs, notifs, now }) {
     const mine = due.filter(([, n]) => n.at > at);
     if (!mine.length) continue;
     for (const [nid, n] of mine) patch[`notifications/${uid}/${nid}/pushed`] = n.at;
-    sends.push({ uid, id, sub: { endpoint, keys }, payload: { ...pushText(mine.map(([, n]) => n)), tag: `${mine[0][0]}:${mine[0][1].at}` } });
+    sends.push({ uid, id, at, sub: { endpoint, keys }, payload: { ...pushText(mine.map(([, n]) => n)), tag: `${mine[0][0]}:${mine[0][1].at}` } });
   }
   return sends.length ? { patch, sends } : null;
 }

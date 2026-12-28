@@ -714,7 +714,7 @@ export default function App() {
               onClearAll={notif.clearAll}
               onOpen={openFromNotification}
               reopenKey={bellReopen}
-              push={pushOn ? push : null}
+              push={pushOn || push.state === "on" ? push : null /* taken off the list: can still turn off */}
             />
           )}
         meta={<Masthead poolN={STOCKS.length} />}

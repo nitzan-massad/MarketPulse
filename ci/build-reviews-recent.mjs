@@ -1,7 +1,10 @@
 // Build public/reviews-recent.json — the newest analyst review per ticker whose date is
 // within RECENT_DAYS — by reading the already-scraped public/forecasts/<T>.json files.
 // New Arrivals loads this one small file instead of fetching hundreds of forecast files.
+// `keys`: every review of that ticker in the window, for the push Worker (worker/push.js): a second
+// firm's rating from the same day can sort below one the user has already seen.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { reviewKey } from "../src/reviewAlerts.ts";
 
 const DIR = "public/forecasts";
 const OUT = "public/reviews-recent.json";
@@ -22,7 +25,7 @@ for (const file of readdirSync(DIR)) {
   const r0 = arr[0]; // forecasts are stored newest-first
   if (!r0 || !r0.d || r0.d < cutoff) continue; // string compare is valid for YYYY-MM-DD
   // fields match reviewAlerts.reviewKey (n|f|d|r|pt) so the modal can highlight this exact row
-  items.push({ t, n: r0.n ?? null, f: r0.f ?? null, r: r0.r ?? null, pt: r0.pt ?? null, opt: r0.opt ?? null, d: r0.d });
+  items.push({ t, n: r0.n ?? null, f: r0.f ?? null, r: r0.r ?? null, pt: r0.pt ?? null, opt: r0.opt ?? null, d: r0.d, keys: arr.filter((r) => r?.d >= cutoff).map(reviewKey) });
 }
 items.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
 writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString(), days: RECENT_DAYS, items }));

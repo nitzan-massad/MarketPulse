@@ -1,5 +1,5 @@
 import type { User } from "firebase/auth";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import { isIos } from "./install";
 import { currentSub, dropPush, keyBytes, pushState, subId, VAPID_PUBLIC_KEY, type PushState } from "./push";
 import { DEV_AUTH, useFb, type Fb } from "./watchlist";
@@ -31,6 +31,7 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
   const f = useFb();
   const uid = user?.uid;
   const [subscribed, setSubscribed] = useState(false);
+  const [, rerender] = useReducer((n: number) => n + 1, 0); // `state` reads the live permission
 
   useEffect(() => {
     if (DEV_AUTH) return;
@@ -54,7 +55,8 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
     if (!f || !uid) return;
     // first, with nothing awaited before it: iOS only asks from inside the tap
     const permission = await Notification.requestPermission();
-    if (permission !== "granted") return setSubscribed(false);
+    if (permission !== "granted") return rerender();
+    setOwner(uid); // before subscribing: a tab opening meanwhile drops a subscription that has no owner
     await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) });
@@ -64,7 +66,6 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
       await sub.unsubscribe();
       throw e;
     }
-    setOwner(uid);
     setSubscribed(true);
   }, [f, uid]);
 
