@@ -20,7 +20,7 @@ interface Props {
   onClearAll: () => void;
   onOpen: (n: Notification) => void;
   reopenKey?: number; // bumped by the app to reopen the panel where the user left it
-  push: PushApi;
+  push: PushApi | null; // null: the account is not in the push preview (accountFlags.ts)
 }
 
 const PUSH_COPY = {
@@ -336,7 +336,7 @@ export default function NotificationBell({
               ×
             </button>
           </div>
-          <PushRow push={push} />
+          {push && <PushRow push={push} />}
 
           {notifications.length === 0 ? (
             <div className="nb-empty">

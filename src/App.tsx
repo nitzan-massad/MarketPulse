@@ -418,9 +418,11 @@ export default function App() {
   const [presets, setPresets] = useFilterPresets(user);
   // saved filters are a preview, open only to the accounts in accountFlags.ts
   const [presetsOn, setPresetsOn] = useState(false);
+  const [pushOn, setPushOn] = useState(false); // so is "Get alerts on this device"
   useEffect(() => {
     let live = true;
     hasFlag("savedFilters", user?.email).then((v) => live && setPresetsOn(v));
+    hasFlag("push", user?.email).then((v) => live && setPushOn(v));
     return () => { live = false; };
   }, [user?.email]);
   const currentSet = useMemo<FilterSet>(() => cleanSet(filters), [filters]);
@@ -712,7 +714,7 @@ export default function App() {
               onClearAll={notif.clearAll}
               onOpen={openFromNotification}
               reopenKey={bellReopen}
-              push={push}
+              push={pushOn ? push : null}
             />
           )}
         meta={<Masthead poolN={STOCKS.length} />}

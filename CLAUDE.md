@@ -82,7 +82,8 @@ session's daily bar (`/bars?range=OHLC&day=`), Finnhub's `/quote` only as a fall
 the quote. P/E history needs **split-only** closes (`splitOnlyCloses`: CNBC's `adjusted` also
 removes spin-offs). The Worker deploys by hand: `cd worker && npx wrangler deploy`.
 
-**Push notifications.** Everything in `notifications/<uid>` is also pushed to the user's devices
+**Push notifications.** Preview: the bell's "Turn on" row shows only to the accounts in `accountFlags.ts` (`push`).
+Everything in `notifications/<uid>` is also pushed to the user's devices
 (`pushsubs/<uid>/<id>`, turned on from the bell: `usePush.ts`, `push.ts`; shown by `public/sw.js`,
 which must never get a `fetch` handler). The sender is the Worker's hourly cron, not GitHub Actions
 (owner ruling): `worker/pushSender.js` finds new reviews and landed tracking requests itself, then

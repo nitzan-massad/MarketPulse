@@ -14,6 +14,8 @@ const assert = (cond: boolean, msg: string) => { if (!cond) { fails++; console.e
   assert(!(await hasFlag("savedFilters", "someone@example.com")), "others do not");
   assert(!(await hasFlag("savedFilters", null)), "signed out does not");
   assert(!(await hasFlag("savedFilters", "")), "empty email does not");
+  assert(await hasFlag("push", "dev@localhost"), "push is open to the testers");
+  assert(!(await hasFlag("push", "someone@example.com")), "and to nobody else");
   if (fails) process.exit(1);
   console.log("accountFlags: all checks pass");
 })();

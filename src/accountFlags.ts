@@ -3,15 +3,14 @@
 // ponytail: a client-side gate only hides the UI — the RTDB path stays open to any signed-in
 // user. Fine for a preview; to open a feature to everyone, delete its entry here.
 
-export type Flag = "savedFilters";
+export type Flag = "savedFilters" | "push";
 
-const TESTERS: Record<Flag, string[]> = {
-  savedFilters: [
-    "b79da741024495155a1b573fe3cd7d096d822ec2f80cd785f2887629cbd2a788",
-    "e33223565a4c73b52493ed60e005cb62d4147aa96b7a2cd1279c65793930b839",
-    "c7ffc1b57b8cba75a2c28b625d8863303556c55afa4dfa27b2ebdcf123cd3ef7", // localhost dev user
-  ],
-};
+const PREVIEW = [
+  "b79da741024495155a1b573fe3cd7d096d822ec2f80cd785f2887629cbd2a788",
+  "e33223565a4c73b52493ed60e005cb62d4147aa96b7a2cd1279c65793930b839",
+  "c7ffc1b57b8cba75a2c28b625d8863303556c55afa4dfa27b2ebdcf123cd3ef7", // localhost dev user
+];
+const TESTERS: Record<Flag, string[]> = { savedFilters: PREVIEW, push: PREVIEW };
 
 export async function emailHash(email: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));
