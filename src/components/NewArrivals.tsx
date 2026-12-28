@@ -135,6 +135,36 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
     return gs.filter((g) => g.rows.length > 0);
   }, [shown, today]);
 
+  // sections folded shut by the reader (all start open), like the Best page
+  const [shut, setShut] = useState<Set<string>>(() => new Set());
+  const toggle = (k: string) =>
+    setShut((prev) => {
+      const n = new Set(prev);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const allShut = groups.length > 0 && groups.every((g) => shut.has(g.key));
+  // jump to a section from the top of the page, opening it if it was folded
+  const goTo = (k: string) => {
+    setShut((prev) => {
+      if (!prev.has(k)) return prev;
+      const n = new Set(prev);
+      n.delete(k);
+      return n;
+    });
+    setJump(k); // scrolled once the section has rendered open (effect below)
+  };
+  const [jump, setJump] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jump) return;
+    setJump(null);
+    const el = document.getElementById(`nw-${jump}`);
+    if (!el) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [jump]);
+
   return (
     <div className="bob">
       <header className="bob-masthead">
@@ -162,18 +192,48 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
         </div>
       )}
 
+      {groups.length > 1 && (
+        <nav className="nw-jump" aria-label="Go to section">
+          <span className="nw-jl">Go to</span>
+          {groups.map((g) => (
+            <button key={g.key} type="button" className="nw-jb" onClick={() => goTo(g.key)}>
+              {g.label} <span className="nw-jn">{g.rows.length}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className="nw-jall"
+            onClick={() => setShut(allShut ? new Set() : new Set(groups.map((g) => g.key)))}
+          >
+            {allShut ? "Expand all" : "Collapse all"}
+          </button>
+        </nav>
+      )}
+
       {items.length === 0 ? (
         <div className="bob-empty">No new names this month.</div>
       ) : (
-        groups.map((g) => (
-          <section key={g.key} className="bc-grp nw" aria-label={g.label}>
+        groups.map((g) => {
+          const isShut = shut.has(g.key);
+          return (
+          <section key={g.key} id={`nw-${g.key}`} className={`bc-grp nw${isShut ? " shut" : ""}`} aria-label={g.label}>
             <div className="bc-head">
-              <div className="bc-toggle nw-h">
+              <button
+                type="button"
+                className="bc-toggle nw-h"
+                aria-expanded={!isShut}
+                aria-controls={`nw-strip-${g.key}`}
+                onClick={() => toggle(g.key)}
+              >
                 <span className="bc-gl">{g.label}</span>
                 <span className="bc-gn">{g.rows.length}</span>
-              </div>
+                <svg className="bc-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={isShut ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"} />
+                </svg>
+              </button>
             </div>
-            <div className="bc-strip">
+            {!isShut && (
+            <div className="bc-strip" id={`nw-strip-${g.key}`}>
               {g.rows.map(({ s, info, review }) => {
                 const lists = firstSeen(s.t)?.l ?? [];
                 const raised = !review || review.opt == null || review.pt == null || review.pt >= review.opt;
@@ -247,8 +307,10 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
                 );
               })}
             </div>
+            )}
           </section>
-        ))
+          );
+        })
       )}
     </div>
   );

@@ -3052,7 +3052,17 @@ button.pe-col{cursor:pointer}
 /* What's new as cards: one per stock, grouped Today / This week / Earlier */
 .bc-grp.nw{background:#F4F7FC; border-color:#D6E0F0}
 .bc-grp.nw .bc-head{background:#E6EDF8; border-bottom-color:#D6E0F0}
-.nw-h{cursor:default; color:var(--gold)}
+.nw-h{color:var(--gold)}
+.bc-grp.nw{scroll-margin-top:72px}
+/* What's new: jump to a section, fold them all */
+.nw-jump{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:-4px 0 16px}
+.nw-jl{font-size:12.5px; color:var(--t-faint); font-weight:600; margin-right:2px}
+.nw-jb{all:unset; box-sizing:border-box; min-height:32px; padding:5px 12px; border-radius:999px; background:#E6EDF8; color:var(--gold);
+  font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px}
+.nw-jb:hover{background:#DAE4F4}
+.nw-jn{font-weight:600; color:var(--t-faint); font-size:12px}
+.nw-jall{all:unset; box-sizing:border-box; min-height:32px; padding:5px 6px; margin-left:auto; font-size:13px; font-weight:700; color:var(--gold); cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.nw-jb:focus-visible, .nw-jall:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
 .nc-ev{display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:12px; font-size:13px; line-height:1.35}
 .nc-ev.rate{background:#F3F6FB}
 .nc-ev.add{background:#EEF8F2}
