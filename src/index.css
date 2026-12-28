@@ -1060,7 +1060,8 @@ body:has(.mkm-bare) .mkm-scrim-top{background:transparent; backdrop-filter:none}
 /* opened from a stock card: top-anchored with a floor height, so swiping between stocks with
    different row counts doesn't move or resize the window; a swipe swaps it without the pop-in */
 .mkm-scrim-top.mkm-fc-pinned{align-items:flex-start; padding-top:max(24px, 12vh)}
-.mkm-fc-pinned .mkm-modal-fc{min-height:min(420px, calc(100dvh - 48px))}
+/* the height left under that top offset, or the last rows hang below the screen */
+.mkm-fc-pinned .mkm-modal-fc{--fch:calc(100dvh - max(24px, 12vh) - 24px); min-height:min(420px, var(--fch)); max-height:var(--fch)}
 .mkm-modal-fc.mkm-swap{animation:none}
 .mkm-fcfull-modal{border-bottom:0; padding-top:8px}
 /* title + company · sector under it, the whole block a button that raises the stock card;
