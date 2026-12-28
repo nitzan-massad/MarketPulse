@@ -33,8 +33,9 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
   const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
+    if (DEV_AUTH) return;
     setSubscribed(false);
-    if (DEV_AUTH || !f || !authReady || !hasPush()) return;
+    if (!f || !authReady || !hasPush()) return;
     let live = true;
     void (async () => {
       const sub = await currentSub();
@@ -49,6 +50,7 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
   }, [f, uid, authReady]);
 
   const enable = useCallback(async () => {
+    if (DEV_AUTH) return setSubscribed(true); // localhost: the row works, nothing is subscribed
     if (!f || !uid) return;
     // first, with nothing awaited before it: iOS only asks from inside the tap
     const permission = await Notification.requestPermission();
@@ -67,12 +69,12 @@ export function usePush(user: User | null, authReady: boolean): PushApi {
   }, [f, uid]);
 
   const disable = useCallback(async () => {
-    if (f && uid) await dropPush((id) => f.remove(rowRef(f, uid, id)));
+    if (!DEV_AUTH && f && uid) await dropPush((id) => f.remove(rowRef(f, uid, id)));
     setSubscribed(false);
   }, [f, uid]);
 
   const state: PushState = DEV_AUTH
-    ? "unsupported"
+    ? subscribed ? "on" : "off"
     : pushState({
         ios: isIos(navigator.userAgent, navigator.maxTouchPoints || 0, navigator.platform || ""),
         standalone: standalone(),
