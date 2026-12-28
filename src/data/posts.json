@@ -1,5 +1,35 @@
 [
   {
+    "id": "CDNS-2026-12-28T01:36:17.522Z",
+    "ts": "2026-12-28T01:36:17.522Z",
+    "kind": "contrarian",
+    "ticker": "CDNS",
+    "name": "Cadence Design",
+    "sector": "Technology",
+    "text": "71 AI score, Pulse Score just 1.",
+    "score": 34,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "duplicate of a recent post (40% word overlap)"
+    ],
+    "facts": {
+      "pulseScore": 1,
+      "aiScore": 71,
+      "aiRating": "Outperform",
+      "consensus": "StrongBuy",
+      "upside": 54.5,
+      "price": 279.62,
+      "analysts": 11,
+      "bullish": "ai"
+    },
+    "descriptor": "Circuit Design Software",
+    "image": "CDNS-2026-12-28T01-36-17-522Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "Public domain",
+    "imageAttribution": "Own work — Wikimedia Commons (Public domain)"
+  },
+  {
     "id": "RAPP-2026-12-26T18:02:36.769Z",
     "ts": "2026-12-26T18:02:36.769Z",
     "kind": "list",
@@ -5403,36 +5433,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-06T11-50-32-740Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "IRD-2026-10-06T04:00:51.897Z",
-    "ts": "2026-10-06T04:00:51.897Z",
-    "kind": "record",
-    "ticker": "IRD",
-    "name": "Opus Genetics",
-    "sector": "Healthcare",
-    "text": "~197% upside, this month's high, 13 analysts.",
-    "score": 64,
-    "reasons": [
-      "5 digits of concrete detail",
-      "states a timeframe for the genuine change",
-      "length in band",
-      "IRD appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 196.9,
-      "windowLow": 108.1,
-      "windowHigh": 196.9,
-      "snapshots": 142,
-      "days": 29.6,
-      "price": 4.58,
-      "priceTarget": 13.6,
-      "analysts": 13,
-      "sectorMedianUpside": 35.7
-    },
-    "descriptor": "Eye Therapy Developer",
-    "image": "IRD-2026-10-06T04-00-51-897Z.jpg",
     "imageSource": "flux"
   }
 ]

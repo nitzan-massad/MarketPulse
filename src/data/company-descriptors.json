@@ -433,5 +433,10 @@
     "name": "Wells Fargo",
     "descriptor": "Bank and Lender",
     "scene": "inspecting loan documents with a customer at a wooden desk"
+  },
+  "CDNS": {
+    "name": "Cadence Design",
+    "descriptor": "Circuit Design Software",
+    "scene": "carefully connecting cables to a prototype circuit board on a laboratory workbench"
   }
 }
