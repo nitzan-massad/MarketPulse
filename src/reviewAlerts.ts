@@ -24,12 +24,20 @@ export function reviewKey(f: ReviewLike): string {
   return unmark([f.n ?? "", f.f ?? "", f.d ?? "", f.r ?? "", f.pt ?? ""].join("|"));
 }
 
+// How far back a review may be dated and still ring the bell. Same window as the feed the push
+// Worker reads (ci/build-reviews-recent.mjs RECENT_DAYS): an old rating the feed only now picked up
+// (a July one, first seen in December) is not news, so it joins the seen set silently.
+export const NEW_REVIEW_DAYS = 7;
+export const reviewCutoff = (now: number): string => new Date(now - NEW_REVIEW_DAYS * 864e5).toISOString().slice(0, 10);
+
 // Keys present in `current` but not in `seen`, de-duplicated, order preserved (newest first).
-export function newReviewKeys(current: ReviewLike[], seen: readonly string[]): string[] {
+// With `since` ("YYYY-MM-DD"), reviews dated before it are never new.
+export function newReviewKeys(current: ReviewLike[], seen: readonly string[], since?: string): string[] {
   const s = new Set(seen.map(unmark));
   const out: string[] = [];
   for (const f of current) {
     const k = reviewKey(f);
+    if (since && f.d < since) continue;
     if (!s.has(k)) {
       s.add(k);
       out.push(k);
