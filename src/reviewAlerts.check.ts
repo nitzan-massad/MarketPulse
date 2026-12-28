@@ -3,7 +3,7 @@
 //   npx tsc src/reviewAlerts.ts src/reviewAlerts.check.ts --outDir /tmp/ra \
 //     --module commonjs --target es2020 --lib es2020,dom --skipLibCheck \
 //   && node /tmp/ra/reviewAlerts.check.js
-import { allReviewKeys, newReviewKeys, reviewKey, type ReviewLike } from "./reviewAlerts";
+import { allReviewKeys, newReviewKeys, reviewCutoff, reviewKey, type ReviewLike } from "./reviewAlerts";
 
 let failed = 0;
 function eq(label: string, got: unknown, want: unknown): void {
@@ -34,6 +34,11 @@ eq("duplicate rows collapse to one key", newReviewKeys([mk("Ann", "2026-07-25", 
 eq("bidi mark in the name does not change the key", reviewKey(mk("Daniel Zhu\u200f", "2026-10-25", 400)), reviewKey(mk("Daniel Zhu", "2026-10-25", 400)));
 eq("an old marked seen-key still matches the cleaned row",
   newReviewKeys([mk("Daniel Zhu", "2026-10-25", 400)], ["Daniel Zhu\u200f|Firm|2026-10-25|Buy|400"]), []);
+
+// an old rating the feed only now picked up is not news
+const late = [mk("Fresh", "2026-12-26", 300), mk("Unknown Analyst", "2026-07-16", 320)];
+eq("a review dated before `since` is never new", newReviewKeys(late, [], "2026-12-21"), [reviewKey(late[0])]);
+eq("cutoff is 7 days back", reviewCutoff(Date.parse("2026-12-28T12:00:00Z")), "2026-12-21");
 
 if (failed) throw new Error(`${failed} reviewAlerts check(s) failed`);
 console.log("\nall reviewAlerts checks passed");

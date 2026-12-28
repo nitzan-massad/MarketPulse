@@ -1,7 +1,7 @@
 import type { User } from "firebase/auth";
 import { useCallback, useEffect, useRef } from "react";
 import { fetchForecasts } from "./forecasts";
-import { allReviewKeys, newReviewKeys } from "./reviewAlerts";
+import { allReviewKeys, newReviewKeys, reviewCutoff } from "./reviewAlerts";
 import { currentStocks } from "./stocks";
 import { DEV_AUTH, useFb } from "./watchlist";
 
@@ -87,7 +87,7 @@ export function useReviewAlerts(
           persist(t, cur); // first sight -> baseline silently, no flood of old reviews
           continue;
         }
-        const fresh = newReviewKeys(fc, prev);
+        const fresh = newReviewKeys(fc, prev, reviewCutoff(Date.now()));
         if (fresh.length) pushRef.current(t, currentStocks().find((s) => s.t === t)?.n || t, fresh);
         if (fresh.length || prev.length !== cur.length) persist(t, cur); // advance the watermark
       }
