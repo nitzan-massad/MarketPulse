@@ -988,6 +988,14 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   // After the list's open animation, and only when the row is out of view (a fresh one is near the
   // top already). Scrolls the list's own scroller, not the page behind it.
   const fcScrollRef = useRef<HTMLDivElement>(null);
+  // a long list: past a screen of scrolling, an arrow takes it back to the top in one tap
+  const [fcToTop, setFcToTop] = useState(false);
+  const onFcScroll = () => setFcToTop((fcScrollRef.current?.scrollTop ?? 0) > 400);
+  const fcGoTop = () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    fcScrollRef.current?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
+  useEffect(() => { if (!fcOpen) setFcToTop(false); }, [fcOpen]);
   useEffect(() => {
     if (!pinKeys.size || !fcOpen) return;
     const id = window.setTimeout(() => {
@@ -2121,7 +2129,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             );
           })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
-          <div className="mkm-scroll" ref={fcScrollRef}>
+          <div className="mkm-scroll" ref={fcScrollRef} onScroll={onFcScroll}>
             {fcFocus && price != null && price > 0 && (
               <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
             )}
@@ -2181,6 +2189,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               </div>
             </div>
           </div>
+          {fcToTop && (
+            <button type="button" className="mkm-totop" aria-label="Back to top" onClick={fcGoTop}>
+              <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+          )}
           {fcShare.burst && <ShareBurst id={fcShare.burst} onDone={fcShare.onBurstDone} />}
         </div>
       </div>,
