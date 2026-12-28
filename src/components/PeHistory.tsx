@@ -125,6 +125,8 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
     lines[1].y = c + GAP / 2;
   }
 
+  // where today sits among its own past 5 years; the note says it in words
+  const level = now != null && !veryHigh && levels ? (now < levels.lo ? "lo" : now > levels.hi ? "hi" : "mid") : null;
   const headline = losing ? "No P/E: losing money"
     : veryHigh ? `P/E is over ${PE_MAX}×`
     : now == null ? "No P/E right now"
@@ -237,7 +239,7 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
               ? "Under half a year with a P/E: too little to say low, medium or high."
               : <>
                 {stats && <span><b className="typ">Orange line:</b> {name}’s P/E in most years.</span>}
-                <span><b>Colors:</b> today vs. {name}’s own past 5 years.</span>
+                {level && <span><b>{level === "hi" ? "High" : level === "lo" ? "Low" : "Medium"}:</b> {name} costs {level === "hi" ? "more than" : level === "lo" ? "less than" : "about the same as"} in most of its last 5 years.</span>}
               </>}</p>
           </div>
         </div>
