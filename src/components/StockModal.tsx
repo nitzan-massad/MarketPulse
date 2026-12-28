@@ -8,7 +8,7 @@ import sectorPe from "../data/sectors.json";
 import tldrsUrl from "../data/company-tldrs.json?url";
 import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
 import Info from "./Info";
-import { reviewCutoff, reviewKey, unmark } from "../reviewAlerts";
+import { reviewKey, unmark } from "../reviewAlerts";
 import type { Stock } from "../types";
 import { tickerTarget, type TickerView } from "../share";
 import { useShare } from "../useShare";
@@ -1028,15 +1028,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     return out;
   }, [forecasts, pinKeys]);
-  // the rating the ruler explains: the one a notification pointed at, else the newest. Keyed on
-  // pinKeys (kept for this whole view), not hotKeys (cleared after the 2s glow): on hotKeys the
-  // ruler swapped to another rating mid-read, and the list under it jumped. A notified rating
-  // dated over 7 days ago (one the feed picked up late) does not lead: the card showed a July
-  // target as today's news over December's ratings. Then the newest leads.
-  const fcFocus = useMemo(() => {
-    const since = reviewCutoff(Date.now());
-    return fcOrdered.find((f) => pinKeys.has(reviewKey(f)) && f.d >= since) ?? fcOrdered[0] ?? null;
-  }, [fcOrdered, pinKeys]);
+  // the ruler is all analysts together: the average target vs. today, and the spread of targets.
+  // A notification only scrolls the list to its rating (below); it never picks the ruler.
+  const fcSpread = useMemo(() => {
+    const pts = (forecasts ?? []).map((f) => f.pt).filter((v): v is number => v != null && v > 0);
+    return pts.length ? { lo: Math.min(...pts), hi: Math.max(...pts) } : null;
+  }, [forecasts]);
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
     if (!fcSort) return fcOrdered;
@@ -2130,8 +2127,8 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
           })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
           <div className="mkm-scroll" ref={fcScrollRef} onScroll={onFcScroll}>
-            {fcFocus && price != null && price > 0 && (
-              <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
+            {price != null && price > 0 && stock.pt != null && stock.pt > 0 && (
+              <TargetRuler px={price} pt={stock.pt} up={upside} n={totalAnalysts} spread={fcSpread} usd={fcUsd} />
             )}
             <div className="mkm-fcfull mkm-fcfull-modal">
               <div className="mkm-fctable">
@@ -2205,40 +2202,35 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
 
 /* Where the stock is today against what one analyst now expects, and what they expected before.
    A plain track with three marks; the values sit in a row under it so labels never collide. */
-function TargetRuler({ px, f, usd, date }: { px: number; f: Forecast; usd: (v: number) => string; date: string }) {
-  const was = f.opt != null && f.opt !== f.pt ? f.opt : null;
-  const vals = [px, f.pt, ...(was != null ? [was] : [])];
+// All analysts at once: today's price, the average target, and how far apart the targets are.
+// `up` is the same upside the stock page shows, so the two never disagree.
+function TargetRuler({ px, pt, up: upPct, n, spread, usd }: {
+  px: number; pt: number; up: number | null; n: number; spread: { lo: number; hi: number } | null; usd: (v: number) => string;
+}) {
+  const vals = [px, pt];
   const min = Math.min(...vals), max = Math.max(...vals);
   const pad = (max - min) * 0.12 || max * 0.05;
   const lo = Math.max(0, min - pad), hi = max + pad;
   const at = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
-  const up = f.pt >= px;
-  const gap = ((f.pt - px) / px) * 100;
-  const move = was != null ? ((f.pt - was) / was) * 100 : null;
-  const who = f.f || f.n || "This analyst";
+  const gap = upPct ?? ((pt - px) / px) * 100;
+  const up = gap >= 0;
   return (
-    <div className="tr-box" role="img" aria-label={`Today ${usd(px)}, ${who} target ${usd(f.pt)}${was != null ? `, was ${usd(was)}` : ""}`}>
+    <div className="tr-box" role="img" aria-label={`Today ${usd(px)}, average analyst target ${usd(pt)}`}>
       <div className="tr-cap">
-        <b>{who}</b> · {(f.r || "Rating").replace(/^./, (c) => c.toUpperCase())} · {date}
+        <b>{n > 0 ? `All ${n} analysts` : "All analysts"}</b>
       </div>
       <div className="tr-say">
-        {was != null ? (
-          <>Target {move! >= 0 ? "raised" : "cut"} <b className={move! >= 0 ? "up" : "dn"}>{Math.abs(move!).toFixed(1)}%</b>, now </>
-        ) : (
-          <>Target is </>
-        )}
-        <b className={up ? "up" : "dn"}>{Math.abs(gap).toFixed(1)}% {up ? "above" : "below"}</b> today's price
+        Average target is <b className={up ? "up" : "dn"}>{Math.abs(gap).toFixed(1)}% {up ? "above" : "below"}</b> today's price
       </div>
       <div className="tr-track" aria-hidden="true">
-        <span className={`tr-band ${up ? "up" : "dn"}`} style={{ left: at(Math.min(px, f.pt)), width: `calc(${at(Math.max(px, f.pt))} - ${at(Math.min(px, f.pt))})` }} />
-        {was != null && <i className="tr-m was" style={{ left: at(was) }} />}
+        <span className={`tr-band ${up ? "up" : "dn"}`} style={{ left: at(Math.min(px, pt)), width: `calc(${at(Math.max(px, pt))} - ${at(Math.min(px, pt))})` }} />
         <i className="tr-m now" style={{ left: at(px) }} />
-        <i className={`tr-m tgt ${up ? "up" : "dn"}`} style={{ left: at(f.pt) }} />
+        <i className={`tr-m tgt ${up ? "up" : "dn"}`} style={{ left: at(pt) }} />
       </div>
       <div className="tr-keys">
         <span><i className="tr-m now" />Today <b>{usd(px)}</b></span>
-        {was != null && <span><i className="tr-m was" />Was <b>{usd(was)}</b></span>}
-        <span><i className={`tr-m tgt ${up ? "up" : "dn"}`} />{was != null ? "New target" : "Target"} <b>{usd(f.pt)}</b></span>
+        <span><i className={`tr-m tgt ${up ? "up" : "dn"}`} />Average target <b>{usd(pt)}</b></span>
+        {spread && spread.hi > spread.lo && <span>Targets <b>{usd(spread.lo)}–{usd(spread.hi)}</b></span>}
       </div>
     </div>
   );
