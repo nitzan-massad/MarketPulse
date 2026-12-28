@@ -155,6 +155,18 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
     });
     setJump(k); // scrolled once the section has rendered open (effect below)
   };
+  // a long page: past a screen and a half, a light arrow takes it back to the top
+  const [toTop, setToTop] = useState(false);
+  useEffect(() => {
+    const on = () => setToTop(window.scrollY > 1200);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const goTop = () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
   const [jump, setJump] = useState<string | null>(null);
   useEffect(() => {
     if (!jump) return;
@@ -311,6 +323,13 @@ export default function NewArrivals({ onOpen, onOpenReview, marks, onMark }: New
           </section>
           );
         })
+      )}
+      {toTop && (
+        <div className="nw-totop-wrap">
+          <button type="button" className="mkm-totop nw-totop" aria-label="Back to top" onClick={goTop}>
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </button>
+        </div>
       )}
     </div>
   );

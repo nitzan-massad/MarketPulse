@@ -3357,3 +3357,9 @@ button.pe-col{cursor:pointer}
 .mkm-totop:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
 @keyframes mkm-totop-in{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){ .mkm-totop{animation:none} }
+
+/* What's new: the same light arrow, stuck to the bottom of the screen in the middle of the page
+   column (sticky, so it centres on the content, not on the window with the side menu) */
+.nw-totop-wrap{position:sticky; bottom:24px; height:0; display:flex; justify-content:center; z-index:20; pointer-events:none}
+.nw-totop.mkm-totop{position:relative; left:auto; bottom:auto; margin:-40px 0 0; pointer-events:auto}
+@media(max-width:640px){ .nw-totop-wrap{bottom:calc(84px + env(safe-area-inset-bottom, 0px))} }
