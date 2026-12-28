@@ -1,45 +1,5 @@
 [
   {
-    "ts": "2026-10-21T10:26:03.592Z",
-    "date": "2026-10-21",
-    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "calls": {
-      "writer": 15,
-      "descriptor": 0,
-      "image": 0
-    },
-    "measuredNeurons": 615.92,
-    "estimatedNeurons": 0,
-    "totalNeurons": 615.92,
-    "publishedCount": 1,
-    "stageMs": {
-      "writer": 4004,
-      "descriptor": 0,
-      "image": 1204,
-      "wikimedia": 0
-    },
-    "candidates": {
-      "generated": 15,
-      "used": 1,
-      "outscored": 0,
-      "rejected": 14
-    },
-    "rejectionReasons": {
-      "duplicate of a recent post": 11,
-      "fabricated number": 3
-    },
-    "hookOutcomes": {
-      "surprise": {
-        "attempted": 2,
-        "published": 0
-      },
-      "contrarian": {
-        "attempted": 1,
-        "published": 1
-      }
-    }
-  },
-  {
     "ts": "2026-10-21T19:40:19.733Z",
     "date": "2026-10-21",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -9478,6 +9438,54 @@
         "published": 0
       },
       "contrarian": {
+        "attempted": 2,
+        "published": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-12-28T22:51:13.282Z",
+    "date": "2026-12-28",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "calls": {
+      "writer": 35,
+      "descriptor": 0,
+      "image": 0
+    },
+    "measuredNeurons": 1443.05,
+    "estimatedNeurons": 0,
+    "totalNeurons": 1443.05,
+    "publishedCount": 1,
+    "stageMs": {
+      "writer": 15037,
+      "descriptor": 1,
+      "image": 1295,
+      "wikimedia": 0
+    },
+    "candidates": {
+      "generated": 35,
+      "used": 1,
+      "outscored": 0,
+      "rejected": 34
+    },
+    "rejectionReasons": {
+      "duplicate of a recent post": 33,
+      "fabricated number": 1
+    },
+    "hookOutcomes": {
+      "surprise": {
+        "attempted": 2,
+        "published": 0
+      },
+      "record": {
+        "attempted": 1,
+        "published": 0
+      },
+      "steady": {
+        "attempted": 2,
+        "published": 0
+      },
+      "newcomer": {
         "attempted": 2,
         "published": 1
       }
