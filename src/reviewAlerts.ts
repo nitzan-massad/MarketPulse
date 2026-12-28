@@ -26,8 +26,8 @@ export function reviewKey(f: ReviewLike): string {
 
 // How old a rating may be and still count as news. Same window as the feed the push Worker reads
 // (ci/build-reviews-recent.mjs RECENT_DAYS). An older one the feed only now picked up (a July one,
-// first seen in December) still rings the open tab's bell, but labeled older, and does not lead the
-// stock's ratings card.
+// first seen in December) still rings the open tab's bell (which shows the rating's date) but does not
+// lead the stock's ratings card.
 export const NEW_REVIEW_DAYS = 7;
 export const reviewCutoff = (now: number): string => new Date(now - NEW_REVIEW_DAYS * 864e5).toISOString().slice(0, 10);
 
@@ -55,9 +55,3 @@ export function allReviewKeys(current: ReviewLike[]): string[] {
 // The rating date inside a key ("analyst|firm|YYYY-MM-DD|rating|target").
 export const keyDate = (k: string): string => k.split("|")[2] ?? "";
 
-// A notification whose ratings are all dated before the window counted back from when it rang:
-// ratings the feed picked up late, not new ones.
-export function lateOnly(keys: readonly string[], at: number): boolean {
-  const since = reviewCutoff(at);
-  return keys.length > 0 && keys.every((k) => keyDate(k) < since);
-}

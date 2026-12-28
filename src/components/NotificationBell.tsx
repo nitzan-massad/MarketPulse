@@ -9,7 +9,7 @@ import { DATE_LOCALE } from "../lib";
 import { currentStocks } from "../stocks";
 import { ago } from "./Masthead";
 import { tldrOf, useTldrs } from "../tldr";
-import { keyDate, lateOnly } from "../reviewAlerts";
+import { keyDate } from "../reviewAlerts";
 
 // "2026-07-16" -> "Jul 16" (read as UTC: a date-only string, so no local-zone shift)
 const fmtRatingDay = (d: string): string =>
@@ -264,9 +264,8 @@ export default function NotificationBell({
     if (n.type === "review") {
       const keys = n.keys ?? [];
       const count = keys.length || 1;
-      // ratings the feed picked up late: say so, with their own date, not "new"
-      const late = lateOnly(keys, n.at);
-      const lateFrom = late ? fmtRatingDay(keys.map(keyDate).sort().pop() ?? "") : "";
+      // the rating's own date: a late one the feed only now picked up reads as July, not today
+      const day = fmtRatingDay(keys.map(keyDate).sort().pop() ?? "");
       return (
         <button key={n.id} className={`nb-row${cls}`} style={style} role="menuitem" onClick={open}>
           <span className="nb-ico review" title="New analyst rating">{RatingIcon}</span>
@@ -276,9 +275,8 @@ export default function NotificationBell({
               {company ? <span className="nb-co"> · {company}</span> : null}
             </span>
             <span className="nb-rev">
-              {late
-                ? `${count === 1 ? "Older analyst rating" : `${count} older analyst ratings`}, from ${lateFrom}`
-                : count === 1 ? "New analyst rating" : `${count} new analyst ratings`}
+              {count === 1 ? "New analyst rating" : `${count} new analyst ratings`}
+              {day && <span className="nb-revday"> · {day}</span>}
             </span>
             {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}
           </span>
