@@ -7,6 +7,7 @@ import type { Mark, MarkEntry } from "../watchlist";
 import ThumbMark from "./ThumbMark";
 import { LivePx } from "../LivePx";
 import { warmChart } from "../warmChart";
+import BackToTop from "./BackToTop";
 
 
 const isStrongBuy = (r: Stock): boolean => (r.con || "").toLowerCase() === "strongbuy";
@@ -170,6 +171,7 @@ export default function BestOfBest({ onOpen, marks, onMark }: BestOfBestProps) {
           </section>
         );
       })}
+      <BackToTop />
     </div>
   );
 }

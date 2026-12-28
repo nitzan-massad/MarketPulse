@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { haptic } from "./haptics";
 import BestOfBest from "./components/BestOfBest";
 import NewArrivals from "./components/NewArrivals";
+import BackToTop from "./components/BackToTop";
 import Masthead from "./components/Masthead";
 import SidePanel from "./components/SidePanel";
 import FearGreedGauge, { MoodChip } from "./components/FearGreedGauge";
@@ -832,6 +833,7 @@ export default function App() {
             marks={marks}
             onMark={requestMark}
           />
+          <BackToTop />
         </>
       ) : nav === "best" ? (
         <BestOfBest onOpen={handleOpen} marks={marks} onMark={requestMark} />
