@@ -862,6 +862,8 @@ export default function App() {
           }}
         />
       )}
+      {/* a watchlist is short next to the other pages, so the arrow comes sooner */}
+      {nav === "watch" && <BackToTop after={600} />}
       </LiveCtx.Provider>
 
       <Suspense fallback={null}>
