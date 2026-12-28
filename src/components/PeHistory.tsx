@@ -236,8 +236,8 @@ export default function PeHistory({ ticker, name, eps, nowPe, peq, sectorPe, pen
             <p className="pe-note">{all && !enough
               ? "Under half a year with a P/E: too little to say low, medium or high."
               : <>
-                {stats && <span><b className="typ">Orange line ({x1(stats.med)}):</b> {name}’s normal P/E in the past 5 years.</span>}
-                <span><b>Colors:</b> is today low, medium or high for {name}? Compared with its own past, not with other stocks.</span>
+                {stats && <span><b className="typ">Orange line:</b> {name}’s P/E in most years.</span>}
+                <span><b>Colors:</b> today vs. {name}’s own past 5 years.</span>
               </>}</p>
           </div>
         </div>

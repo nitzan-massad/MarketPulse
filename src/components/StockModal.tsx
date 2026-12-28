@@ -1002,10 +1002,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     }
     return out;
   }, [forecasts, pinKeys]);
-  // the rating the ruler explains: the one a notification pointed at, else the newest
+  // the rating the ruler explains: the one a notification pointed at, else the newest. Keyed on
+  // pinKeys (kept for this whole view), not hotKeys (cleared after the 2s glow): on hotKeys the
+  // ruler swapped to another rating mid-read, and the list under it jumped.
   const fcFocus = useMemo(
-    () => fcOrdered.find((f) => hotKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
-    [fcOrdered, hotKeys],
+    () => fcOrdered.find((f) => pinKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
+    [fcOrdered, pinKeys],
   );
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
