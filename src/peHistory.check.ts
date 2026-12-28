@@ -1,5 +1,5 @@
 // Checks for src/peHistory.ts — run by `npm test`.
-import { adjustSplits, closeAt, hasPeHistory, lastYears, parseEps, peColumns, peLevels, peSeries, peStats, quarterTtm, ttmSum, type PePoint } from "./peHistory";
+import { adjustSplits, closeAt, enoughPe, hasPeHistory, lastYears, parseEps, peColumns, peLevels, peSeries, peStats, quarterTtm, ttmSum, type PePoint } from "./peHistory";
 
 let n = 0;
 function eq(actual: unknown, expected: unknown, msg: string) {
@@ -104,11 +104,13 @@ eq(peColumns(weeks.filter((p) => p.d < "2026-02-01"), "1Y").map((c) => c.label +
 eq(peColumns([{ d: "2026-05-04", v: 7 }, { d: "2026-06-01", v: null, high: true }, { d: "2026-07-06", v: null, high: true }], "2Y").map((c) => c.state), ["ok", "high"], "a young stock has fewer columns; over 1000x is its own state");
 eq(peColumns([], "5Y"), [], "no points, no columns");
 const jump = [{ d: "2024-03-04", v: 900 }, { d: "2026-02-02", v: 10 }, { d: "2026-05-04", v: null, loss: true as const }, { d: "2026-08-03", v: 12 }, { d: "2026-11-02", v: 38 }];
-eq(peStats(jump, "1Y"), { med: 12, avg: 20 }, "median and average cover the weeks on screen, skipping losses");
-eq(peStats(jump, "5Y"), { med: 25, avg: 240 }, "a longer range brings the older weeks in");
-eq(peStats([{ d: "2026-01-05", v: null, loss: true }], "1Y"), null, "only losses: no median, no average");
+eq(peStats(jump, "1Y"), { med: 12 }, "the typical P/E covers the weeks on screen, skipping losses");
+eq(peStats(jump, "5Y"), { med: 25 }, "a longer range brings the older weeks in; the 900x week does not drag it up");
+eq(peStats([{ d: "2026-01-05", v: null, loss: true }], "1Y"), null, "only losses: no typical P/E");
 const filled = wk.map((d) => ({ d, v: 10 }));
 eq(hasPeHistory(filled), true, "a year of real weeks is a history");
 eq(hasPeHistory(filled.slice(0, 20)), false, "under half a year of real weeks is not");
+eq(enoughPe(filled.slice(0, 26)), true, "half a year of real weeks is enough for low / medium / high");
+eq(enoughPe([...filled.slice(0, 25), ...filled.slice(25).map((p) => ({ ...p, v: null, high: true as const }))]), false, "over-1000x weeks don't count toward low / medium / high");
 
 console.log(`peHistory.check OK — ${n} assertions`);
