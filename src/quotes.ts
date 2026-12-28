@@ -65,14 +65,31 @@ export function etClock(d: Date = new Date()): EtClock {
 
 const OPEN = 9 * 60 + 30;
 const CLOSE = 16 * 60;
+export const EARLY_CLOSE = 13 * 60; // NYSE half days
+
+/** The session's closing minute. NYSE closes at 13:00 on Dec 24, the day after Thanksgiving, and
+ *  July 3 — Mon-Thu only for the dated two (on a Friday the exchange is shut for the holiday).
+ *  ponytail: rules, not a calendar; a one-off early close needs a line here. */
+export function sessionClose(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const monThu = dow >= 1 && dow <= 4;
+  const half =
+    (m === 12 && d === 24 && monThu) ||
+    (m === 7 && d === 3 && monThu) ||
+    (m === 11 && dow === 5 && d >= 23 && d <= 29); // the Friday after the 4th Thursday (22-28)
+  return half ? EARLY_CLOSE : CLOSE;
+}
+
 // ponytail: no market-holiday calendar (same ceiling as useLiveQuotes' marketOpen) — a holiday
 // reads as a session whose quotes never move; the staleness probe below then hands it to
 // Finnhub, which is equally quiet. Add a holiday list if that ever matters.
 export function sessionOf(c: EtClock): Session {
   if (c.weekend) return "closed";
   if (c.mins >= 4 * 60 && c.mins < OPEN) return "pre";
-  if (c.mins >= OPEN && c.mins < CLOSE) return "regular";
-  if (c.mins >= CLOSE && c.mins < 20 * 60) return "post";
+  const close = sessionClose(c.ymd);
+  if (c.mins >= OPEN && c.mins < close) return "regular";
+  if (c.mins >= close && c.mins < 20 * 60) return "post";
   return "closed";
 }
 

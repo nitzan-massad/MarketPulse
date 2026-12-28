@@ -42,6 +42,7 @@ import {
   PROBE_MS,
   readQuotes,
   sameQuotes,
+  sessionClose,
   sessionOf,
   STALE_GRACE_MIN,
   type CnbcMap,
@@ -116,6 +117,17 @@ eq(
   "sessionOf minute edges 239/240/569/570/959/960/1199/1200",
   [239, 240, 569, 570, 959, 960, 1199, 1200].map((m) => sessionOf(clk(m))),
   ["closed", "pre", "pre", "regular", "regular", "post", "post", "closed"],
+);
+// NYSE half days close at 13:00: Dec 24, the day after Thanksgiving, July 3 (Mon-Thu only —
+// on a Friday the exchange is shut for the observed holiday).
+for (const d of ["2026-12-24", "2026-11-27", "2024-11-29", "2025-11-28", "2025-07-03", "2024-07-03", "2024-12-24"])
+  eq(`${d} closes at 13:00`, sessionClose(d), 780);
+for (const d of ["2026-12-23", "2026-12-28", "2026-11-20", "2026-11-26", "2024-11-22", "2026-07-02", "2026-07-03", "2027-12-24"])
+  eq(`${d} closes at 16:00`, sessionClose(d), 960);
+eq(
+  "sessionOf half day edges 569/570/779/780/959/1199/1200",
+  [569, 570, 779, 780, 959, 1199, 1200].map((m) => sessionOf(clk(m, false, "2026-12-24"))),
+  ["pre", "regular", "regular", "post", "post", "post", "closed"],
 );
 eq("sessionOf weekend at 10:00 closed", sessionOf(clk(600, true)), "closed");
 

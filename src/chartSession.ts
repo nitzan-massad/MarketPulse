@@ -1,11 +1,26 @@
-// Pure helper for the 1-day intraday chart's session state. Dependency-free (no React)
+// Pure helper for the 1-day intraday chart's session state. No React (only quotes.ts's clock rules),
 // so it can be unit-checked — see chartSession.check.ts.
 //
 // The 1D feed (CNBC 5-minute bars, regular hours) can span more than one session (Twelve
 // Data's fallback feed always does mid-session). Keeping only the latest session lets the
-// chart draw a fixed 9:30–16:00 axis with the untraded remainder shaded.
+// chart draw a fixed 9:30–16:00 axis (9:30–13:00 on a half day) with the untraded remainder shaded.
+import { sessionClose } from "./quotes";
+
 export const SESSION_OPEN = 9 * 60 + 30; // 9:30 -> 570
-export const SESSION_CLOSE = 16 * 60; // 16:00 -> 960
+
+/** Intraday bars without the prints after their own day's close; daily stamps pass through. Both
+ *  feeds are trimmed to 16:00, so a half day still carries 13:05-15:55 after-hours prints.
+ *  Nothing left -> null (no series). */
+export function trimToClose(s: { closes: number[]; stamps: string[] }): { closes: number[]; stamps: string[] } | null {
+  const keep = s.stamps.map((x) => {
+    const [d, t] = x.split(" ");
+    if (!t) return true;
+    const [hh, mm] = t.split(":").map(Number);
+    return hh * 60 + mm <= sessionClose(d);
+  });
+  const closes = s.closes.filter((_, i) => keep[i]);
+  return closes.length ? { closes, stamps: s.stamps.filter((_, i) => keep[i]) } : null;
+}
 
 export interface SessionSlice {
   closes: number[];
@@ -40,6 +55,7 @@ export function sessionSlice(closes: number[], stamps: string[], now: EasternNow
   if (parsed.some((p) => p === null)) return null;
   const p = parsed as { d: string; min: number }[];
   const lastDate = p[p.length - 1].d;
+  const close = sessionClose(lastDate);
   const keep: number[] = [];
   for (let i = 0; i < p.length; i++) if (p[i].d === lastDate) keep.push(i);
   if (!keep.length) return null;
@@ -48,24 +64,24 @@ export function sessionSlice(closes: number[], stamps: string[], now: EasternNow
   // Live ONLY if the latest bar is today's session AND the Eastern clock is inside
   // regular hours. On any non-trading day there's no bar dated today -> not live,
   // so an illiquid stock whose last print was before 16:00 no longer reads as open.
-  const live = !!now && lastDate === now.date && now.min >= SESSION_OPEN && now.min < SESSION_CLOSE;
+  const live = !!now && lastDate === now.date && now.min >= SESSION_OPEN && now.min < close;
   return {
     closes: keep.map((i) => closes[i]),
     mins,
     dStart: Math.min(SESSION_OPEN, mins[0]),
-    dEnd: Math.max(SESSION_CLOSE, lastMin),
+    dEnd: Math.max(close, lastMin),
     lastMin,
     live,
     date: lastDate,
   };
 }
 
-// Is the US market open right now? Weekday + regular hours in Eastern. (Holidays aren't
+// Is the US market open right now? Weekday + regular hours in Eastern, half days included. (Holidays aren't
 // modeled — a rare weekday false-positive — but weekends/nights are correct.)
 export function marketOpen(now: EasternNow = easternNow()): boolean {
   const [y, m, d] = now.date.split("-").map(Number);
   const dow = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12)).getUTCDay(); // 0=Sun … 6=Sat
-  return dow >= 1 && dow <= 5 && now.min >= SESSION_OPEN && now.min < SESSION_CLOSE;
+  return dow >= 1 && dow <= 5 && now.min >= SESSION_OPEN && now.min < sessionClose(now.date);
 }
 
 // Current US-Eastern wall clock, via Intl (handles DST). Browser/Node both have Date here.

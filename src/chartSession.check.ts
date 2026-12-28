@@ -3,7 +3,7 @@
 //   npx tsc src/chartSession.ts src/chartSession.check.ts --outDir /tmp/cs \
 //     --module commonjs --target es2020 --lib es2020,dom --skipLibCheck \
 //   && node /tmp/cs/chartSession.check.js
-import { fmtMin, marketOpen, nearestIndex, sessionSlice } from "./chartSession";
+import { fmtMin, marketOpen, nearestIndex, sessionSlice, trimToClose } from "./chartSession";
 
 let failed = 0;
 function eq(label: string, got: unknown, want: unknown): void {
@@ -61,6 +61,28 @@ eq("Saturday is closed", marketOpen({ date: "2026-07-25", min: 12 * 60 }), false
 eq("Friday midday is open", marketOpen({ date: "2026-07-24", min: 12 * 60 }), true);
 eq("Friday after 16:00 is closed", marketOpen({ date: "2026-07-24", min: 16 * 60 + 5 }), false);
 eq("Friday pre-open is closed", marketOpen({ date: "2026-07-24", min: 9 * 60 }), false);
+
+// half days close at 13:00 (which days: quotes.check.ts)
+eq("half day 12:59 is open", marketOpen({ date: "2026-12-24", min: 779 }), true);
+eq("half day 13:00 is closed", marketOpen({ date: "2026-12-24", min: 780 }), false);
+// UTHR 2026-12-24: a stray 13:35 print dragged a flat line past the close on a 16:00 axis
+const late = { closes: [562.71, 562.72, 562.72], stamps: ["2026-12-24 12:55", "2026-12-24 13:00", "2026-12-24 13:35"] };
+const trimmed = trimToClose(late)!;
+eq("late prints dropped, arrays stay parallel", trimmed, { closes: [562.71, 562.72], stamps: ["2026-12-24 12:55", "2026-12-24 13:00"] });
+eq("input is not mutated", late.closes.length, 3);
+const half = sessionSlice(trimmed.closes, trimmed.stamps, { date: "2026-12-28", min: 480 })!;
+eq("half day axis ends at 13:00", [half.mins, half.dEnd, half.live], [[775, 780], 780, false]);
+eq("half day afternoon is not live", sessionSlice(trimmed.closes, trimmed.stamps, { date: "2026-12-24", min: 840 })!.live, false);
+eq("only late prints -> null", trimToClose({ closes: [1], stamps: ["2026-12-24 13:35"] }), null);
+eq(
+  "only late prints today -> the previous session remains",
+  trimToClose({ closes: [1, 2], stamps: ["2026-12-23 15:55", "2026-12-24 13:35"] }),
+  { closes: [1], stamps: ["2026-12-23 15:55"] },
+);
+const normal = { closes: [1, 2], stamps: ["2026-12-23 09:30", "2026-12-23 15:55"] };
+eq("a normal day is untouched", trimToClose(normal), normal);
+const dailyBars = { closes: [1, 2], stamps: ["2026-12-23", "2026-12-24"] };
+eq("daily stamps are untouched", trimToClose(dailyBars), dailyBars);
 
 // nearestIndex — the chart scrubber snaps to a real data point
 const XS = [0, 10, 20, 30, 40];

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import TapSwitch from "./TapSwitch";
 import { createPortal } from "react-dom";
-import { easternNow, type EasternNow, fmtMin, marketOpen, nearestIndex, sessionSlice } from "../chartSession";
+import { easternNow, type EasternNow, fmtMin, marketOpen, nearestIndex, sessionSlice, trimToClose } from "../chartSession";
 import { fetchForecasts, peekForecasts, type Forecast } from "../forecasts";
 import { trackedPayload, useTrackedRev } from "../stocks";
 import sectorPe from "../data/sectors.json";
@@ -23,7 +23,7 @@ import { aiTone, Chip, ConsPill } from "./StockTable";
 import PeHistory from "./PeHistory";
 import { parseEps, type EpsPoint } from "../peHistory";
 import { earningsParts, fromEntry, todayYmd, type Earnings } from "../earnings";
-import { etClock, extNow, mergeModal, sessionOf, needsFhQuote, normSym, quoteStale, type CnbcQuote, type Session } from "../quotes";
+import { EARLY_CLOSE, etClock, extNow, mergeModal, sessionOf, needsFhQuote, normSym, quoteStale, type CnbcQuote, type Session } from "../quotes";
 import { readBars, sessionBase, withLive, type BarKind } from "../chartBars";
 import { WORKER_URL } from "../workerUrl";
 import { freshQuote } from "../quoteStore";
@@ -426,7 +426,10 @@ async function fetchSeries(ticker: string, range: RangeId | "PE", warm = false):
       const r = await fetch(`${WORKER_URL}/bars?symbol=${encodeURIComponent(sym)}&range=${range}`, {
         signal: AbortSignal.timeout(10_000),
       });
-      if (r.ok) s = readBars(await r.json());
+      if (r.ok) {
+        const b = readBars(await r.json());
+        s = b && trimToClose(b);
+      }
       else if (r.status === 400) fallback = false;
     } catch {
       /* network / timeout -> fallback */
@@ -455,7 +458,9 @@ async function fetchSeriesTD(ticker: string, range: RangeId): Promise<Series> {
     .reverse() // -> oldest-first for plotting
     .filter((b) => isFinite(b.c));
   if (clean.length === 0) throw new Error("no closes");
-  return { closes: clean.map((b) => b.c), stamps: clean.map((b) => b.t) };
+  const s = trimToClose({ closes: clean.map((b) => b.c), stamps: clean.map((b) => b.t) });
+  if (!s) throw new Error("no closes");
+  return s;
 }
 
 // Apple-Stocks-style chart geometry, in a fixed 600x140 SVG box (scales uniformly
@@ -476,8 +481,9 @@ interface ChartModel {
   baseY: number; // dashed reference line (1D: prev close; other ranges: opening price)
   priceTicks: { y: number; label: string }[];
   dateTicks: { x: number; label: string; future?: boolean }[]; // future = time not yet traded
-  remaining?: { x: number; w: number }; // 1D live: shaded untraded strip to 16:00
+  remaining?: { x: number; w: number }; // 1D live: shaded untraded strip to the close
   live?: boolean; // 1D: session still open
+  dayLabel?: string; // 1D closed: which session this is, "Thu, Dec 24"
   nowLabel?: string; // 1D live: "H:MM" of the latest bar
   pts: { x: number; y: number; v: number; s: string }[]; // every plotted point — drives the scrubber
 }
@@ -529,7 +535,7 @@ function buildChart(
   const plotR0 = CW - C_R;
   const plotB0 = CH - C_B;
 
-  // 1D intraday: fixed 9:30–16:00 axis over the latest session, remainder shaded (#3).
+  // 1D intraday: fixed axis over the latest session, 9:30 to its close (16:00, or 13:00 on a half day), remainder shaded (#3).
   const slice = intraday && opts.is1D ? sessionSlice(closes, stamps, opts.now ?? null) : null;
   if (slice) {
     const c = slice.closes;
@@ -543,8 +549,11 @@ function buildChart(
     const area = `${line} L${lastX.toFixed(1)} ${plotB0} L${x(slice.dStart).toFixed(1)} ${plotB0} Z`;
     const dp = hi >= 100 ? 0 : hi >= 10 ? 1 : hi >= 0.01 ? 2 : 4; // 4dp under a cent, or every tick reads 0.00
     const priceTicks = niceTicks(lo, hi, 4).filter((v) => v >= lo && v <= hi).map((v) => ({ y: y(v), label: v.toFixed(dp) }));
-    const dateTicks = [570, 660, 750, 840, 960] // 9:30, 11:00, 12:30, 14:00, 16:00
-      .filter((m) => m >= slice.dStart && m <= slice.dEnd)
+    const early = slice.dEnd === EARLY_CLOSE;
+    const [yy, mo, da] = slice.date.split("-").map(Number);
+    const day = new Date(yy, mo - 1, da).toLocaleDateString(DATE_LOCALE, { weekday: "short", month: "short", day: "numeric" });
+    // 9:30, 11:00, 12:30, 14:00, 16:00 — or 9:30, 10:30, 11:30, 13:00 on a half day
+    const dateTicks = (early ? [570, 630, 690, 780] : [570, 660, 750, 840, 960])
       .map((m) => ({ x: x(m), label: fmtMin(m), future: m > slice.lastMin }));
     return {
       line, area, lastX, lastY,
@@ -553,6 +562,7 @@ function buildChart(
       priceTicks, dateTicks,
       remaining: slice.live ? { x: lastX, w: plotR0 - lastX } : undefined,
       live: slice.live,
+      dayLabel: slice.live ? undefined : early ? `${day} · early close` : day,
       nowLabel: fmtMin(slice.lastMin),
       // the kept session is the tail of `stamps`, so map back for a date+time label
       pts: c.map((v, i) => ({
@@ -1550,9 +1560,9 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               )}
             </div>
 
-            {/* scrub readout — height always reserved so the chart never jumps */}
-            <div className={`mkm-scrub${scrubPt ? " on" : ""}`} aria-live="off">
-              <span className="mkm-scrub-t">{scrubPt ? scrubPt.s : " "}</span>
+            {/* scrub readout, or the closed session's day when idle — height always reserved so the chart never jumps */}
+            <div className={`mkm-scrub${scrubPt || chart?.dayLabel ? " on" : ""}`} aria-live="off">
+              <span className="mkm-scrub-t">{scrubPt ? scrubPt.s : chart?.dayLabel ?? " "}</span>
               <span className="mkm-scrub-p">{scrubPt ? usd(scrubPt.v) : " "}</span>
             </div>
 
