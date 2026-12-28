@@ -8,7 +8,7 @@ import sectorPe from "../data/sectors.json";
 import tldrsUrl from "../data/company-tldrs.json?url";
 import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
 import Info from "./Info";
-import { reviewKey, unmark } from "../reviewAlerts";
+import { reviewCutoff, reviewKey, unmark } from "../reviewAlerts";
 import type { Stock } from "../types";
 import { tickerTarget, type TickerView } from "../share";
 import { useShare } from "../useShare";
@@ -1004,11 +1004,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   }, [forecasts, pinKeys]);
   // the rating the ruler explains: the one a notification pointed at, else the newest. Keyed on
   // pinKeys (kept for this whole view), not hotKeys (cleared after the 2s glow): on hotKeys the
-  // ruler swapped to another rating mid-read, and the list under it jumped.
-  const fcFocus = useMemo(
-    () => fcOrdered.find((f) => pinKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
-    [fcOrdered, pinKeys],
-  );
+  // ruler swapped to another rating mid-read, and the list under it jumped. A notified rating
+  // dated over 7 days ago (one the feed picked up late) does not lead: the card showed a July
+  // target as today's news over December's ratings. Then the newest leads.
+  const fcFocus = useMemo(() => {
+    const since = reviewCutoff(Date.now());
+    return fcOrdered.find((f) => pinKeys.has(reviewKey(f)) && f.d >= since) ?? fcOrdered[0] ?? null;
+  }, [fcOrdered, pinKeys]);
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
     if (!fcSort) return fcOrdered;
