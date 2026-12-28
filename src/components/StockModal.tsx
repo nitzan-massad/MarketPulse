@@ -984,6 +984,24 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     return () => window.clearTimeout(id);
   }, [highlightReviews, forecasts]);
 
+  // ...and bring the notified rating into view: an older one sits far down the date-ordered list.
+  // After the list's open animation, and only when the row is out of view (a fresh one is near the
+  // top already). Scrolls the list's own scroller, not the page behind it.
+  const fcScrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pinKeys.size || !fcOpen) return;
+    const id = window.setTimeout(() => {
+      const box = fcScrollRef.current;
+      const row = box?.querySelector<HTMLElement>(".mkm-fcpin");
+      if (!box || !row) return;
+      const b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+      if (r.top >= b.top && r.bottom <= b.bottom) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      box.scrollTo({ top: box.scrollTop + r.top - b.top - (b.height - r.height) / 2, behavior: reduce ? "auto" : "smooth" });
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [pinKeys, fcOpen]);
+
   // Date order stays; the notification's rows only win the tie within their own date, so a
   // busy day never pushes them below that day's other ratings. The list arrives date-sorted
   // (every ci/ writer sorts on `d`), so each date is one contiguous run: within a run, pinned
@@ -2103,7 +2121,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             );
           })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
-          <div className="mkm-scroll">
+          <div className="mkm-scroll" ref={fcScrollRef}>
             {fcFocus && price != null && price > 0 && (
               <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
             )}
@@ -2134,9 +2152,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 </div>
                 {fcRows.map((f, i) => {
                   const up = fcUpside(f.pt);
-                  const hot = hotKeys.has(reviewKey(f));
+                  const k = reviewKey(f);
+                  const hot = hotKeys.has(k);
+                  // the notified rows keep a thin mark after the glow, so a scrolled-to one stays findable
+                  const pin = pinKeys.has(k);
                   return (
-                    <div className={`mkm-fcfrow${hot ? " mkm-fchot" : ""}`} key={i}>
+                    <div className={`mkm-fcfrow${hot ? " mkm-fchot" : ""}${pin ? " mkm-fcpin" : ""}`} key={i}>
                       <span className="mkm-fcdate">{fmtFcDate(f.d)}</span>
                       <span className="mkm-fcan">
                         <b>{f.n || "—"}</b>

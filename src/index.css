@@ -1035,6 +1035,7 @@ thead th:hover .col-resize::after{opacity:.6}
   align-items:center; column-gap:10px; padding:9px 0; border-top:1px solid var(--t-line-2); font-size:12px}
 .mkm-fcfrow:first-child{border-top:0}
 .mkm-fcfrow{transition:background-color 1.1s ease, box-shadow 1.1s ease}
+.mkm-fcfrow.mkm-fcpin{box-shadow:inset 3px 0 0 var(--gold)}
 .mkm-fcfrow.mkm-fchot{background-color:color-mix(in srgb, var(--gold) 12%, transparent); box-shadow:inset 3px 0 0 var(--gold)}
 @media (prefers-reduced-motion:reduce){ .mkm-fcfrow{transition:none} }
 .mkm-fcfrow .mkm-fcpos, .mkm-fcfrow .mkm-fctgt, .mkm-fcfrow .mkm-fcup, .mkm-fcfrow .mkm-fcdate{text-align:right}
