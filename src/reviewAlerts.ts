@@ -24,9 +24,10 @@ export function reviewKey(f: ReviewLike): string {
   return unmark([f.n ?? "", f.f ?? "", f.d ?? "", f.r ?? "", f.pt ?? ""].join("|"));
 }
 
-// How far back a review may be dated and still ring the bell. Same window as the feed the push
-// Worker reads (ci/build-reviews-recent.mjs RECENT_DAYS): an old rating the feed only now picked up
-// (a July one, first seen in December) is not news, so it joins the seen set silently.
+// How old a rating may be and still count as news. Same window as the feed the push Worker reads
+// (ci/build-reviews-recent.mjs RECENT_DAYS). An older one the feed only now picked up (a July one,
+// first seen in December) still rings the open tab's bell (which shows the rating's date) but does not
+// lead the stock's ratings card.
 export const NEW_REVIEW_DAYS = 7;
 export const reviewCutoff = (now: number): string => new Date(now - NEW_REVIEW_DAYS * 864e5).toISOString().slice(0, 10);
 
@@ -50,3 +51,7 @@ export function newReviewKeys(current: ReviewLike[], seen: readonly string[], si
 export function allReviewKeys(current: ReviewLike[]): string[] {
   return current.map(reviewKey);
 }
+
+// The rating date inside a key ("analyst|firm|YYYY-MM-DD|rating|target").
+export const keyDate = (k: string): string => k.split("|")[2] ?? "";
+

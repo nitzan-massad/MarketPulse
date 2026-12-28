@@ -8,7 +8,7 @@ import sectorPe from "../data/sectors.json";
 import tldrsUrl from "../data/company-tldrs.json?url";
 import { consClass, consLabel, DATE_LOCALE, fmtMc, pxDp, secLabel, TIPS } from "../lib";
 import Info from "./Info";
-import { reviewKey, unmark } from "../reviewAlerts";
+import { reviewCutoff, reviewKey, unmark } from "../reviewAlerts";
 import type { Stock } from "../types";
 import { tickerTarget, type TickerView } from "../share";
 import { useShare } from "../useShare";
@@ -984,6 +984,32 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
     return () => window.clearTimeout(id);
   }, [highlightReviews, forecasts]);
 
+  // ...and bring the notified rating into view: an older one sits far down the date-ordered list.
+  // After the list's open animation, and only when the row is out of view (a fresh one is near the
+  // top already). Scrolls the list's own scroller, not the page behind it.
+  const fcScrollRef = useRef<HTMLDivElement>(null);
+  // a long list: past a screen of scrolling, an arrow takes it back to the top in one tap
+  const [fcToTop, setFcToTop] = useState(false);
+  const onFcScroll = () => setFcToTop((fcScrollRef.current?.scrollTop ?? 0) > 400);
+  const fcGoTop = () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    fcScrollRef.current?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
+  useEffect(() => { if (!fcOpen) setFcToTop(false); }, [fcOpen]);
+  useEffect(() => {
+    if (!pinKeys.size || !fcOpen) return;
+    const id = window.setTimeout(() => {
+      const box = fcScrollRef.current;
+      const row = box?.querySelector<HTMLElement>(".mkm-fcpin");
+      if (!box || !row) return;
+      const b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+      if (r.top >= b.top && r.bottom <= b.bottom) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      box.scrollTo({ top: box.scrollTop + r.top - b.top - (b.height - r.height) / 2, behavior: reduce ? "auto" : "smooth" });
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [pinKeys, fcOpen]);
+
   // Date order stays; the notification's rows only win the tie within their own date, so a
   // busy day never pushes them below that day's other ratings. The list arrives date-sorted
   // (every ci/ writer sorts on `d`), so each date is one contiguous run: within a run, pinned
@@ -1004,11 +1030,13 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
   }, [forecasts, pinKeys]);
   // the rating the ruler explains: the one a notification pointed at, else the newest. Keyed on
   // pinKeys (kept for this whole view), not hotKeys (cleared after the 2s glow): on hotKeys the
-  // ruler swapped to another rating mid-read, and the list under it jumped.
-  const fcFocus = useMemo(
-    () => fcOrdered.find((f) => pinKeys.has(reviewKey(f))) ?? fcOrdered[0] ?? null,
-    [fcOrdered, pinKeys],
-  );
+  // ruler swapped to another rating mid-read, and the list under it jumped. A notified rating
+  // dated over 7 days ago (one the feed picked up late) does not lead: the card showed a July
+  // target as today's news over December's ratings. Then the newest leads.
+  const fcFocus = useMemo(() => {
+    const since = reviewCutoff(Date.now());
+    return fcOrdered.find((f) => pinKeys.has(reviewKey(f)) && f.d >= since) ?? fcOrdered[0] ?? null;
+  }, [fcOrdered, pinKeys]);
   // a header click re-sorts; until then the list keeps its date order with today's news pinned
   const fcRows = useMemo(() => {
     if (!fcSort) return fcOrdered;
@@ -2101,7 +2129,7 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
             );
           })()}
           {fcShare.copyFailed && <ShareFail url={fcShare.url} />}
-          <div className="mkm-scroll">
+          <div className="mkm-scroll" ref={fcScrollRef} onScroll={onFcScroll}>
             {fcFocus && price != null && price > 0 && (
               <TargetRuler px={price} f={fcFocus} usd={fcUsd} date={fmtFcDate(fcFocus.d)} />
             )}
@@ -2132,9 +2160,12 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
                 </div>
                 {fcRows.map((f, i) => {
                   const up = fcUpside(f.pt);
-                  const hot = hotKeys.has(reviewKey(f));
+                  const k = reviewKey(f);
+                  const hot = hotKeys.has(k);
+                  // the notified rows keep a thin mark after the glow, so a scrolled-to one stays findable
+                  const pin = pinKeys.has(k);
                   return (
-                    <div className={`mkm-fcfrow${hot ? " mkm-fchot" : ""}`} key={i}>
+                    <div className={`mkm-fcfrow${hot ? " mkm-fchot" : ""}${pin ? " mkm-fcpin" : ""}`} key={i}>
                       <span className="mkm-fcdate">{fmtFcDate(f.d)}</span>
                       <span className="mkm-fcan">
                         <b>{f.n || "—"}</b>
@@ -2158,6 +2189,11 @@ function StockCard({ stock, onClose, tracked, onToggleTrack, covered = true, use
               </div>
             </div>
           </div>
+          {fcToTop && (
+            <button type="button" className="mkm-totop" aria-label="Back to top" onClick={fcGoTop}>
+              <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+          )}
           {fcShare.burst && <ShareBurst id={fcShare.burst} onDone={fcShare.onBurstDone} />}
         </div>
       </div>,

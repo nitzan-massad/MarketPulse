@@ -9,6 +9,11 @@ import { DATE_LOCALE } from "../lib";
 import { currentStocks } from "../stocks";
 import { ago } from "./Masthead";
 import { tldrOf, useTldrs } from "../tldr";
+import { keyDate } from "../reviewAlerts";
+
+// "2026-07-16" -> "Jul 16" (read as UTC: a date-only string, so no local-zone shift)
+const fmtRatingDay = (d: string): string =>
+  d ? new Date(`${d}T00:00:00Z`).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric", timeZone: "UTC" }) : "";
 
 // "10/03" — the row's gray "since" date; the group header (Today / Earlier) carries the year
 const fmtTrackedDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { month: "short", day: "numeric" });
@@ -257,7 +262,10 @@ export default function NotificationBell({
       );
     }
     if (n.type === "review") {
-      const count = n.keys?.length ?? 1;
+      const keys = n.keys ?? [];
+      const count = keys.length || 1;
+      // the rating's own date: a late one the feed only now picked up reads as July, not today
+      const day = fmtRatingDay(keys.map(keyDate).sort().pop() ?? "");
       return (
         <button key={n.id} className={`nb-row${cls}`} style={style} role="menuitem" onClick={open}>
           <span className="nb-ico review" title="New analyst rating">{RatingIcon}</span>
@@ -266,7 +274,10 @@ export default function NotificationBell({
               <span className="nb-tk">{n.ticker}</span>
               {company ? <span className="nb-co"> · {company}</span> : null}
             </span>
-            <span className="nb-rev">{count === 1 ? "New analyst rating" : `${count} new analyst ratings`}</span>
+            <span className="nb-rev">
+              {count === 1 ? "New analyst rating" : `${count} new analyst ratings`}
+              {day && <span className="nb-revday"> · {day}</span>}
+            </span>
             {tldrOf(n.ticker) && <span className="nb-tl">{tldrOf(n.ticker)}</span>}
           </span>
           <span className="nb-when" title={fmtMarkDate(n.at)}>{ago(Date.now() - n.at)}</span>
