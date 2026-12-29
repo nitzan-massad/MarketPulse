@@ -43,6 +43,8 @@ const fill = (path, t) => path.replaceAll("{t}", encodeURIComponent(t));
 export const fnUrl = (kind, t) => `${SRC_BASE}${src(kind)}?payload=${encodeURIComponent(encode(CALLS[kind](t)))}`;
 
 function moved(r) {
+  // a fund/ETF is redirected to its /etf/ page, which has no stock data: final, not a failure
+  if (/^(https?:\/\/[^/]+)?\/etf\//.test(r.href || "")) throw new Error("not covered upstream (ETF)");
   const t = String(r.href || "").match(/\/stocks\/([^/]+)\//)?.[1];
   if (!t) throw new Error("redirect without a ticker");
   return { moved: t };

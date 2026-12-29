@@ -19,6 +19,7 @@ const server = createServer((req, res) => {
   if (ticker === "loop") { res.end(JSON.stringify({ href: "/stocks/loop/forecast", isSerializedRedirect: true })); return; }
   if (ticker === "gone") { res.end(JSON.stringify({ t: 10, i: 0, p: { k: ["result", "error"], v: [{ t: 2, s: 0 }, { t: 10, i: 1, p: { k: ["isNotFound"], v: [{ t: 2, s: 2 }] } }] } })); return; }
   if (ticker === "etf") { res.end(wire({ t: 2, s: 0 })); return; } // a fund: 200, but no result
+  if (ticker === "fund") { res.end(JSON.stringify({ href: "/etf/fund/forecast", statusCode: 301, isSerializedRedirect: true })); return; }
   if (ticker === "junk") { res.end("not json"); return; }
   res.end(wire(ratings));
 });
@@ -63,6 +64,8 @@ try {
   // result(): both redirect shapes, errors
   assert.deepEqual(_result(JSON.stringify({ t: 10, i: 0, p: { k: ["result"], v: [{ t: 10, i: 1, p: { k: ["href", "isSerializedRedirect"], v: [{ t: 1, s: "/stocks/abcq/forecast" }, { t: 2, s: 2 }] } }] } })), { moved: "abcq" });
   assert.throws(() => _result(JSON.stringify({ href: "/nowhere", isSerializedRedirect: true })), /redirect without a ticker/);
+  // a fund redirected to its /etf/ page (CPER): final, not a failure
+  await assert.rejects(getPayload("forecast", "FUND", opts), /^Error: not covered upstream \(ETF\)/);
   assert.throws(() => _result(wire({ t: 2, s: 0 })), /no result/);
   assert.throws(() => _result(JSON.stringify({ t: 10, i: 0, p: { k: ["error"], v: [{ t: 1, s: "boom" }] } })), /upstream error: boom/);
   // a long limit: 2 tickers still 429 after the cooldown -> every later call fails fast, no request
