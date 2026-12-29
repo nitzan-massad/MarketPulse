@@ -438,5 +438,10 @@
     "name": "Cadence Design",
     "descriptor": "Circuit Design Software",
     "scene": "carefully connecting cables to a prototype circuit board on a laboratory workbench"
+  },
+  "PEPG": {
+    "name": "PepGen",
+    "descriptor": "Neuromuscular Therapies",
+    "scene": "technician pipetting samples into microplates for oligonucleotide analysis"
   }
 }
