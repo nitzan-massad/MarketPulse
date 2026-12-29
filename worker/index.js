@@ -2,8 +2,16 @@
 // No auth by design: the app only shows the button to signed-in users, and the lite run
 // acts only on pending RTDB requests (which need sign-in to write), so a stray POST costs
 // one ~30s no-op run. GH_TOKEN: fine-grained PAT, this repo only, Actions: read & write.
-const DISPATCH =
-  "https://api.github.com/repos/nitzan-massad/MarketPulse/actions/workflows/track-requests.yml/dispatches";
+const dispatch = (env, workflow, inputs) =>
+  fetch(`https://api.github.com/repos/nitzan-massad/MarketPulse/actions/workflows/${workflow}/dispatches`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.GH_TOKEN}`,
+      accept: "application/vnd.github+json",
+      "user-agent": "marketpulse-track",
+    },
+    body: JSON.stringify({ ref: "main", inputs }),
+  });
 
 import { BROWSER_UA, CHUNK, CNBC_QUOTE, normSym, parseQuote, parseSymbols, rowsBySymbol } from "./cnbc.js";
 export { PushSender } from "./pushSender.js";
@@ -224,22 +232,26 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") return new Response("POST only", { status: 405, headers: cors });
-    const r = await fetch(DISPATCH, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${env.GH_TOKEN}`,
-        accept: "application/vnd.github+json",
-        "user-agent": "marketpulse-track",
-      },
-      body: JSON.stringify({ ref: "main" }),
-    });
+    const r = await dispatch(env, "track-requests.yml");
     if (r.ok) console.log("dispatch ok", r.status, origin);
     else console.error("dispatch failed", r.status, origin, (await r.text()).slice(0, 500));
     return new Response(null, { status: r.ok ? 204 : 502, headers: cors });
   },
 
+  // Every 3rd hour: start the data refresh (GitHub's own schedule skipped most runs). The AI post is
+  // asked for on every 2nd one: ~2,060 of 10,000 free daily neurons each, so 8 a day would not fit.
   // Hourly: push what is new in users' notification centers to their devices (pushSender.js).
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
+    const hour = new Date(event.scheduledTime).getUTCHours();
+    if (hour % 3 === 0) {
+      try {
+        const r = await dispatch(env, "site.yml", { skip_post: hour % 6 !== 0 });
+        if (r.ok) console.log("refresh started", r.status);
+        else console.error("refresh start failed", r.status, (await r.text()).slice(0, 500));
+      } catch (e) {
+        console.error("refresh start failed", String(e));
+      }
+    }
     if (!env.FIREBASE_SERVICE_ACCOUNT || !env.VAPID_PRIVATE_KEY) return;
     await env.PUSH.get(env.PUSH.idFromName("main")).fetch("https://push/run");
   },

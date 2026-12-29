@@ -27,11 +27,10 @@
 import { computeNeuronUsage, DAILY_FREE_NEURONS } from "./neuron-usage.mjs";
 import { MIN_PUBLISHABLE, MAX_WORDS } from "./post-score.mjs";
 
-/** `.github/workflows/site.yml`'s own cron schedule fires at :17, every 3 hours — 24/3 =
- *  8 runs/day (it was :00 every 5h until 2026-11-07; GitHub delayed or dropped most :00 slots). Restated here (not imported — the workflow YAML has no exports) so the "how
- *  many posts/day fit in the budget" comparison has a real number to compare against, not a
- *  made-up one; update this if the cron schedule ever changes. */
-export const CRON_RUNS_PER_DAY = 24 / 3;
+/** Runs a day that write a post. The Worker starts site.yml every 3 hours and passes `skip_post` on
+ *  every second one (worker/index.js `scheduled`), so 24/6 = 4. Restated here so the "how many
+ *  posts/day fit in the budget" comparison has a real number; update it if that cadence changes. */
+export const CRON_RUNS_PER_DAY = 24 / 6;
 
 /** Bounds the persisted history file the same way `POSTS_KEEP` bounds `posts.json` (see
  *  ci/generate-posts.mjs) — one compact record per run, so even at the cron's 4.8 runs/day this
@@ -347,7 +346,7 @@ export function formatSummaryBlock(telemetry, { publishedCount, headroom, histor
     if (cap != null) {
       lines.push(
         ` At this cost: ~${cap} post(s)/day fit in the free tier ` +
-        `(cron attempts ${CRON_RUNS_PER_DAY.toFixed(1)} run(s)/day)`,
+        `(cron attempts ${CRON_RUNS_PER_DAY.toFixed(1)} post run(s)/day)`,
       );
     }
   } else {

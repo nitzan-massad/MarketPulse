@@ -45,7 +45,7 @@ live quotes and per-user state. No backend of our own.
    first, FlareSolverr only on a Cloudflare challenge, fail-fast on a firewall block:
    `ci/src-fetch.mjs`) and writes the data files. Upstream URLs and payload key names are not in
    the repo: they come from the `SRC_BASE` / `SRC_MAP` Actions secrets via `ci/source.mjs`
-   (`srcUrl(kind)`, `src(name)`; neutral `provider.example` defaults when unset). Runs in `.github/workflows/site.yml` every 3h (at :17).
+   (`srcUrl(kind)`, `src(name)`; neutral `provider.example` defaults when unset). Runs in `.github/workflows/site.yml` every 3h, started by the Worker's cron (GitHub's own schedule is a once-a-day backup).
    `ci/keep.mjs` is the shared brain (keep-set expiry, row mapping, enrich queue, scale
    guards); `scripts/refresh-data.mjs` is the *local* Playwright equivalent and **must stay in
    step** — the two held copies of this logic once, drifted, and silently re-introduced a

@@ -2,7 +2,10 @@ name: Refresh data & deploy
 
 on:
   schedule:
-    - cron: "17 */3 * * *"  # every 3 hours, off the top of the hour (GitHub delays/drops :00 runs)
+    # Backup only. The Worker (worker/index.js `scheduled`) starts this workflow every 3 hours,
+    # because GitHub delivered ~3 of 8 scheduled runs a day. This one keeps data moving if the
+    # Worker's GH_TOKEN expires; it writes no post, so it never eats the Worker runs' AI budget.
+    - cron: "47 4 * * *"
   workflow_dispatch:         # manual run button
     inputs:
       dry_run:
@@ -16,6 +19,10 @@ on:
       # Scheduled runs never set it. Runbook: ci/README.md -> Gates -> "Recovering from a data-loss freeze".
       accept_data_loss:
         description: "Ship this run's data even if the data-loss gate finds losses (one run; read the DATA LOSS lines first)"
+        type: boolean
+        default: false
+      skip_post:
+        description: "Refresh and ship the data without writing a social post (saves the daily AI budget)"
         type: boolean
         default: false
   push:
@@ -240,12 +247,12 @@ jobs:
       # a field of unpublishable candidates never stops the data from shipping (the health gate
       # at the end still turns the run red when this step fails).
       # Runs BEFORE the gate so the post ships in the same commit as the data it describes.
-      # Cadence is entirely in the env below — POSTS_PER_RUN is the knob.
+      # Cadence: POSTS_PER_RUN below, times the Worker's 4 runs a day without skip_post.
       # Skipped on dry_run: it spends the free Cloudflare neuron budget, a dry run commits nothing, so
       # the next scheduled run would spend it again and could go red on an exhausted tier. It feeds no gate.
       - name: Generate social post
         id: post
-        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run && !inputs.skip_post }}
         continue-on-error: true
         timeout-minutes: 15
         env:
