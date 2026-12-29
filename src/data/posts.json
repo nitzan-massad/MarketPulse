@@ -1,5 +1,36 @@
 [
   {
+    "id": "FIVE-2026-12-29T12:23:33.449Z",
+    "ts": "2026-12-29T12:23:33.449Z",
+    "kind": "record",
+    "ticker": "FIVE",
+    "name": "Five Below",
+    "sector": "ConsumerCyclical",
+    "text": "88% upside, this month's high, 15 analysts.",
+    "score": 74,
+    "reasons": [
+      "4 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band"
+    ],
+    "facts": {
+      "upside": 88.1,
+      "windowLow": 19.2,
+      "windowHigh": 88.1,
+      "snapshots": 203,
+      "days": 67.4,
+      "price": 166.65,
+      "priceTarget": 313.54,
+      "analysts": 15,
+      "sectorMedianUpside": 20.4
+    },
+    "descriptor": "Discount Retailer",
+    "image": "FIVE-2026-12-29T12-23-33-449Z.jpg",
+    "imageSource": "wikimedia",
+    "imageLicense": "CC BY-SA 3.0",
+    "imageAttribution": "TenPoundHammer — Wikimedia Commons (CC BY-SA 3.0)"
+  },
+  {
     "id": "PEPG-2026-12-29T07:38:44.609Z",
     "ts": "2026-12-29T07:38:44.609Z",
     "kind": "movement",
@@ -5415,33 +5446,6 @@
     },
     "descriptor": "Psilocybin Therapy Developer",
     "image": "CMPS-2026-10-07T11-55-07-081Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "PRAX-2026-10-07T03:24:38.965Z",
-    "ts": "2026-10-07T03:24:38.965Z",
-    "kind": "surprise",
-    "ticker": "PRAX",
-    "name": "Praxis Precision Medicines",
-    "sector": "Healthcare",
-    "text": "~167% upside, dwarfs sector's 34%.",
-    "score": 58,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band",
-      "PRAX appeared in a recent post"
-    ],
-    "facts": {
-      "upside": 166.9,
-      "price": 283.56,
-      "priceTarget": 756.91,
-      "consensus": "StrongBuy",
-      "analysts": 15,
-      "sector": "Healthcare",
-      "sectorMedianUpside": 33.6
-    },
-    "descriptor": "Brain Disorder Therapies",
-    "image": "PRAX-2026-10-07T03-24-38-965Z.jpg",
     "imageSource": "flux"
   }
 ]
