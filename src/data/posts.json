@@ -1,5 +1,29 @@
 [
   {
+    "id": "QBTS-2026-12-30T06:22:43.364Z",
+    "ts": "2026-12-30T06:22:43.364Z",
+    "kind": "list",
+    "ticker": "QBTS",
+    "name": "D-Wave Quantum",
+    "sector": "Technology",
+    "text": "186% upside, tops a 5-name list.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "QBTS appeared in a recent post"
+    ],
+    "facts": {
+      "members": "D-Wave Quantum (185.6% to $24.9), PepGen (168.1% to $12.25), Sandisk (155% to $223.63), Intuitive Machines (149.5% to $23.75), COMPASS Pathways (149.1% to $28.5)",
+      "count": 5,
+      "leader": "D-Wave Quantum",
+      "leaderUpside": 185.6
+    },
+    "descriptor": "Quantum Computer Systems",
+    "image": "QBTS-2026-12-30T06-22-43-364Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "SNDK-2026-12-29T18:22:39.155Z",
     "ts": "2026-12-29T18:22:39.155Z",
     "kind": "surprise",
@@ -5415,31 +5439,6 @@
     },
     "descriptor": "Cloud Software Developer",
     "image": "IBM-2026-10-08T03-49-53-341Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "TSM-2026-10-07T20:29:19.084Z",
-    "ts": "2026-10-07T20:29:19.084Z",
-    "kind": "steady",
-    "ticker": "TSM",
-    "name": "TSMC",
-    "sector": "Technology",
-    "text": "10 Pulse Score held for 2 days.",
-    "score": 66,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 10,
-      "snapshots": 10,
-      "days": 2.1,
-      "upside": 13.7,
-      "consensus": "StrongBuy",
-      "analysts": 8
-    },
-    "descriptor": "Semiconductor Manufacturer",
-    "image": "TSM-2026-10-07T20-29-19-084Z.jpg",
     "imageSource": "flux"
   }
 ]
