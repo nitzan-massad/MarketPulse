@@ -12,6 +12,8 @@ export const CHANGES = {
   SST: ["System1", "SSTO"], // moved to OTC
   INV: ["Innventure", "INVVQ"], // chapter 11, now OTC
   NXTC: ["NextCure", null], // merged into another company
+  VRNS: ["Varonis Systems", null], // bought for cash, off Nasdaq 2026-12-28
+  RPID: ["Rapid Micro Biosystems", null], // bought for cash, off Nasdaq 2026-12-09
 };
 
 /** Pure: rows + seen with the changes applied, and the old symbols that were changed. */
