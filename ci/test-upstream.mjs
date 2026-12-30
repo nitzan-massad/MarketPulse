@@ -45,12 +45,13 @@ const profile = { name: "Abc", fullName: "Abc Corp.", sector: "consumer-cyclical
 const headline = { score: 72, ratingId: "outperform", priceTarget: 14 };
 const an = toAnalysis({ shell: { profile }, page: { headline } }, "ABC");
 const row = rowFromOutlook(an, "ABC");
-for (const [k, v] of Object.entries({ t: "ABC", n: "Abc", sec: "ConsumerCyclical", pt: 15,
+for (const [k, v] of Object.entries({ t: "ABC", n: undefined, sec: undefined, desc: undefined, pt: 15,
   con: "Buy", b: 3, h: 1, s: 0, ss: 7, ai: 72, air: "Outperform", aipt: 14 })) assert.equal(row[k], v, `rowFromOutlook ${k}`);
 const ff = forecastFields(an, "ABC");
-assert.deepEqual([ff.sec, ff.ai, ff.air, ff.aipt], ["ConsumerCyclical", 72, "Outperform", 14]);
+assert.deepEqual([ff.ai, ff.air, ff.aipt], [72, "Outperform", 14]);
 // enrich never fills best-analyst fields from the all-analyst block (D1: a "Buy" on a 0/0/0 row)
 assert.deepEqual([ff.pt, ff.con], [null, null]);
+assert.ok(!/Abc|consumer-cyclical/.test(JSON.stringify(an)), "name, sector and description do not leave the adapter (ci/profiles.mjs)");
 // prices, market cap and upside are never taken from here (ci/prices.mjs owns them)
 for (const k of ["px", "chg", "mc", "up"]) assert.equal(row[k], undefined, `${k} is not read from upstream`);
 // a key PRESENT with a serialized undefined is absent too

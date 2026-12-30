@@ -241,8 +241,8 @@ const trio = (f) => ({ ai: f.ai, air: f.air, aipt: f.aipt });
 eq("report ABSENT → ai/air/aipt all null (the ticker stays blank, it is not invented)", () => trio(ff({})), AI_TRIO_NULL);
 eq("report null → ai/air/aipt all null (`|| {}` guard, no throw)", () => trio(ff({ report: null })), AI_TRIO_NULL);
 eq("report {} → ai/air/aipt all null", () => trio(ff({ report: {} })), AI_TRIO_NULL);
-eq("report absent still returns the full 14-key shape (so fillNulls has nothing to fill)",
-  () => Object.keys(ff({})).sort(), ["ai", "aipt", "air", "b", "con", "desc", "h", "n", "pt", "s", "sec"]);
+eq("report absent still returns the full shape (so fillNulls has nothing to fill)",
+  () => Object.keys(ff({})).sort(), ["ai", "aipt", "air", "b", "con", "h", "pt", "s"]);
 truthy("forecastFields omits `ss`, `mc` and the price fields entirely — fillNulls therefore cannot touch them",
   () => !("ss" in ff({ report: { score: 1 } })) && !("mc" in ff({ report: { score: 1 } })));
 truthy("a report-less payload cannot blank a good row: fillNulls skips its nulls",
@@ -274,18 +274,12 @@ eq("a null row inside stocks is skipped, not dereferenced",
   () => forecastFields({ models: { stocks: [null, { _id: "TER", report: { score: 71 } }] } }, "TER").ai, 71);
 
 // --- G5. the remaining forecastFields mappings ---------------------------------------
-eq("n prefers company.name", () => ff({ company: { name: "Teradyne", companyName: "IGNORED" } }).n, "Teradyne");
-eq("n falls back to company.companyName", () => ff({ company: { companyName: "CN" } }).n, "CN");
-eq("n with company null → null (no prev fallback on this path)", () => ff({ company: null }).n, null);
-eq("n absent → null", () => ff({}).n, null);
+eq("the company profile is never read from this payload (ci/profiles.mjs owns n, ln, sec, desc)",
+  () => { const f = ff({ company: { name: "Teradyne", companyName: "T Inc", sector: "technology", description: "d" } }); return ["n", "ln", "sec", "desc"].filter((k) => k in f); }, []);
 eq("pt comes from analystRatings.best.priceTarget.value", () => ff({ analystRatings: { best: { priceTarget: { value: 448.82 } } } }).pt, 448.82);
 eq("b/h/s come from best.buy/hold/sell", () => { const f = ff({ analystRatings: { best: { buy: 10, hold: 1, sell: 0 } } }); return [f.b, f.h, f.s]; }, [10, 1, 0]);
 eq("b/h/s are undefined (not null) when best is absent — fillNulls skips undefined values",
   () => { const f = ff({}); return [f.b, f.h, f.s]; }, [undefined, undefined, undefined]);
-eq("desc comes from company.description", () => ff({ company: { description: "d" } }).desc, "d");
-eq("desc absent → null", () => ff({}).desc, null);
-eq("sec is mapped through sectorName", () => ff({ company: { sector: "consumerCyclical" } }).sec, "ConsumerCyclical");
-eq("an unknown sector slug → null (never a made-up sector)", () => ff({ company: { sector: "quantum" } }).sec, null);
 
 // =====================================================================================
 // H. airName — real slug vocabulary is outperform / neutral / underperform
@@ -417,7 +411,7 @@ eq("the real enrich composition: fillNulls(keep-path row, forecastFields(...))",
   const row = { t: "TER", px: 367.69, sec: null, ai: null, air: null };   // keep-path row: no ai/sec
   fillNulls(row, ff({ company: { sector: "technology" }, report: { score: 71, ratingId: "outperform" } }, "TER"));
   return [row.t, row.px, row.sec, row.ai, row.air];
-}, ["TER", 367.69, "Technology", 71, "Outperform"]);
+}, ["TER", 367.69, null, 71, "Outperform"]);
 eq("fillNulls cannot repair a CARRIED stale ai — only the explicit overwrite can", () => {
   const row = { t: "TER", ai: 44, air: "Underperform" };  // carried, non-null
   fillNulls(row, ff({ report: { score: 71, ratingId: "outperform" } }, "TER"));
@@ -523,10 +517,10 @@ eq("the floor is reported in the message so a non-default is visible", () => aiS
 const { applyForecast, enrichQueue, needsFill, AI_TRIO, ENRICH_MAX, ENRICH_TARGET_RUNS } = K;
 
 eq("AI_TRIO is exactly the three fields the screener cannot supply", () => [...AI_TRIO].sort(), ["ai", "aipt", "air"]);
-eq("needsFill is about ai and sec only", () => [
+eq("needsFill is about ai only: enrich cannot fill a sector, so a blank one must not hold a queue slot", () => [
   needsFill({ ai: null, sec: "Tech" }), needsFill({ ai: 70, sec: null }),
   needsFill({ ai: 70, sec: "Tech" }), needsFill({ ai: 70, sec: "Tech", air: null }),
-], [true, true, false, false]);
+], [true, false, false, false]);
 
 // L1. THE INVARIANT: the trio is atomic THROUGH the fill pass, not merely after it.
 // A mirrored copy of the atomic block alone cannot catch this — the corruption happens in

@@ -86,7 +86,7 @@ export function toAnalysis(r, T) {
   if (!p || typeof p !== "object") throw new Error("not covered upstream (no profile)"); // e.g. an ETF: no company profile
   const row = {
     _id: T,
-    company: { name: p.name, companyName: p.fullName, sector: p.sector, description: p.description },
+    company: {}, // marks a real row, not a peer stub; name, sector and description come from ci/profiles.mjs
     analystRatings: opt(p.analystConsensus, (c) => ({ all: {
       enumId: CON_ID[String(c.ratingId || "").toLowerCase().replace(/[^a-z]/g, "")],
       buy: c.buy, hold: c.hold, sell: c.sell,

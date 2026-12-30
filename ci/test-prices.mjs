@@ -79,6 +79,13 @@ for (const [pt, px] of [[null, 10], [undefined, 10], [15, null], [15, 0]]) asser
   await applyPrices(rows, opts(async (u) => { if (!u.includes("cnbc")) fh++; return quotes([]); }, { finnhubKey: "" }));
   assert.equal(fh, 0);
 }
+// a new ticker takes the quote's name in the saved form, from either source; a saved name never changes
+{
+  const rows = [row("NEW", { n: null }), row("OLD", { n: "Saved Name" }), row("FH", { n: null })];
+  await applyPrices(rows, opts(async (u) => u.includes("cnbc") ? quotes([cn("NEW", "5", "1%", "1M", { name: "The New Widgets Company, Inc." }), cn("OLD", "5", "1%", "1M", { name: "Renamed Corp" })])
+    : json(u.includes("profile2") ? { name: "Finn Hub Ltd" } : { c: 8, dp: 1 })));
+  assert.deepEqual(rows.map((r) => r.n), ["New Widgets", "Saved Name", "Finn Hub"]);
+}
 // every writer of stocks.json rows goes through it
 for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track-requests.mjs"])
   assert.match(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"), /await applyPrices\(/, `${p} must price its rows`);

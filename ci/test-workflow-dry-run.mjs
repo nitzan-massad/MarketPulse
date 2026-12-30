@@ -39,7 +39,7 @@ for (const [re, what] of writers) {
 // Quota spenders (M5): post + themes call the free Cloudflare model. A dry run commits nothing, so
 // whatever it spends the next scheduled run spends again, and an exhausted daily tier turns that
 // real run red. None feeds the gates, so a dry run skips them all (TL;DRs too).
-const spenders = [/^Generate social post$/, /^Classify sector themes$/, /^Write company TL;DRs$/];
+const spenders = [/^Generate social post$/, /^Write company descriptions$/, /^Classify sector themes$/, /^Write company TL;DRs$/];
 for (const re of spenders) {
   const cond = ifOf(find(re));
   assert(/!\s*inputs\.dry_run/.test(cond), `${re} spends the Cloudflare neuron budget: its if: must include !inputs.dry_run (got "${cond}")`);

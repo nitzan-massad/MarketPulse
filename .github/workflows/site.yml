@@ -38,10 +38,10 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     # a blocked run used to retry to GitHub's 6h job limit; the longest healthy run is ~2h.
-    # Every continue-on-error step has its own timeout-minutes, and this covers their sum (238) plus
+    # Every continue-on-error step has its own timeout-minutes, and this covers their sum (251) plus
     # a margin for the uncapped steps, so a hang in any scrape step can never kill the job before
     # "Commit refreshed data". ci/test-workflow-dry-run.mjs enforces that sum.
-    timeout-minutes: 255
+    timeout-minutes: 268
     # Upstream endpoints + payload key names for the scrapers (ci/source.mjs); kept out of the repo.
     env:
       SRC_BASE: ${{ secrets.SRC_BASE }}
@@ -128,7 +128,7 @@ jobs:
         id: snapshot
         if: github.event_name != 'push'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 18 # the 12-min step deadline, then prices and profiles (ci/profiles.mjs, a ~20 MB download when needed)
         env:
           FLARESOLVERR_URL: http://localhost:8191/v1
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }} # prices CNBC lacks (ci/prices.mjs)
@@ -266,6 +266,23 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: node ci/generate-posts.mjs
 
+      # Company descriptions from each company's annual filing (ci/company-profile.mjs), by the same free
+      # model. After the post, which keeps first claim on the daily neurons; before themes and TL;DRs,
+      # so they re-ask about a changed description in the same run. 4 a run fits what 3 posts a day leave.
+      # APPLY_AI_DESCRIPTIONS is the safety switch: "false" = store up to 20 in src/data/profiles.json for
+      # a person to read, and leave the site's descriptions alone. Set it to "true" once they are approved.
+      - name: Write company descriptions
+        id: profiles
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          APPLY_AI_DESCRIPTIONS: "false"
+          PROFILE_MAX_CALLS: "4"
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: node ci/company-profile.mjs
+
       # Sector-filter themes (Quantum Computing): each company asked once, by the same free
       # Cloudflare model, after the post so the post keeps first claim on the daily neurons.
       # New arrivals cost 0-5 calls a run; a backfill is capped at 150 calls a run.
@@ -387,6 +404,7 @@ jobs:
             feargreed=${{ steps.feargreed.outcome }}
             earnings=${{ steps.earnings.outcome }}
             post=${{ steps.post.outcome }}
+            profiles=${{ steps.profiles.outcome }}
             themes=${{ steps.themes.outcome }}
         run: |
           bad=0

@@ -4,6 +4,7 @@
 // Used by refresh-data-ci.mjs, scripts/refresh-data.mjs and track-requests.mjs.
 import { BROWSER_UA, CHUNK, CNBC_QUOTE, normSym, parseQuote, rowsBySymbol } from "../worker/cnbc.js";
 import { rndPx } from "./keep.mjs";
+import { displayName } from "./profiles.mjs";
 
 // ponytail: Finnhub is for the handful CNBC lacks (3 of 602 on 2026-12-30), not for a CNBC outage —
 // past the cap rows carry. Raise it if CNBC's coverage drops (2 calls each, 60/min, key shared with the app).
@@ -19,11 +20,13 @@ const fresh = (ms) => !(Date.now() - ms > MAX_AGE_MS); // unknown date (NaN) pas
 /** Upside % of target `pt` over price `px`; null when either is missing. */
 export const upside = (pt, px) => (pt != null && px > 0 ? +(((pt - px) / px) * 100).toFixed(1) : null);
 
-/** Write one quote ({px, pct, mc}) onto a row. A missing mc keeps the row's own. */
+/** Write one quote ({px, pct, mc, name}) onto a row. A missing mc keeps the row's own; the name only
+ *  fills a blank one (a new ticker), a saved name never changes. */
 export function applyQuote(row, q) {
   row.px = rndPx(q.px);
   row.chg = q.pct == null || Math.abs(q.pct) > MAX_CHG ? null : +q.pct.toFixed(2);
   if (q.mc != null) row.mc = Math.round(q.mc);
+  row.n ??= displayName(q.name);
 }
 
 // parseQuote drops delayed quotes (the live UI must not show them); a 3-hourly snapshot can use them.
@@ -54,8 +57,8 @@ async function finnhubQuote(sym, key, fetchImpl, sleep) {
   };
   const q = await get("quote");
   if (!(q?.c > 0) || !fresh(q.t * 1000)) return null; // unknown symbol: all zeros
-  const mc = await get("stock/profile2").then((p) => (p?.marketCapitalization > 0 ? p.marketCapitalization : null), () => null);
-  return { px: q.c, pct: q.dp ?? null, mc }; // marketCapitalization is $ millions, like `mc`
+  const p = await get("stock/profile2").catch(() => null);
+  return { px: q.c, pct: q.dp ?? null, mc: p?.marketCapitalization > 0 ? p.marketCapitalization : null, name: p?.name }; // marketCapitalization is $ millions, like `mc`
 }
 
 /**

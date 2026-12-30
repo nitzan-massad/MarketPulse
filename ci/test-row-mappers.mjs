@@ -25,30 +25,20 @@ assert.deepEqual([...ROW_KEYS], "t,n,sec,px,chg,pt,up,con,b,h,s,ss,ai,air,aipt,m
 {
   const r = rowFromScreener(S.aapl, { inPull: true });
   assert.deepEqual(r, {
-    t: "AAPL", n: "Apple", sec: "Technology",
+    t: "AAPL",
     pt: 339.98, con: "Buy", b: 11, h: 6, s: 5, ss: 7,
     ai: 75, air: "Outperform", aipt: 381,
-    desc: S.aapl.tradingInformationData.description,
-    ln: null, // "Apple Inc" normalises to the display name "Apple": nothing extra to search
   });
 }
-// M7: `ln` = the legal company name, ONLY when it differs from the display name `n` (R3 made `n`
-// the display name, so "taiwan" stopped finding TSMC). Search-only, never displayed. Not a data-loss
-// field: value -> null just means the two names now agree.
+// Name, legal name, sector and description are never read from the provider, on any path: a mapper
+// leaves them undefined, so the saved value carries (ci/profiles.mjs writes them, ci/test-profiles.mjs).
 {
-  const tid = (o) => ({ tradingInformationData: { ticker: "TSM", ...o } });
-  const r = rowFromScreener(tid({ companyDisplayName: "TSMC", companyName: "Taiwan Semiconductor Manufacturing Company Limited" }), { inPull: true });
-  console.log("M7 screener TSM ->", JSON.stringify({ n: r.n, ln: r.ln }));
-  assert.deepEqual([r.n, r.ln], ["TSMC", "Taiwan Semiconductor Manufacturing Company Limited"]);
-  assert.equal(rowFromScreener(tid({ companyDisplayName: "Apple", companyName: "Apple Inc." }), { inPull: true }).ln, null, "suffix-only difference -> null");
-  assert.equal(rowFromScreener(tid({ companyName: "Tencent Hldgs" }), { inPull: true }).ln, null, "no display name: n IS the legal name");
-  assert.equal(rowFromScreener(tid({ companyDisplayName: "TSMC" }), { inPull: true }).ln, undefined, "legal name absent -> carry");
-  assert.equal(rowFromScreener(tid({ companyDisplayName: "TSMC", companyName: "" }), { inPull: true }).ln, undefined, "empty legal name -> carry");
-  const ap = rowFromOutlook({ models: { stocks: [{ _id: "GOOGL", company: { name: "Google", companyName: "Alphabet Inc Class A" } }] } }, "GOOGL");
-  console.log("M7 outlook GOOGL ->", JSON.stringify({ n: ap.n, ln: ap.ln }));
-  assert.deepEqual([ap.n, ap.ln], ["Google", "Alphabet Inc Class A"]);
-  assert.equal(rowFromOutlook(aapl, "AAPL").ln, null, "AAPL fixture: Apple / Apple Inc -> null");
-  assert.equal(mergeRow({ t: "TSM", ln: "Taiwan Semi" }, { t: "TSM" }).ln, "Taiwan Semi", "unknown ln carries");
+  const PROFILE = ["n", "ln", "sec", "desc"];
+  const prev = { t: "AAPL", n: "Saved", ln: "Saved Legal", sec: "Energy", desc: "saved" };
+  for (const r of [rowFromScreener(S.aapl, { inPull: true }), rowFromScreener(S.aapl, { inPull: false }), rowFromOutlook(aapl, "AAPL"), rowFromOutlook(nnnn, "NNNN")]) {
+    for (const k of PROFILE) assert.equal(r[k], undefined, `${r.t}.${k} is not mapped`);
+    for (const k of PROFILE) assert.equal(mergeRow(prev, r)[k], prev[k], `${r.t}.${k} carries`);
+  }
   assert.equal(mergeRow({ t: "X" }, { t: "X" }).ln, null, "a pre-ln row merges to null, never undefined");
 }
 // D1: off-pull = all-analyst counts, but pt/up still the best target.
@@ -80,29 +70,10 @@ for (const inPull of [true, false]) {
   assert.deepEqual([r.ai, r.air, r.aipt], [null, null, null], "explicit null -> null trio");
   const m = mergeRow({ ai: 70, air: "Neutral", aipt: 5 }, r);
   assert.deepEqual([m.ai, m.air, m.aipt], [null, null, null], "and it beats the stale prev trio");
-  assert.equal(m.n, "Samsung Electronics Co. Ltd."); // no display name in this item -> legal fallback
   const { outlookData, ...absent } = S.noai;
   const a = rowFromScreener(absent, { inPull });
   assert.deepEqual([a.ai, a.air, a.aipt], [undefined, undefined, undefined], "absent key -> carry");
   assert.deepEqual((({ ai, air, aipt }) => [ai, air, aipt])(mergeRow({ ai: 70, air: "Neutral", aipt: 5 }, a)), [70, "Neutral", 5]);
-}
-// Owner decision 2026-11-19 (R3): n is the DISPLAY name on every path. Screener:
-// tradingInformationData.companyDisplayName, falling back to companyName only when it is absent/empty.
-{
-  const item = (d, c) => ({ tradingInformationData: { ticker: "IONQ", ...(d === "ABSENT" ? {} : { companyDisplayName: d }), companyName: c } });
-  for (const inPull of [true, false]) {
-    const r = rowFromScreener(item("IonQ", "Ionq, Inc."), { inPull });
-    console.log(`R3 screener inPull=${inPull} -> n =`, r.n);
-    assert.equal(r.n, "IonQ", "display name wins over the legal name");
-    for (const d of ["ABSENT", null, ""]) assert.equal(rowFromScreener(item(d, "Ionq, Inc."), { inPull }).n, "Ionq, Inc.", `display ${JSON.stringify(d)} -> legal fallback`);
-    assert.equal(rowFromScreener(item(null, null), { inPull }).n, undefined, "neither -> carry (strict field, never null)");
-  }
-  assert.equal(rowFromScreener(S.aapl, { inPull: false }).n, "Apple");
-}
-// "General" sector is unknown, not a value.
-{
-  assert.equal(rowFromScreener(S.general, { inPull: true }).sec, undefined);
-  assert.equal(mergeRow({ sec: "Technology" }, rowFromScreener(S.general, { inPull: true })).sec, "Technology");
 }
 // Explicit-null Pulse Score is an answer and survives the merge.
 {
@@ -126,8 +97,6 @@ for (const inPull of [true, false]) {
   assert.deepEqual([r.con, r.b, r.h, r.s], ["Buy", 15, 8, 6]);
   assert.equal(r.pt, 339.98);
   assert.equal(r.ss, 7);
-  assert.equal(r.n, "Apple", "R3: company.name is the display name (= T0 n 195/195), not companyName");
-  assert.equal(r.sec, "Technology");
   for (const k of ["px", "chg", "mc", "up"]) assert.equal(r[k], undefined, `${k} belongs to ci/prices.mjs, never the provider`);
   assert.equal(r.ai, 75);
   assert.equal(r.air, "Outperform");
@@ -136,12 +105,10 @@ for (const inPull of [true, false]) {
 // outlook NNNN: no analyst coverage, no AI report.
 {
   const r = rowFromOutlook(nnnn, "NNNN");
-  assert.ok(r.n);
   assert.equal(r.con, "Neutral"); // legacy-pull parity (D1): no all-analyst coverage = Neutral 0/0/0
   assert.equal(r.b + r.h + r.s, 0);
   assert.equal(r.pt, null);
   assert.equal(r.ai, undefined);
-  assert.equal(r.sec, undefined); // "General" is not a trusted sector
   assert.equal(r.ss, 4);
 }
 // Wrong ticker -> null -> merge keeps prev.
@@ -185,9 +152,9 @@ for (const inPull of [true, false]) {
     const m = mergeRow(prev, r);
     for (const k of STRICT) assert.equal(m[k], prev[k], `outlook merge keeps ${k}`);
   }
-  // a real value still lands
+  // nor does a real value: all five belong to ci/prices.mjs and ci/profiles.mjs
   const real = rowFromScreener({ tradingInformationData: { ticker: "X", companyName: "New", lastClose: 2, marketCap: 3e6, description: "nd", sector: { name: "Energy" } } }, { inPull: true });
-  assert.deepEqual([real.n, real.px, real.mc, real.desc, real.sec], ["New", undefined, undefined, "nd", "Energy"]);
+  for (const k of STRICT) assert.equal(real[k], undefined, k);
 }
 // B3 — explicit null vs absent, field by field (CLAUDE.md: an explicit provider null is data; only
 // an ABSENT key carries the previous value).
@@ -213,11 +180,6 @@ for (const inPull of [true, false]) {
   assert.equal(allAbsent.pt, 30, "the best target still lands");
   const bothAbsent = rowFromOutlook(ai({ analystRatings: {} }), "X");
   assert.deepEqual([bothAbsent.con, bothAbsent.pt], [undefined, undefined], "best and all absent -> carry");
-  // R3: company.name (display) first, companyName only when name is absent/empty; neither -> carry
-  const nm = (c) => rowFromOutlook(ai({ company: c }), "X").n;
-  assert.equal(nm({ name: "IonQ", companyName: "Ionq, Inc." }), "IonQ");
-  for (const v of [undefined, null, ""]) assert.equal(nm({ name: v, companyName: "Ionq, Inc." }), "Ionq, Inc.", `name ${JSON.stringify(v)} -> companyName`);
-  assert.equal(nm({ name: null, companyName: null }), undefined, "neither -> carry");
   // AI trio (owner decision round 4): report: null -> null trio; report absent -> carry
   const repNull = rowFromOutlook(ai({ report: null }), "X");
   console.log("R4 outlook report:null -> ai/air/aipt =", repNull.ai, repNull.air, repNull.aipt);

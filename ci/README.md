@@ -27,7 +27,7 @@ uses whatever is on `main`.
   retries once; after 2 tickers in a row are still limited, the rest of the run skips upstream (rows carry). The answer is in the
   framework's serializer format; `getPayload(kind, t)` decodes it and maps it back to the OLD payload
   shapes, so `forecastsFromPayload` / `rowFromOutlook` / `forecastFields` are unchanged. The AI Outlook
-  and sector come from the analysis call now (the forecast call carries ratings only). That call has no
+  comes from the analysis call now (the forecast call carries ratings only). That call has no
   best-analyst block, so enrich no longer fills a blank best-basis `pt`/`con`/`b`/`h`/`s` (D1). A renamed ticker
   (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
   A symbol change upstream does not redirect goes in `CHANGES` in `ci/rename-tickers.mjs`.
@@ -38,10 +38,11 @@ uses whatever is on `main`.
 - **`ci/refresh-data-ci.mjs`** pulls the three sorted screener calls (`srcUrl("screener")`), then backfills kept
   tickers that fell out of them from the full-universe screener call (`srcUrl("universe")`), else the
   per-ticker analysis call (`getPayload("analysis")`; else carries the last row), then enriches the AI
-  trio/sector from the same analysis call — all under one 12-min step deadline. Last, `ci/prices.mjs`
+  trio from the same analysis call — all under one 12-min step deadline. Last, `ci/prices.mjs`
   writes `px`/`chg`/`mc` on every row from CNBC (~7 calls, the Worker's own parser; delayed quotes count),
   Finnhub for at most 20 rows CNBC lacks, else (or when the quote is over 5 days old) the row carries, and computes `up` from `pt` and `px`.
-  The provider's price fields are never read. >30% of rows carried trips the health gate. Writes `src/data/stocks.json`,
+  The provider's price fields are never read. >30% of rows carried trips the health gate. Then
+  `ci/profiles.mjs` writes name, legal name and sector (see *Company profile*). Writes `src/data/stocks.json`,
   `src/data/seen.json`, `src/data/meta.json` (skipped on plain pushes; a blocked fetch fails the
   step but not the run — the site still deploys the last data). Details: *Pinned & sticky tickers*.
 - Backfills (forecasts, bulls/bears, P/E), reviews feed, sectors, Fear & Greed, earnings, the post
@@ -594,7 +595,8 @@ rows it **fails** rather than compare against nothing.
 **What counts as loss** (`lossReport`, one line per violation):
 - a ticker that vanished from `stocks.json` without being in `DROPPED`;
 - **STRICT** fields (`n`, `px`, `mc`, `desc`, `sec`) going value → null — one row is a violation.
-  The mappers turn an empty answer for these into "unknown → carry", so this only fires on a bug;
+  No mapper reads these: `ci/prices.mjs` and `ci/profiles.mjs` write them and keep the saved value when a
+  source has none, so this only fires on a bug;
 - **LIMITS** fields going value → null on **more than** N rows in one run: `pt` 15, `up` 15, `con` 5,
   `ss` 10, `ai`/`air`/`aipt` 10 each. These legitimately go null sometimes (coverage dropped, a score
   withdrawn); the limits are ~2× the replayed maximum (see the comment on `LIMITS`);
@@ -650,9 +652,9 @@ shipped. It goes red when:
   payload covered is logged only, or a permanent duplicate would turn every run red); `backfill
   carried C/M` (C > 30% of the missing set); `forecasts: N/T tickers failed` (> 10%); and the
   data-loss override above (its count line plus one `DATA LOSS:` line per violation shipped);
-- any of `snapshot`, `backfill`, `sectors`, `feargreed`, `earnings`, `post`, `themes` has outcome
+- any of `snapshot`, `backfill`, `sectors`, `feargreed`, `earnings`, `post`, `profiles`, `themes` has outcome
   `failure` or `cancelled` (outcome, not conclusion: `continue-on-error` makes the conclusion
-  "success"). `skipped` is fine — push events skip them all, and `dry_run` skips post/themes.
+  "success"). `skipped` is fine — push events skip them all, and `dry_run` skips post/profiles/themes.
 
 A red Health gate means "look at the log", not "the site is broken".
 
@@ -669,9 +671,9 @@ the Health gate. `ci/test-workflow-dry-run.mjs` asserts this list, and that fold
 
 ### Step timeouts
 
-Every `continue-on-error` step has its own `timeout-minutes` (fold 5, pin 5, snapshot 15, backfill
-150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, themes 15, TL;DRs 10; mark/clear 5). Those before
-the commit add up to 238, and the job's 255 covers that plus a margin, so a hang in any one of them
+Every `continue-on-error` step has its own `timeout-minutes` (fold 5, pin 5, snapshot 18, backfill
+150, reviews 5, sectors 5, feargreed 3, earnings 10, post 15, profiles 10, themes 15, TL;DRs 10; mark/clear 5). Those before
+the commit add up to 251, and the job's 268 covers that plus a margin, so a hang in any one of them
 ends that step, never the job before "Commit refreshed data". `ci/test-workflow-dry-run.mjs`
 enforces the sum: add a step, give it a timeout, and raise the job limit if the sum needs it.
 
@@ -692,7 +694,7 @@ enforces the sum: add a step, give it a timeout, and raise the job limit if the 
   health line;
 - **deadlines:** `deadline` (epoch ms) bounds the whole call — no attempt starts past it and each
   attempt's signal is cut to the time left. `refresh-data-ci.mjs` uses one step-wide deadline,
-  `STEP_DEADLINE_MS` (default 12 min from script start, inside the step's 15-min timeout), for the
+  `STEP_DEADLINE_MS` (default 12 min from script start, inside the step's 18-min timeout), for the
   payload backfill and enrich, so `stocks.json`/`seen.json` are always written; un-tried tickers are
   not stamped and keep their queue place. The lite `track-requests.mjs fetch` uses 5 min (its job
   is killed at 10).
@@ -796,15 +798,15 @@ Backfill is capped per run (`BACKFILL_LIMIT`, default 300, most-stale-first) and
 failure-tolerant, so it can't blow the runtime or break the main refresh. The `ss: null` rule is
 in *Pulse Score* below.
 
-**AI-score / sector enrichment.** After backfill, a row is enriched from the per-ticker
+**AI-score enrichment.** After backfill, a row is enriched from the per-ticker
 **forecast** payload (`srcUrl("forecast", t)`
-→ `ci/keep.mjs` `forecastFields`) if it is still missing `ai`/`sec` **or if it is off-pull**:
-AI score, AI rating, AI target, and the sector name (slug → the app's PascalCase form).
+→ `ci/keep.mjs` `forecastFields`) if it is still missing `ai` **or if it is off-pull**:
+AI score, AI rating and AI target (the sector is not read from the provider: *Company profile*).
 Ordered stale-pins → blanks → stalest carry, failure-tolerant. `ENRICH_LIMIT` is **derived**
 (`max(40, ceil(eligible / 3))`) so full rotation stays inside 3 runs as the off-pull set grows —
 a fixed 40 let the bound decay from ~15h to ~50h within six weeks. An explicit env var wins.
 
-`sec` and the rest are fill-only, but **the AI trio (`ai`/`air`/`aipt`) OVERWRITES** — and must,
+The rest are fill-only, but **the AI trio (`ai`/`air`/`aipt`) OVERWRITES** — and must,
 because a carried off-pull row holds its trio verbatim (and the old backfill source had
 no AI data at all), and `fillNulls` can never correct a stale non-null. Before this, an off-pull ticker's AI
 score/rating was frozen indefinitely: **UNP displayed "Outperform"/74 for ~10 days / ~46 runs**
@@ -1110,6 +1112,37 @@ modal fetches it once per page load and shows the line under the company name.
 - `ci/test-earnings.mjs` guards the merge (earliest date wins, past dates dropped), that the
   windows tile the horizon with no gap, and the committed file's shape.
 
+## Company profile — names, sector, description ✅
+
+None of `n`, `ln`, `sec`, `desc` is read from the provider; the mappers leave them undefined, so a saved
+value carries until one of these replaces it. State lives in `src/data/profiles.json` (never bundled).
+
+**`ci/profiles.mjs`** runs inside every writer of `stocks.json` (both refresh scripts and the lite
+`track-requests.mjs`), right after `applyPrices`:
+- **Name:** a saved name never changes, so a company that renames itself keeps its old one here. A new
+  ticker gets CNBC's (`displayName` strips "Inc.", "Class A"…), else FinanceDatabase's, else the SEC's.
+- **Legal name (`ln`, search only):** the SEC's ticker map, one request per run.
+- **Sector:** [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase) (MIT), joined by ticker, with
+  the CIK deciding when a symbol was reused or renamed. 602 of 602 joined on 2026-12-30. The file is ~20 MB, so
+  it is downloaded only for a new ticker, a blank field (once a day) or a monthly re-join, and only our
+  tickers' sectors are stored. Every change is logged as `sector changes:`. A miss never blanks a sector.
+- **Description:** only a blank one, with FinanceDatabase's summary, so a new ticker has text at once.
+
+**`ci/company-profile.mjs`** (site.yml, after the post, before themes and TL;DRs) writes the real ones: the
+opening ~10,000 characters of the latest 10-K's Item 1 or 20-F's Item 4 → one 60-110 word paragraph by the
+posts' AI model, checked by `sanitizeDesc` (every number must be in the filing; no stock talk, `$` or `%`).
+It is asked once per filing; from 11 months after a filing the SEC is checked weekly for the next. No usable
+section (40-F, a report that only cross-references, no annual filing yet) or a rejected reply falls back
+to FinanceDatabase's summary.
+- **Safety switch: `APPLY_AI_DESCRIPTIONS`** in site.yml, `"false"` by default. While off, it writes up to 20
+  into `profiles.json` (`src` = the form, `acc` = the filing) and stops; the site is unchanged. Read
+  them, then set `"true"`: all stored ones go live and the backfill continues. To redo a bad batch after
+  changing the prompt, delete those entries' `checked`, `seen`, `src` and `desc`.
+- **Budget (estimated, not measured):** ~98 neurons per description (2,500 tokens in, 150 out) + ~22 for the
+  TL;DR and theme re-asks = ~120. `PROFILE_MAX_CALLS` 4 × 6 runs = ~2,900 a day beside the posts' ~6,200, of
+  10,000. That is 24 a day: ~25 days for ~600 companies.
+- `ci/test-profiles.mjs` covers all of it and vets the committed file in the data gate.
+
 ## Sector themes (Quantum Computing) — automated ✅
 
 `ci/classify-themes.mjs` asks the posts' AI provider (`ci/provider.mjs`, temperature 0) one
@@ -1234,7 +1267,7 @@ push to it — that exclusion is a duplicate-job saving, not a coverage gap.
 
 Where `ci/refresh-data-ci.mjs` and `scripts/refresh-data.mjs` top up rows
 from the per-ticker forecast payload. This is the only per-ticker source for the
-AI score/rating/target and the sector name on a row the screener did not refresh.
+AI score/rating/target on a row the screener did not refresh.
 
 **Why the AI trio overwrites instead of filling.** Rows outside a run's screener pull come from
 the universe screener (`rowFromScreener`, which has `src("outlook")`), the analysis

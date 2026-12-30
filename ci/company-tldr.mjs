@@ -65,6 +65,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     calls++;
     const [text] = await ask({ system: SYSTEM, prompt: promptFor(s), temperature: 0 });
+    if (text === undefined) continue; // the call failed (budget spent, network): not a reject, asked again next run
     const line = sanitizeTldr(text);
     // a reject is stored as null: temperature 0 would give the same reply every run, so it is only
     // asked again when the name or description changes. Either way the old line goes.

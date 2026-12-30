@@ -51,6 +51,8 @@ assert.equal(m.get("P").tradingInformationData.tag, "p2", "two primaries: the na
 {
   const dn = (t, disp, legal, tag) => ({ tradingInformationData: { ticker: t, companyDisplayName: disp, companyName: legal, stockListingIsPrimaryMarket: false, tag } });
   const items = [dn("T", "Other Thing", "Other Thing Ltd", "other"), dn("T", "TSMC", "Taiwan Semiconductor Manufacturing Company Limited", "ours")];
+  // a newer row's n is CNBC's and can differ; ln (the SEC's name) still matches the listing's legal name
+  assert.equal(universeMap(items, { prev: new Map([["T", { n: "Something Else", ln: items[0].tradingInformationData.companyName }]]) }).get("T"), items[0], "ln matches too");
   const byDisp = universeMap(items, { prev: new Map([["T", { n: "TSMC" }]]) });
   console.log("R3 tie-break on stored display name ->", byDisp.get("T")?.tradingInformationData.tag);
   assert.equal(byDisp.get("T")?.tradingInformationData.tag, "ours", "a stored display name matches the listing's companyDisplayName");

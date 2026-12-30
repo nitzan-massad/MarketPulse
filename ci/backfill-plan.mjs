@@ -31,9 +31,9 @@ export function universeMap(items, { prev, ambiguous } = {}) {
     const primary = list.filter((it) => it.tradingInformationData.stockListingIsPrimaryMarket === true);
     let cands = primary.length ? primary : list;
     if (cands.length > 1) {
-      const want = normName(prev?.get(t)?.n);
-      // stored n is the display name now (R3); rows written before that hold the legal name
-      cands = want ? cands.filter((it) => [it.tradingInformationData.companyDisplayName, it.tradingInformationData.companyName].some((x) => normName(x) === want)) : [];
+      // both stored names: a newer row's `n` is CNBC's, which can differ from the screener's where `ln` (SEC) matches
+      const want = [prev?.get(t)?.n, prev?.get(t)?.ln].map(normName).filter(Boolean);
+      cands = cands.filter((it) => [it.tradingInformationData.companyDisplayName, it.tradingInformationData.companyName].some((x) => want.includes(normName(x))));
     }
     if (cands.length === 1) m.set(t, cands[0]);
     else ambiguous?.push(t);

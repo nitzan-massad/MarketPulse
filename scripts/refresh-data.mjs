@@ -7,6 +7,7 @@ import { UNIVERSE_URL, universeMap, universeItems, ambiguousCarried, planBackfil
 import { health } from "../ci/src-fetch.mjs";
 import { srcUrl } from "../ci/source.mjs";
 import { applyPrices, pricesHealth } from "../ci/prices.mjs";
+import { applyProfiles } from "../ci/profiles.mjs";
 import { getPayload } from "../ci/upstream.mjs";
 import { computeKeep, rowFromScreener, rowFromOutlook, mergeRow, refreshedRow, forecastFields, applyForecast, enrichQueue, nextLastSeen, KEEP_MAX_AGE_DAYS } from "../ci/keep.mjs";
 
@@ -56,7 +57,7 @@ async function fetchUniverse(page, want) {
   }, { url: UNIVERSE_URL, want }));
 }
 // Per-ticker calls go through ci/upstream.mjs in Node (plain fetch works there; no page needed).
-// Enrich reads the analysis call too: the AI Outlook and sector moved off the forecast call.
+// Enrich reads the analysis call too: the AI Outlook moved off the forecast call.
 // `page` stays in the signature so the call sites match ci/refresh-data-ci.mjs's order of work.
 // -> one entry per ATTEMPTED ticker (payload, or null on failure). It stops at the first refusal made
 // without a request (e.notAttempted: long rate limit, breaker), as CI does, so the result can be
@@ -196,6 +197,8 @@ console.log(`enriched ${enriched}/${enrichList.length} row(s) via stock-forecast
 // px/chg/mc for every row, and `up` from its target (ci/prices.mjs). Last, so it prices the final pt.
 const priced = pricesHealth(await applyPrices([...seen.values()]), seen.size);
 if (priced) health(priced);
+// n/ln/sec, and a first description for a new ticker (ci/profiles.mjs). After the prices: CNBC names a new row.
+await applyProfiles([...seen.values()]);
 
 mkdirSync("src/data", { recursive: true });
 writeFileSync("src/data/stocks.json", JSON.stringify([...seen.values()]));

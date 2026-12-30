@@ -66,7 +66,9 @@ live quotes and per-user state. No backend of our own.
    plus `ci/test-consensus-direction.mjs`.
 
 The snapshot's `px`/`chg`/`mc` come from CNBC (Finnhub for the few it lacks) and `up` is computed from
-`pt` and `px`, all in `ci/prices.mjs`, never from the provider.
+`pt` and `px`, all in `ci/prices.mjs`, never from the provider. Nor are `n`/`ln`/`sec`/`desc`: `ci/profiles.mjs`
+(CNBC, SEC, FinanceDatabase; a saved name never changes) and `ci/company-profile.mjs` (AI paragraphs from annual
+filings, live only when `APPLY_AI_DESCRIPTIONS` in `site.yml` is `"true"`). See `ci/README.md` → Company profile.
 
 **Live data & per-user state.** Prices are **CNBC-first, Finnhub fallback**. `useLiveQuotes`
 polls the Worker's `/quotes` (`worker/cnbc.js` parses CNBC's display strings; 20s per-isolate

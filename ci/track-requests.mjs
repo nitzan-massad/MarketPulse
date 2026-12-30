@@ -46,6 +46,7 @@ import { tmpdir } from "node:os";
 import { hashOf } from "./classify-themes.mjs";
 import { mergeRow, rowFromOutlook } from "./keep.mjs";
 import { applyPrices } from "./prices.mjs";
+import { applyProfiles } from "./profiles.mjs";
 import { makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { getPayload, NOT_COVERED } from "./upstream.mjs";
 
@@ -413,14 +414,19 @@ async function main(mode) {
       getRow: async (t) => {
         const row = mergeRow(undefined, rowFromOutlook(await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at }), t));
         if (row?.t) await applyPrices([row]);
-        if (!row?.n || row.px == null) throw new Error("no name in the payload, or no price");
+        if (row?.px == null) throw new Error("no row in the payload, or no price");
         return row;
       },
     });
     if (res.canaryBad) health("analysis: a covered ticker failed while others read not covered");
     if (res.breakerHit) { health("breaker open: analysis"); console.log("  analysis breaker open: the remaining requests are marked failed (err stamped, retried next run)"); }
     const failed = res.failed, got = [];
-    for (const row of res.got) { stocks.push(row); seen[row.t] = seenFor(row, now); got.push(row.t); }
+    // once for all rows: it can download FinanceDatabase. A blank sector or description is fine, no name is not.
+    if (res.got.length) await applyProfiles(res.got);
+    for (const row of res.got) {
+      if (!row.n) { console.log(`  ${row.t}: no name from any source`); failed.push(row.t); continue; }
+      stocks.push(row); seen[row.t] = seenFor(row, now); got.push(row.t);
+    }
     if (got.length) {
       writeFileSync(STOCKS, JSON.stringify(stocks));
       writeFileSync(SEEN, JSON.stringify(seen));

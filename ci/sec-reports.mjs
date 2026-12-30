@@ -104,11 +104,14 @@ const RESULTS_RE = /\b(financial|operating|quarter(?:ly)?|fiscal|annual|year[- ]
 const NOT_YET_RE = /\b(?:have|has) not (?:yet )?been finalized\b|\bare expected to include\b/i;
 const PRELIM_RE = /\bpreliminary (?:unaudited |selected )?(?:financial )?(?:results|revenues?|net sales|net revenues?)\b/i;
 
+/** A filing's primary document, as HTML. */
+export const filingHtml = (cik, row) =>
+  secText(`https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${row.acc.replace(/-/g, "")}/${row.doc}`);
+
 /** Is this 8-K's Item 2.02 a results release? Reads the filing's primary document. */
 export async function isResultsFiling(cik, row) {
   if (!row.acc || !row.doc) return true;
-  const url = `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${row.acc.replace(/-/g, "")}/${row.doc}`;
-  const html = await secText(url);
+  const html = await filingHtml(cik, row);
   const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ");
   const at = text.search(/Item\s*2\.02/i);
   const body = (at >= 0 ? text.slice(at, at + 2500) : text.slice(0, 4000)).replace(/Results of Operations and Financial Condition/gi, "");
@@ -120,14 +123,15 @@ export async function isResultsFiling(cik, row) {
 }
 
 let cikMap = null;
-/** ticker -> 10-digit CIK, from the SEC's own map (one fetch per run, only when needed). */
-export async function cikOf(ticker) {
+/** ticker -> { cik (10 digits), name } from the SEC's own map (one fetch per run, only when needed), or null. */
+export async function secCompany(ticker) {
   if (!cikMap) {
     const j = await secJson("https://www.sec.gov/files/company_tickers.json");
-    cikMap = new Map(Object.values(j).map((r) => [String(r.ticker).toUpperCase(), String(r.cik_str).padStart(10, "0")]));
+    cikMap = new Map(Object.values(j).map((r) => [String(r.ticker).toUpperCase(), { cik: String(r.cik_str).padStart(10, "0"), name: r.title }]));
   }
   return cikMap.get(ticker.toUpperCase().replace(".", "-")) ?? null;
 }
+export const cikOf = async (ticker) => (await secCompany(ticker))?.cik ?? null;
 
 /** All filings rows back to `since` — the `recent` block plus older pages for heavy filers
  *  (BAC/C file notes daily, so `recent`'s 1000 rows can cover only weeks). Capped at 30 pages. */

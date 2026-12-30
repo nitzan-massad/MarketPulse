@@ -8,6 +8,7 @@ import { UNIVERSE_URL, universeMap, universeItems, universeOk, itemsFor, ambiguo
 import { getText, makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { srcUrl } from "./source.mjs";
 import { applyPrices, pricesHealth } from "./prices.mjs";
+import { applyProfiles } from "./profiles.mjs";
 import { getPayload } from "./upstream.mjs";
 
 const FS_URL = process.env.FLARESOLVERR_URL || "http://localhost:8191/v1";
@@ -161,8 +162,8 @@ if (needPayload.length > BACKFILL_LIMIT * 0.8) {
 }
 
 // Enrich from the per-ticker stock-forecast payload — the per-ticker source for the AI-analyst
-// score/rating/target and the sector name on rows this run's pull did not refresh (carried rows,
-// a backfill source with no AI report or a "General" sector). Two jobs: FILL blanks (off-list pins,
+// score/rating/target on rows this run's pull did not refresh (carried rows,
+// a backfill source with no AI report). Two jobs: FILL blanks (off-list pins,
 // brand-new arrivals), and CORRECT the ai/air/aipt that carried off-pull rows hold verbatim
 // — nothing else re-checks those, so the AI trio OVERWRITES here
 // (atomically) while blanks fill normally. Why each of those is the way it is (the UNP
@@ -224,6 +225,8 @@ if (enrichEligible.length > ENRICH_LIMIT * ENRICH_TARGET_RUNS) {
 // px/chg/mc for every row, and `up` from its target (ci/prices.mjs). Last, so it prices the final pt.
 const priced = pricesHealth(await applyPrices([...seen.values()]), seen.size);
 if (priced) health(priced);
+// n/ln/sec, and a first description for a new ticker (ci/profiles.mjs). After the prices: CNBC names a new row.
+await applyProfiles([...seen.values()]);
 
 mkdirSync("src/data", { recursive: true });
 writeFileSync("src/data/stocks.json", JSON.stringify([...seen.values()]));
