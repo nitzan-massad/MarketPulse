@@ -11,6 +11,7 @@
 // that payload can't see (e.g. daily change) carry over instead of going blank. The old endpoint
 // was retired 2026-11-17 (Cloudflare-blocked).
 import assert from "node:assert";
+import { CHANGES } from "./rename-tickers.mjs";
 import { src } from "./source.mjs";
 
 export const KEEP_MAX_AGE_DAYS = 365;
@@ -38,6 +39,7 @@ export function computeKeep(pinned, prevSeen, nowMs, maxAgeDays = KEEP_MAX_AGE_D
   for (const t of new Set([...Object.keys(prevSeen || {}), ...Object.keys(tracked), ...watch])) {
     if (keep.has(t)) continue; // pinned — always kept
     const e = prevSeen?.[t];
+    if (!e && CHANGES[t]?.[1] === null) continue; // bought out and dropped: a watchlist must not bring it back
     if (watch.has(t) || (e && nowMs - (viewed[t] || -Infinity) <= VIEW_KEEP_DAYS * MS_PER_DAY)) {
       keep.add(t);
       continue;

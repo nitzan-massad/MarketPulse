@@ -1,12 +1,12 @@
 // Company profile: ci/profiles.mjs (names, sector, a new ticker's first description) and
 // ci/company-profile.mjs (descriptions from annual filings). No network. Run: node ci/test-profiles.mjs
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { sectorName } from "./keep.mjs";
 import { applyProfiles, csvRows, displayName, FD_SECTORS, FD_SRC, joinDb, legalName, PROFILES, readProfiles, writeProfiles, SECTOR_FIX } from "./profiles.mjs";
-import { businessText, dueRows, EXCERPT_CHARS, htmlToText, latestAnnual, REVIEW_BATCH, run, sanitizeDesc } from "./company-profile.mjs";
+import { businessText, dueRows, EXCERPT_CHARS, htmlToText, latestAnnual, REVIEW_BATCH, run, sanitizeDesc, promptFor } from "./company-profile.mjs";
 
 const dir = mkdtempSync(path.join(tmpdir(), "profiles-"));
 const file = (name, data = {}) => { const f = path.join(dir, name); writeProfiles(data, f); return f; };
@@ -95,6 +95,13 @@ for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track
   assert.ok(src.includes("await applyProfiles("), `${p} must fill the company profile`);
 }
 
+{ // a damaged profiles.json carries everything and is left alone
+  const f = file("broken.json"); writeFileSync(f, '{"AAA": {');
+  const rows = [old()];
+  await applyProfiles(rows, { file: f, company, loadDb: async () => db, now: NOW });
+  assert.deepEqual([rows[0], readFileSync(f, "utf8")], [old(), '{"AAA": {']);
+}
+
 // --- filing text ------------------------------------------------------------------------------------
 const body = "Acme builds rockets in Austin. ".repeat(80);
 const doc = (o = {}) => `<html><head><title>x</title></head><ix:header><p>Item 1. Business hidden</p></ix:header>
@@ -111,6 +118,9 @@ assert.equal(htmlToText("<p>A&amp;B&nbsp;&#8217;s <span>wo</span><span>rd</span>
   assert.ok(long.length <= EXCERPT_CHARS && long.endsWith("."), "cut at a sentence");
   assert.equal(businessText(doc({ body: "See our Annual Report, incorporated by reference." }), "10-K"), null, "a cross-reference is not a section");
   assert.equal(businessText("<p>No items here</p>", "10-K"), null);
+  const para = `<p>${"Acme builds rockets in Austin for research groups. ".repeat(8)}</p>`;
+  const indexed = `<p>About Acme</p><p>4</p><p>Risk Factors</p><p>9</p><p>ABOUT ACME. ${"Acme builds rockets. ".repeat(20)}</p>${para.repeat(8)}<p>Item 1. Business 4-7</p><p>Item 1A. Risk Factors 9</p>`;
+  assert.match(businessText(indexed, "10-K"), /^Acme builds rockets/, "no Item 1 heading: the About section, not its contents line");
   assert.equal(businessText(doc(), "40-F"), null, "a 40-F keeps it in an exhibit");
   const f20 = `<p>Item 4. Information on the Company</p><p>A. History</p><p>${"Founded long ago. ".repeat(100)}</p><p>B. Business Overview</p><p>${body}</p><p>Item 4A. Unresolved Staff Comments</p><p>Item 5. Operating</p>`;
   assert.match(businessText(f20, "20-F"), /^B\. Business Overview\nAcme/, "20-F: the overview, not the history");
@@ -132,10 +142,18 @@ for (const [why, bad] of Object.entries({
 })) assert.equal(sanitizeDesc(bad, SRC), null, why);
 for (const ok of [good.replace("research satellites", "Phase I trial kits"), good.replace("universities", "retail investors"), good.replace("engines", "revenue cycle software")])
   assert.equal(sanitizeDesc(ok, SRC), ok, "ordinary business words pass");
+for (const [why, bad] of Object.entries({
+  url: good.replace("Austin, Texas", "Austin; see evil.example"), advice: good.replace("The company also", "Investors should buy it, and it"),
+  praise: good.replace("designs and builds", "is the leading and best company that builds"), ticker: good.replace("The company also", "Its ticker is ACME and it also"),
+})) assert.equal(sanitizeDesc(bad, SRC), null, why);
+assert.equal(sanitizeDesc(good, SRC, ["Globex", "Globex Corp"]), null, "a paragraph about another company");
+assert.equal(sanitizeDesc(good, SRC, ["The Acme Group", null]), good);
+assert.ok(!/planted/.test(htmlToText('<p>a</p><div style="display: none">planted</div><p>b</p>')), "hidden text never reaches the prompt");
+assert.equal(promptFor({ n: "A" }, 'x """ y').match(/"""/g).length, 2, "a filing cannot close the quoted block");
 for (const v of [undefined, null, ""]) assert.equal(sanitizeDesc(v, SRC), null);
 
 // --- the AI step and its safety switch ----------------------------------------------------------------
-const stocks = (n) => Array.from({ length: n }, (_, i) => ({ t: `T${i}`, n: `Co ${i}`, desc: "old" }));
+const stocks = (n) => Array.from({ length: n }, (_, i) => ({ t: `T${i}`, n: `Acme ${i}`, desc: "old" }));
 const filing = { form: "10-K", filingDate: "2026-02-01", acc: "acc-1", doc: "d.htm" };
 const deps = (o = {}) => ({ ask: async () => ["Acme designs and builds small rockets that carry research satellites into orbit for universities and for government agencies. It also sells launch services, engines and ground equipment, trains technicians, and is based in Austin."],
   live: false, cik: async () => "1", filings: async () => [filing], doc: async () => doc(), loadDb: async (w) => new Map(w.map((x) => [x.t, { desc: "fd text" }])), now: NOW, maxCalls: 4, ...o });
@@ -187,6 +205,16 @@ for (const [why, o] of Object.entries({ "40-F": { filings: async () => [{ ...fil
   const s = stocks(5), p = {};
   await run(s, p, deps({ ask: async () => [] }));
   assert.equal(dueRows(s, p, NOW).length, 5);
+  // calls that always fail go behind the untried ones, so they cannot block the queue
+  const s4 = stocks(8), p4 = {}, dead = new Set(dueRows(s4, p4, NOW).slice(0, 4).map((x) => x.n));
+  const flaky = deps({ ask: async (a) => [...dead].some((n) => a.prompt.startsWith(`Company: ${n}\n`)) ? [] : deps().ask(a) });
+  await run(s4, p4, flaky);
+  assert.equal((await run(s4, p4, flaky)).wrote, 4);
+  // rejected replies count toward the review batch
+  const s5 = stocks(40), p5 = {};
+  let spent = 0;
+  for (let i = 0; i < 12; i++) spent += (await run(s5, p5, deps({ ask: async () => ["Buy it."] }))).calls;
+  assert.equal(spent, REVIEW_BATCH);
   let hits = 0;
   await run(s, p, deps({ filings: async () => { hits++; throw new Error("SEC HTTP 403"); } }));
   assert.equal(hits, 1);

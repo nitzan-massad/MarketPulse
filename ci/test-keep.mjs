@@ -580,4 +580,6 @@ if (fails.length) {
   for (const f of fails) console.error(`  ✗ ${f}`);
   process.exit(1);
 }
+// a bought-out ticker (ci/rename-tickers.mjs) stays gone even while someone still watches it
+assert(!computeKeep([], {}, Date.now(), 365, { watched: ["VRNS", "AAPL"], tracked: { VRNS: new Date().toISOString() } }).keep.has("VRNS"));
 console.log(`keep OK — ${checks} assertions across ${Object.keys(EXPECTED_EXPORTS).length} exports (mapping, consensus vocab, slug names, fillNulls, ai-scale guard, keep/expiry)`);

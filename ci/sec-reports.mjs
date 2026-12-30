@@ -128,6 +128,7 @@ export async function secCompany(ticker) {
   if (!cikMap) {
     const j = await secJson("https://www.sec.gov/files/company_tickers.json");
     cikMap = new Map(Object.values(j).map((r) => [String(r.ticker).toUpperCase(), { cik: String(r.cik_str).padStart(10, "0"), name: r.title }]));
+    if (cikMap.size < 1000) { const n = cikMap.size; cikMap = null; throw new Error(`SEC ticker map has ${n} rows`); }
   }
   return cikMap.get(ticker.toUpperCase().replace(".", "-")) ?? null;
 }

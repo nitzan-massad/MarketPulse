@@ -15,6 +15,15 @@ const MAX_CHG = 500;
 // A symbol that stopped trading keeps its last quote for weeks, unadjusted for a later split (ACCH read
 // $0.081 for a $1.96 stock). Older than this is no quote; 5 days clears the longest market closure.
 const MAX_AGE_MS = 5 * 864e5;
+// CNBC's cap is wrong for some small and foreign names (share count off by a split or an ADR ratio), so one
+// that jumps past this factor is checked with Finnhub. Finnhub errs too (PPBT's shekels labelled USD), so its
+// cap counts only within CAP_AGREE of either one; else the saved cap stays.
+const MC_JUMP = 1.5, CAP_AGREE = 2;
+// An AI target 10x away from the price is on another share basis (a split), not a forecast.
+const AIPT_RATIO = 10;
+// The whole refresh is written after this, inside the step's limit (site.yml): stop asking in time.
+const BUDGET_MS = 150_000;
+const off = (a, b, by) => a > 0 && b > 0 && (a / b > by || b / a > by);
 const fresh = (ms) => !(Date.now() - ms > MAX_AGE_MS); // unknown date (NaN) passes
 
 /** Upside % of target `pt` over price `px`; null when either is missing. */
@@ -32,9 +41,9 @@ export function applyQuote(row, q) {
 // parseQuote drops delayed quotes (the live UI must not show them); a 3-hourly snapshot can use them.
 const snapshotQuote = (raw) => parseQuote(raw && { ...raw, realTime: "true" });
 
-async function cnbcQuotes(syms, fetchImpl) {
+async function cnbcQuotes(syms, fetchImpl, end) {
   const out = new Map();
-  for (let i = 0; i < syms.length; i += CHUNK) {
+  for (let i = 0; i < syms.length && Date.now() < end; i += CHUNK) {
     const url = CNBC_QUOTE + syms.slice(i, i + CHUNK).map(encodeURIComponent).join("|");
     for (let tries = 2; tries--; ) {
       try {
@@ -48,17 +57,19 @@ async function cnbcQuotes(syms, fetchImpl) {
   return out;
 }
 
-async function finnhubQuote(sym, key, fetchImpl, sleep) {
-  const get = async (path) => {
-    await sleep(FINNHUB_GAP_MS);
-    const r = await fetchImpl(`https://finnhub.io/api/v1/${path}?symbol=${encodeURIComponent(sym)}&token=${key}`, { signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`); // never the URL: it holds the key
-    return r.json();
-  };
-  const q = await get("quote");
+async function finnhub(path, sym, key, fetchImpl, sleep) {
+  await sleep(FINNHUB_GAP_MS);
+  const r = await fetchImpl(`https://finnhub.io/api/v1/${path}?symbol=${encodeURIComponent(sym)}&token=${key}`, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`); // never the URL: it holds the key
+  return r.json();
+}
+/** Finnhub's market cap in $ millions, like `mc`. It comes in the company's own currency. */
+const usdCap = (p) => (p?.currency === "USD" && p.marketCapitalization > 0 ? p.marketCapitalization : null);
+async function finnhubQuote(...a) {
+  const q = await finnhub("quote", ...a);
   if (!(q?.c > 0) || !fresh(q.t * 1000)) return null; // unknown symbol: all zeros
-  const p = await get("stock/profile2").catch(() => null);
-  return { px: q.c, pct: q.dp ?? null, mc: p?.marketCapitalization > 0 ? p.marketCapitalization : null, name: p?.name }; // marketCapitalization is $ millions, like `mc`
+  const p = await finnhub("stock/profile2", ...a).catch(() => null);
+  return { px: q.c, pct: q.dp ?? null, mc: usdCap(p), name: p?.name };
 }
 
 /**
@@ -66,24 +77,40 @@ async function finnhubQuote(sym, key, fetchImpl, sleep) {
  * its last-known px/chg/mc; its `up` still follows a new target.
  * @returns {Promise<{cnbc:number, finnhub:number, carried:string[]}>}
  */
-export async function applyPrices(rows, { finnhubKey = process.env.FINNHUB_KEY, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
-  const quotes = await cnbcQuotes([...new Set(rows.map((r) => normSym(r.t)).filter(Boolean))], fetchImpl);
-  const carried = [];
-  let cnbc = 0, finnhub = 0, asked = 0;
+export async function applyPrices(rows, { finnhubKey = process.env.FINNHUB_KEY, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), budgetMs = BUDGET_MS } = {}) {
+  const end = Date.now() + budgetMs;
+  const quotes = await cnbcQuotes([...new Set(rows.map((r) => normSym(r.t)).filter(Boolean))], fetchImpl, end);
+  const carried = [], caps = [];
+  let cnbc = 0, fromFinnhub = 0, asked = 0, noPct = 0, noCap = 0;
   for (const row of rows) {
     let q = quotes.get(normSym(row.t));
-    if (q) cnbc++;
-    else if (finnhubKey && asked < FINNHUB_MAX) {
+    if (q) { cnbc++; if (q.pct == null) noPct++; if (q.mc == null) noCap++; }
+    else if (finnhubKey && asked < FINNHUB_MAX && Date.now() < end) {
       asked++;
       try { q = await finnhubQuote(row.t, finnhubKey, fetchImpl, sleep); } catch (e) { console.log(`  prices: ${row.t} Finnhub failed (${e.message})`); }
-      if (q) finnhub++;
+      if (q) fromFinnhub++;
     }
+    const mc = row.mc;
     if (q) applyQuote(row, q); else carried.push(row.t);
+    if (off(row.mc, mc, MC_JUMP)) caps.push([row, mc, row.mc]);
+    if (off(row.aipt, row.px, AIPT_RATIO)) row.aipt = null;
     row.up = upside(row.pt, row.px);
   }
-  console.log(`prices: ${cnbc} CNBC, ${finnhub} Finnhub, ${carried.length} carried${carried.length ? ` (${carried.slice(0, 20).join(",")}${carried.length > 20 ? ",…" : ""})` : ""}`);
-  return { cnbc, finnhub, carried };
+  for (const [row, saved, cnbcCap] of caps) {
+    let cap = null;
+    if (finnhubKey && Date.now() < end) try { cap = usdCap(await finnhub("stock/profile2", row.t, finnhubKey, fetchImpl, sleep)); } catch (e) { console.log(`  prices: ${row.t} Finnhub cap failed (${e.message})`); }
+    const agrees = cap != null && !(off(cap, saved, CAP_AGREE) && off(cap, cnbcCap, CAP_AGREE));
+    row.mc = agrees ? Math.round(cap) : saved;
+    console.log(`  prices: ${row.t} market cap ${saved} -> CNBC ${cnbcCap}, Finnhub ${cap == null ? "none" : Math.round(cap)}: kept ${row.mc}`);
+  }
+  console.log(`prices: ${cnbc} CNBC, ${fromFinnhub} Finnhub, ${carried.length} carried${carried.length ? ` (${carried.slice(0, 20).join(",")}${carried.length > 20 ? ",…" : ""})` : ""}`);
+  return { cnbc, finnhub: fromFinnhub, carried, noPct, noCap };
 }
 
-/** Health line when too many rows kept an old price (same 30% rule as the backfill), else null. */
-export const pricesHealth = ({ carried }, total) => (carried.length > total * 0.3 ? `prices carried ${carried.length}/${total}` : null);
+/** Health line when too many rows kept an old price (same 30% rule as the backfill), or CNBC stopped sending
+ *  the day change or the market cap (a renamed key: nothing else would notice), else null. */
+export function pricesHealth({ carried, cnbc = 0, noPct = 0, noCap = 0 }, total) {
+  if (carried.length > total * 0.3) return `prices carried ${carried.length}/${total}`;
+  if (noPct > cnbc * 0.3) return `CNBC sent no day change for ${noPct}/${cnbc}`;
+  return noCap > cnbc * 0.3 ? `CNBC sent no market cap for ${noCap}/${cnbc}` : null;
+}

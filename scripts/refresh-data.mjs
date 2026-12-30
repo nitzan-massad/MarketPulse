@@ -200,6 +200,10 @@ if (priced) health(priced);
 // n/ln/sec, and a first description for a new ticker (ci/profiles.mjs). After the prices: CNBC names a new row.
 await applyProfiles([...seen.values()]);
 
+// A brand-new row nothing could name or price is not a stock to list yet: tried again next run, and its
+// "Track this stock" request stays pending instead of being announced.
+for (const [t, r] of seen) if (!prevRows.has(t) && (!r.n || r.px == null)) { seen.delete(t); console.log(`  ${t}: no name or no price, not listed yet`); }
+
 mkdirSync("src/data", { recursive: true });
 writeFileSync("src/data/stocks.json", JSON.stringify([...seen.values()]));
 writeFileSync(

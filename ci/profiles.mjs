@@ -100,6 +100,7 @@ export async function financeDb(want) {
   const r = await fetch(FD_URL, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const csv = execFileSync("bzip2", ["-dc"], { input: Buffer.from(await r.arrayBuffer()), maxBuffer: 1 << 30, timeout: 60_000 });
+  if (csv.length < 20e6) throw new Error(`only ${csv.length} bytes`); // ~110 MB: a stub must not be stamped as joined
   return joinDb(csv.toString("utf8"), want);
 }
 
@@ -109,7 +110,9 @@ export const writeProfiles = (p, file = PROFILES) => writeFileSync(file, JSON.st
 /** n / ln / sec on every row, in place, and desc where it is blank. A source that fails or lacks the
  *  ticker leaves the saved value; nothing here can turn a value into null (except `ln`, which may be). */
 export async function applyProfiles(rows, { file = PROFILES, company = secCompany, loadDb = financeDb, now = Date.now() } = {}) {
-  const profiles = readProfiles(file);
+  let profiles;
+  // a damaged file must not cost the whole refresh (stocks.json is written after this); left as it is, git has the good one
+  try { profiles = readProfiles(file); } catch (e) { health(`${file} is unreadable (${e.message}): names and sectors carried`); return { changed: [], left: [] }; }
   const co = new Map();
   let secOk = true;
   try { for (const r of rows) { const c = await company(r.t); if (c) co.set(r.t, c); } } catch (e) { secOk = false; console.log(`  profiles: SEC names failed (${e.message}), carried`); }

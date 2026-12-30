@@ -102,6 +102,7 @@ export function makeProvider(env = process.env, fetchImpl = globalThis.fetch) {
             temperature,
             max_tokens: 300,
           }),
+          signal: AbortSignal.timeout(60_000), // a hung call must not eat the step, and the run's work with it
         });
         if (!res.ok) throw await cloudflareError(res);
         const j = await res.json();
