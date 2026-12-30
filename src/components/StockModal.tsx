@@ -27,6 +27,7 @@ import { EARLY_CLOSE, etClock, extNow, mergeModal, sessionOf, needsFhQuote, norm
 import { readBars, sessionBase, withLive, type BarKind } from "../chartBars";
 import { WORKER_URL } from "../workerUrl";
 import { freshQuote } from "../quoteStore";
+import { countBackup } from "../backupCount";
 
 // Keys come from build-time env (same pattern App uses for Finnhub). Never hardcoded.
 const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_KEY ?? "";
@@ -356,7 +357,9 @@ async function fetchQuoteMetric(ticker: string): Promise<QuoteMetric> {
       const ohlc = await sessionOhlc(ticker, fresh.day);
       if (ohlc) return { cq, qRes: ohlc };
     }
-    return { cq, qRes: await finnhub(`quote?symbol=${enc}`) };
+    const qRes = await finnhub(`quote?symbol=${enc}`);
+    if (!fresh && Number(qRes?.c) > 0) countBackup("missing", "modal", ticker); // not the open/high/low top-up
+    return { cq, qRes };
   };
   const [{ cq, qRes }, mRes, pRes] = await Promise.all([
     quoteHalf(),

@@ -6,6 +6,7 @@ import { buildOptions, nextIndex, type SearchOption } from "../searchNav";
 import { cnbcSearchHits, cnbcSearchMatched } from "../quotes";
 import { prefetchStocks } from "../warmChart";
 import { useRecentSearches } from "../recentSearches";
+import { countBackup } from "../backupCount";
 import type { User } from "firebase/auth";
 
 
@@ -131,6 +132,7 @@ export default function Search({ onOpen, onOpenTicker, resetKey, user, openKey =
           { signal: ctrl.signal },
         );
         if (!r.ok) return;
+        countBackup("search", "search");
         const j = await r.json();
         const rows = (j.result || [])
           .filter((x: { symbol?: string }) => x.symbol && !x.symbol.includes(".") && !inSet.has(x.symbol))

@@ -1,6 +1,7 @@
 import type { Analytics } from "firebase/analytics";
 import { fbP } from "./watchlist";
 import { isRealVisitor } from "./realVisitor";
+import { setBackupSink } from "./backupCount";
 
 // Firebase Analytics (GA4). Initializing it turns on auto-collected page views,
 // unique/active users, geography and device info. track()/trackUser() add custom
@@ -20,6 +21,7 @@ export async function initAnalytics(): Promise<void> {
     if (await m.isSupported()) {
       A = { a: m.getAnalytics(f.app), m };
       m.setUserId(A.a, uid); // the user may have resolved before the SDK did
+      setBackupSink(track);
     }
   } catch {
     /* analytics unavailable (private mode / blocked) — silently skip */

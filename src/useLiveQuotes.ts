@@ -18,6 +18,7 @@ import {
   type SourceState,
 } from "./quotes";
 import { putQuotes } from "./quoteStore";
+import { countBackup } from "./backupCount";
 
 // live/pre/post: CNBC is answering (regular session / around it). backup: CNBC is down and
 // Finnhub carries the session. error: CNBC is down and Finnhub can't carry the session —
@@ -220,6 +221,8 @@ export function useLiveQuotes(
           if (pc > 0) prevCloseRef.current[sym] = pc;
           if (Number.isFinite(c) && c > 0) {
             setFhPrice((prev) => ({ ...prev, [sym]: c }));
+            if (srcRef.current.source === "finnhub") countBackup("outage", "table");
+            else countBackup("missing", "table", sym);
             const dp = dayPct(c, prevCloseRef.current[sym]);
             if (dp != null) setFhPct((prev) => ({ ...prev, [sym]: dp }));
           }
