@@ -3133,10 +3133,6 @@ button.pe-col{cursor:pointer}
 .a2-later{background:transparent; color:var(--ink); border:1px solid var(--line)}
 .a2-key{display:inline-flex; align-items:center; gap:3px; padding:0 6px; border-radius:6px; background:var(--panel-2); color:var(--ink); font-weight:600; vertical-align:-3px}
 .a2-steps b{color:var(--ink)}
-/* the two iPhone taps under "Add to Home Screen" in the side menu */
-.sp-a2steps{margin:2px 12px 6px 44px; font-size:13px; line-height:1.7; color:var(--side-muted); white-space:normal}
-.sp-a2steps b{color:var(--side-ink)}
-.sp-a2steps .a2-key{background:var(--side-2); color:var(--side-ink)}
 .a2-row{margin-top:10px; border-top:1px solid var(--line); padding-top:10px}
 .a2-rowbtn{all:unset; box-sizing:border-box; cursor:pointer; width:100%; display:flex; align-items:center; gap:10px; min-height:44px; padding:0 6px; border-radius:12px; font-size:14px; font-weight:600; color:var(--gold)}
 .a2-rowbtn:hover{background:var(--panel-2)}

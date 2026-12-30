@@ -2,10 +2,6 @@ import LogoMark from "./LogoMark";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavId } from "../route";
 import { flagOn } from "../featureFlags";
-import ShareSheet from "./ShareSheet";
-import { IosSteps, useInstall } from "./InstallPrompt";
-import { copyText } from "../share";
-import { track } from "../analytics";
 
 // Side panel: the section nav and the big masthead. On phones a bottom tab bar (TABS) carries the
 // sections too, in thumb reach. Desktop: a narrow icon
@@ -84,12 +80,6 @@ interface SidePanelProps {
 export default function SidePanel({ nav, onNav, search, mood, topMood, bell, account, topAccount, meta, closeKey, onTour, onSearch, modalUp }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [closeKey]);
-  // "Share Market Pulse" and "Add to Home Screen", under How it works
-  const [shareOpen, setShareOpen] = useState(false);
-  const [iosSteps, setIosSteps] = useState(false);
-  const { platform, installed, add } = useInstall();
-  const canAdd = !installed && platform !== "none";
-  const siteUrl = typeof location !== "undefined" ? `${location.origin}${import.meta.env.BASE_URL}` : "";
   useEffect(() => { if (modalUp) setOpen(false); }, [modalUp]);
 
   // Phone: the closed drawer is off-canvas but still in the page, so it is made inert (no tab
@@ -192,60 +182,11 @@ export default function SidePanel({ nav, onNav, search, mood, topMood, bell, acc
           </button>
         )}
         <div className="sp-spacer" />
-        {/* at the foot, above the mood: share the app and keep it on the home screen */}
-        <button
-          type="button"
-          className="sp-item"
-          title="Share Market Pulse"
-          aria-haspopup="dialog"
-          onClick={() => {
-            track("share_app");
-            setOpen(false);
-            setShareOpen(true);
-          }}
-        >
-          <span className="sp-ic">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2" />
-            </svg>
-          </span>
-          <span className="sp-lb">Share Market Pulse</span>
-        </button>
-        {canAdd && (
-          <button
-            type="button"
-            className="sp-item"
-            title="Add to Home Screen"
-            aria-expanded={platform === "ios" ? iosSteps : undefined}
-            onClick={() => {
-              track("a2hs_from_menu");
-              if (platform === "prompt") void add();
-              else setIosSteps((v) => !v); // iPhone: only the person can add it, so show the two taps
-            }}
-          >
-            <span className="sp-ic">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M12 8.5v6M9 11.5h6" />
-              </svg>
-            </span>
-            <span className="sp-lb">Add to Home Screen</span>
-          </button>
-        )}
-        {canAdd && iosSteps && <div className="sp-a2steps sp-lb"><IosSteps /></div>}
         <div className="sp-row sp-mood">{mood}</div>
         <div className="sp-row sp-acct">
           {account}
         </div>
       </aside>
-      {shareOpen && (
-        <ShareSheet
-          title="Share Market Pulse"
-          url={siteUrl}
-          text="Market Pulse: US stocks ranked by analysts, our Pulse Score and AI"
-          onCopy={() => void copyText(siteUrl)}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
       {/* phone only: the sections in thumb reach, search in the middle */}
       <nav className="tabbar" aria-label="Sections">
         {TABS.map((it, i) => (
