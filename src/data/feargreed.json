@@ -1,7 +1,7 @@
 {
  "score": 49.2,
  "rating": "neutral",
- "asOf": "2026-12-29T21:09:26",
+ "asOf": "2026-12-29T23:59:46",
  "previous": {
   "close": 52.3,
   "week": 48.9,
@@ -42,7 +42,7 @@
   {
    "key": "junk_bond_demand",
    "label": "Junk bond demand",
-   "score": 16,
+   "score": 16.6,
    "rating": "extreme fear"
   },
   {
@@ -53,10 +53,6 @@
   }
  ],
  "history": [
-  {
-   "d": "2025-12-29",
-   "v": 47.9
-  },
   {
    "d": "2025-12-30",
    "v": 46.1
