@@ -1,5 +1,29 @@
 [
   {
+    "id": "QBTS-2026-12-30T12:22:31.290Z",
+    "ts": "2026-12-30T12:22:31.290Z",
+    "kind": "list",
+    "ticker": "QBTS",
+    "name": "D-Wave Quantum",
+    "sector": "Technology",
+    "text": "177% leads, top 5 by upside.",
+    "score": 56,
+    "reasons": [
+      "4 digits of concrete detail",
+      "length in band",
+      "QBTS appeared in a recent post"
+    ],
+    "facts": {
+      "members": "D-Wave Quantum (177% to $24.9), PepGen (168.1% to $12.25), Sandisk (158.5% to $223.63), Intuitive Machines (154.8% to $23.75), COMPASS Pathways (154.5% to $28.5)",
+      "count": 5,
+      "leader": "D-Wave Quantum",
+      "leaderUpside": 177
+    },
+    "descriptor": "Quantum Computer Systems",
+    "image": "QBTS-2026-12-30T12-22-31-290Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "QBTS-2026-12-30T06:22:43.364Z",
     "ts": "2026-12-30T06:22:43.364Z",
     "kind": "list",
@@ -5412,33 +5436,6 @@
     },
     "descriptor": "Auto Parts Retailer",
     "image": "ORLY-2026-10-08T12-08-24-561Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "IBM-2026-10-08T03:49:53.341Z",
-    "ts": "2026-10-08T03:49:53.341Z",
-    "kind": "newcomer",
-    "ticker": "IBM",
-    "name": "International Business Machines",
-    "sector": "Technology",
-    "text": "2.5 days in, 15% upside already.",
-    "score": 36,
-    "reasons": [
-      "4 digits of concrete detail",
-      "length in band",
-      "duplicate of a recent post (40% word overlap)"
-    ],
-    "facts": {
-      "seenIn": 12,
-      "windowSnapshots": 145,
-      "days": 2.5,
-      "upside": 15.2,
-      "consensus": "Buy",
-      "analysts": 19,
-      "pulseScore": 6
-    },
-    "descriptor": "Cloud Software Developer",
-    "image": "IBM-2026-10-08T03-49-53-341Z.jpg",
     "imageSource": "flux"
   }
 ]
