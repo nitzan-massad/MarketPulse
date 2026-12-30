@@ -156,7 +156,7 @@ export const NOT_COVERED_MSG = "not covered";
 
 /** Requests to delete (→ null patch under trackRequests), so the ticker can be requested again (the
  *  rules only allow creating a request): done ones whose ticker has no row any more (it expired),
- *  and pending ones whose fetch has been failing for over 24h (`err.at`; every 3h run retries
+ *  and pending ones whose fetch has been failing for over 24h (`err.at`; every 4h run retries
  *  until then). */
 export function planUnrequest(requests, rowTickers, now = Date.now()) {
   const rows = new Set(rowTickers);

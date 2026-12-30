@@ -1,6 +1,6 @@
-// The Worker starts site.yml every 3 hours (GitHub's own schedule delivered ~3 of 8 runs a day) and
+// The Worker starts site.yml every 4 hours (GitHub's own schedule delivered ~3 of 8 runs a day) and
 // asks for the AI post on every second one only: a post run costs ~2,060 of the 10,000 free daily
-// neurons, so 8 would not fit. Run: node ci/test-worker-refresh.mjs
+// neurons, so 6 would not fit. Run: node ci/test-worker-refresh.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../worker/index.js";
@@ -27,21 +27,21 @@ try {
       assert.equal(c.init.headers.authorization, "Bearer t");
     }
   }
-  assert.deepEqual(started.map(([h]) => h), [0, 3, 6, 9, 12, 15, 18, 21]);
-  assert.deepEqual(started.filter(([, b]) => !b.inputs.skip_post).map(([h]) => h), [0, 6, 12, 18], "4 post runs a day");
+  assert.deepEqual(started.map(([h]) => h), [0, 4, 8, 12, 16, 20]);
+  assert.deepEqual(started.filter(([, b]) => !b.inputs.skip_post).map(([h]) => h), [0, 8, 16], "3 post runs a day");
   for (const [, b] of started) assert.deepEqual(Object.keys(b.inputs), ["skip_post"], "never accept_data_loss or dry_run");
   assert.equal(pokes, 24, "the push check still runs every hour");
 
   pokes = 0;
   reply = () => new Response("no", { status: 401 });
-  await at(3);
+  await at(4);
   reply = () => { throw new Error("network"); };
-  await at(3);
+  await at(4);
   assert.equal(pokes, 2, "a failed start never stops the push check");
 
   calls = [];
   reply = () => new Response(null, { status: 204 });
-  await at(3, { GH_TOKEN: "t" });
+  await at(4, { GH_TOKEN: "t" });
   assert.equal(calls.length, 1, "starts without the push secrets too");
 } finally {
   globalThis.fetch = realFetch; console.error = realError; console.log = realLog;
@@ -51,7 +51,6 @@ try {
 const yml = readFileSync(new URL("../.github/workflows/site.yml", import.meta.url), "utf8");
 assert.match(yml, /\n      skip_post:\n(?: {8}.*\n)*? {8}type: boolean\n {8}default: false\n/);
 const post = yml.slice(yml.indexOf("- name: Generate social post"), yml.indexOf("run: node ci/generate-posts.mjs"));
-assert.match(post, /if: .*github\.event_name == 'workflow_dispatch'.*!inputs\.skip_post/, "the daily backup run and skip_post runs write no post");
-assert.equal((yml.match(/- cron:/g) || []).length, 1);
-assert.match(yml, /- cron: "\d+ \d+ \* \* \*"/, "GitHub's own schedule is only a once-a-day backup");
-console.log("worker refresh: 8 starts a day, 4 with a post, push check unaffected — ok");
+assert.match(post, /if: .*github\.event_name == 'workflow_dispatch'.*!inputs\.skip_post/, "skip_post runs write no post");
+assert.doesNotMatch(yml, /^\s*(schedule:|- cron:)/m, "the Worker is the only timer");
+console.log("worker refresh: 6 starts a day, 3 with a post, push check unaffected — ok");

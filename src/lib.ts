@@ -37,7 +37,7 @@ export const TIPS = {
   sector: "The industry the company belongs to.",
   mc: "Market cap: share price × number of shares. Shows how big the company is.",
   size: "Small = $300M+, Mid = $2B+, Large = $10B+ in company value.",
-  updated: "We refresh the data every 3 hours.",
+  updated: "We refresh the data every 4 hours.",
   changes: "Either an analyst published a new rating or price target, or the stock joined one of our lists (and why).",
   yours: "Your own 👍 or 👎 on the stock. Only you see it, and you can filter the table by it.",
   tabAnalyst: "Stocks with the biggest gap between today's price and the analysts' target.",

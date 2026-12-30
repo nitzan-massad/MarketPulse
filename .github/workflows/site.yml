@@ -1,11 +1,8 @@
 name: Refresh data & deploy
 
 on:
-  schedule:
-    # Backup only. The Worker (worker/index.js `scheduled`) starts this workflow every 3 hours,
-    # because GitHub delivered ~3 of 8 scheduled runs a day. This one keeps data moving if the
-    # Worker's GH_TOKEN expires; it writes no post, so it never eats the Worker runs' AI budget.
-    - cron: "47 4 * * *"
+  # No `schedule`: the Worker (worker/index.js `scheduled`) is the only timer, every 4 hours. GitHub
+  # delivered ~3 of 8 scheduled runs a day, and a late one collided with a Worker run (52748820925).
   workflow_dispatch:         # manual run button
     inputs:
       dry_run:
@@ -32,7 +29,7 @@ permissions:
   contents: write   # commit refreshed data
 
 # The group name is historical (site.yml used to deploy Pages too); not renamed so a run already
-# queued under it still waits its turn. It only keeps schedule/dispatch/push runs in one queue.
+# queued under it still waits its turn. It only keeps dispatch/push runs in one queue.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -247,7 +244,7 @@ jobs:
       # a field of unpublishable candidates never stops the data from shipping (the health gate
       # at the end still turns the run red when this step fails).
       # Runs BEFORE the gate so the post ships in the same commit as the data it describes.
-      # Cadence: POSTS_PER_RUN below, times the Worker's 4 runs a day without skip_post.
+      # Cadence: POSTS_PER_RUN below, times the Worker's 3 runs a day without skip_post.
       # Skipped on dry_run: it spends the free Cloudflare neuron budget, a dry run commits nothing, so
       # the next scheduled run would spend it again and could go red on an exhausted tier. It feeds no gate.
       - name: Generate social post
@@ -297,7 +294,7 @@ jobs:
       # point is `continue-on-error`, and the pre-scrape `npm test` could only vet the
       # PREVIOUS snapshot, so without this step a mapping regression (the ÷10 AI-scale bug,
       # a blanked column, a reshaped payload) would be committed to `main` AND deployed,
-      # and would first go red on the next cron run 3h later — by which time the bad data
+      # and would first go red on the next cron run 4h later — by which time the bad data
       # is already live. The refresh commit also carries `[skip ci]`, so tests.yml never
       # sees it either.
       #
@@ -317,7 +314,7 @@ jobs:
           ACCEPT_DATA_LOSS: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_data_loss && '1' || '' }}
         run: npm run check:data
 
-      # dry_run (manual runs only; empty -> falsy on schedule/push) stops here: scrape + gates ran,
+      # dry_run (manual runs only; empty -> falsy on push) stops here: scrape + gates ran,
       # nothing is committed, deployed or marked.
       - name: Commit refreshed data
         if: ${{ github.event_name != 'push' && !inputs.dry_run }}

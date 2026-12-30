@@ -238,14 +238,14 @@ export default {
     return new Response(null, { status: r.ok ? 204 : 502, headers: cors });
   },
 
-  // Every 3rd hour: start the data refresh (GitHub's own schedule skipped most runs). The AI post is
-  // asked for on every 2nd one: ~2,060 of 10,000 free daily neurons each, so 8 a day would not fit.
+  // Every 4th hour: start the data refresh (the only timer; GitHub's own schedule skipped most runs). The AI post is
+  // asked for on every 2nd one: ~2,060 of 10,000 free daily neurons each, so 6 a day would not fit.
   // Hourly: push what is new in users' notification centers to their devices (pushSender.js).
   async scheduled(event, env) {
     const hour = new Date(event.scheduledTime).getUTCHours();
-    if (hour % 3 === 0) {
+    if (hour % 4 === 0) {
       try {
-        const r = await dispatch(env, "site.yml", { skip_post: hour % 6 !== 0 });
+        const r = await dispatch(env, "site.yml", { skip_post: hour % 8 !== 0 });
         if (r.ok) console.log("refresh started", r.status);
         else console.error("refresh start failed", r.status, (await r.text()).slice(0, 500));
       } catch (e) {

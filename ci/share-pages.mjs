@@ -8,7 +8,7 @@
 //
 //   node ci/share-pages.mjs [outDir=dist]      # `npm run build` runs it after vite build
 //
-// ponytail: pages are only as fresh as the last build (CI rebuilds every 3h). Upgrade path:
+// ponytail: pages are only as fresh as the last build (CI rebuilds every 4h). Upgrade path:
 // a Cloud Function that renders tags per request, if previews ever need live prices.
 import fs from "node:fs";
 import path from "node:path";

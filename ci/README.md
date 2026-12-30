@@ -10,7 +10,7 @@ uses whatever is on `main`.
 `.github/workflows/site.yml` (the workflow YAML **must** live in `.github/workflows/`
 — GitHub requirement — but all the logic it calls lives here in `ci/`):
 
-- **Trigger:** every 3h on the hour (UTC), started by the Cloudflare Worker (`worker/index.js` `scheduled`, `GH_TOKEN`), because GitHub's own `cron` delivered ~3 of 8 runs a day; every second run passes `skip_post` so the AI post runs 4 times a day (~2,060 of the 10,000 free neurons each). A once-a-day GitHub `cron` without a post stays as a backup. Also the "Run workflow" button (`workflow_dispatch`), and every push to `main`.
+- **Trigger:** every 4h on the hour (UTC), started by the Cloudflare Worker (`worker/index.js` `scheduled`, `GH_TOKEN`), because GitHub's own `cron` delivered ~3 of 8 runs a day; every second run passes `skip_post` so the AI post runs 3 times a day (~2,060 of the 10,000 free neurons each). There is no GitHub `schedule`: if the Worker's `GH_TOKEN` expires, refreshes stop until it is renewed. Also the "Run workflow" button (`workflow_dispatch`), and every push to `main`.
 - **FlareSolverr** service starts (solves Cloudflare from the runner's IP). Every upstream fetch
   goes through `ci/src-fetch.mjs`: plain fetch first, FlareSolverr only on a challenge/403/unusable
   body, fail-fast on a firewall block, per-endpoint breakers (see *Gates* → *The fetch layer*). Hosts, paths and payload key names come from the
@@ -477,7 +477,7 @@ uses whatever is on `main`.
   divides the run's total by how many posts actually published — 5 candidates spent on 1 post is
   a very different lever from an expensive image on every post — then `dailyPostCapacity` says
   how many posts/day that cost would afford inside the 10,000/day pool, printed alongside the
-  real cadence of post runs (every second 3h run = 4/day, `CRON_RUNS_PER_DAY`) so the two numbers sit next
+  real cadence of post runs (every second 4h run = 3/day, `CRON_RUNS_PER_DAY`) so the two numbers sit next
   to each other for comparison.
 
   **Waste — candidates generated vs. used vs. rejected, by REASON.** `ci/post-score.mjs`'s
@@ -1212,7 +1212,7 @@ The ordering is the whole point. The data checks (`test-ai-scale.mjs`,
 `test-consensus-direction.mjs`) read `src/data/*.json` **off disk**, so in the pre-scrape run
 they are validating the *previous* commit's snapshot. On their own they would have let a
 repeat of the ÷10 AI-scale bug be committed to `main` and deployed, going red only on the
-next cron run three hours later — with the bad data already live. The refresh commit also
+next cron run four hours later — with the bad data already live. The refresh commit also
 carries `[skip ci]`, so `tests.yml` never sees it either.
 
 Neither gate step has `continue-on-error`, unlike the refresh steps above, which are

@@ -27,10 +27,10 @@
 import { computeNeuronUsage, DAILY_FREE_NEURONS } from "./neuron-usage.mjs";
 import { MIN_PUBLISHABLE, MAX_WORDS } from "./post-score.mjs";
 
-/** Runs a day that write a post. The Worker starts site.yml every 3 hours and passes `skip_post` on
- *  every second one (worker/index.js `scheduled`), so 24/6 = 4. Restated here so the "how many
+/** Runs a day that write a post. The Worker starts site.yml every 4 hours and passes `skip_post` on
+ *  every second one (worker/index.js `scheduled`), so 24/8 = 3. Restated here so the "how many
  *  posts/day fit in the budget" comparison has a real number; update it if that cadence changes. */
-export const CRON_RUNS_PER_DAY = 24 / 6;
+export const CRON_RUNS_PER_DAY = 24 / 8;
 
 /** Bounds the persisted history file the same way `POSTS_KEEP` bounds `posts.json` (see
  *  ci/generate-posts.mjs) — one compact record per run, so even at the cron's 4.8 runs/day this
