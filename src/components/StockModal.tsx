@@ -280,7 +280,8 @@ function fmtVol(v: number | null | undefined): string {
 // Finnhub's metric + profile2 still run: CNBC has no P/E history, sector or 3-month volume.
 // Outside the session CNBC zeroes open/high/low: they come from the closed session's daily bar
 // (Worker /bars?range=OHLC). Finnhub's /quote only runs when CNBC has no fresh quote or no bar.
-async function fetchCnbc(ticker: string): Promise<CnbcQuote | null> {
+// null = CNBC answered and has no quote; undefined = the request failed (the backup counter tells them apart).
+async function fetchCnbc(ticker: string): Promise<CnbcQuote | null | undefined> {
   const held = freshQuote(ticker); // the table's poll / a search prefetch already has it
   if (held) return held;
   const k = normSym(ticker);
@@ -289,11 +290,11 @@ async function fetchCnbc(ticker: string): Promise<CnbcQuote | null> {
     const r = await fetch(`${WORKER_URL}/quotes?symbols=${encodeURIComponent(k)}`, {
       signal: AbortSignal.timeout(10_000), // a hung CNBC must not hold back Finnhub's half
     });
-    if (!r.ok) return null;
+    if (!r.ok) return undefined;
     const j = await r.json();
     return j?.quotes?.[k] ?? null;
   } catch {
-    return null;
+    return undefined;
   }
 }
 // What the modal can show the instant it opens, from a CNBC quote the page already holds: price,
@@ -346,7 +347,8 @@ async function fetchQuoteMetric(ticker: string): Promise<QuoteMetric> {
   const quoteHalf = async (): Promise<{ cq: CnbcQuote | null; qRes: Record<string, unknown> | null }> => {
     // a newer quote the page holds beats the 60 s cache's copy (no price jumping backwards)
     if (live) return { cq: freshQuote(ticker) ?? live.cq, qRes: live.fqRaw };
-    const cq = await fetchCnbc(ticker);
+    const answer = await fetchCnbc(ticker);
+    const cq = answer ?? null;
     // A frozen previous-day CNBC quote mid-session gives the live half to Finnhub, as the table does.
     const fresh = quoteStale(cq, etClock()) ? null : cq;
     if (!needsFhQuote(fresh)) return { cq, qRes: null };
@@ -358,7 +360,11 @@ async function fetchQuoteMetric(ticker: string): Promise<QuoteMetric> {
       if (ohlc) return { cq, qRes: ohlc };
     }
     const qRes = await finnhub(`quote?symbol=${enc}`);
-    if (!fresh && Number(qRes?.c) > 0) countBackup("missing", "modal", ticker); // not the open/high/low top-up
+    // not when CNBC has a quote and Finnhub only tops it up
+    if (!answer && Number(qRes?.c) > 0) {
+      if (answer === undefined) countBackup("outage", "modal");
+      else countBackup("missing", "modal", ticker);
+    }
     return { cq, qRes };
   };
   const [{ cq, qRes }, mRes, pRes] = await Promise.all([

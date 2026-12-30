@@ -36,6 +36,9 @@ let tracked = new Map<string, TrackedStock>();
 let settle: (m: Map<string, TrackedStock>) => void;
 /** Resolves on the first listener value: until then a non-bundled ticker can't know whether it's tracked. */
 const trackedP = new Promise<Map<string, TrackedStock>>((r) => (settle = r));
+// An unreachable database must not keep a link to an unlisted stock shut for good. A late answer still lands
+// through the listener below.
+setTimeout(() => settle(tracked), 5_000);
 onTrackedRows((raw) => {
   void bundleP.then((b) => {
     tracked = parseTracked(raw, b.t);

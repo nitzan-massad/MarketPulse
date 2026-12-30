@@ -221,8 +221,12 @@ export function useLiveQuotes(
           if (pc > 0) prevCloseRef.current[sym] = pc;
           if (Number.isFinite(c) && c > 0) {
             setFhPrice((prev) => ({ ...prev, [sym]: c }));
-            if (srcRef.current.source === "finnhub") countBackup("outage", "table");
-            else countBackup("missing", "table", sym);
+            // Only a quote from today stood in for CNBC: on a market holiday CNBC looks frozen and
+            // Finnhub is just as old.
+            if (etClock(new Date(Number(j.t) * 1000 || 0)).ymd === etClock().ymd) {
+              if (srcRef.current.source === "finnhub") countBackup("outage", "table");
+              else countBackup("missing", "table", sym);
+            }
             const dp = dayPct(c, prevCloseRef.current[sym]);
             if (dp != null) setFhPct((prev) => ({ ...prev, [sym]: dp }));
           }

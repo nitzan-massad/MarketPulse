@@ -132,12 +132,12 @@ export default function Search({ onOpen, onOpenTicker, resetKey, user, openKey =
           { signal: ctrl.signal },
         );
         if (!r.ok) return;
-        countBackup("search", "search");
         const j = await r.json();
         const rows = (j.result || [])
           .filter((x: { symbol?: string }) => x.symbol && !x.symbol.includes(".") && !inSet.has(x.symbol))
           .slice(0, 5)
           .map((x: { symbol: string; description?: string }) => ({ t: x.symbol, n: x.description || "" }));
+        if (rows.length) countBackup("search", "search"); // a junk query is not a stand-in
         setRemote(rows);
       } catch {
         /* aborted / offline -> no remote matches */
