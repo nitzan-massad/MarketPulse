@@ -65,6 +65,9 @@ live quotes and per-user state. No backend of our own.
    without React or Firebase. `consensus.ts` is covered from both sides: `consensusNull.check.ts`
    plus `ci/test-consensus-direction.mjs`.
 
+The snapshot's `px`/`chg`/`mc` come from CNBC (Finnhub for the few it lacks) and `up` is computed from
+`pt` and `px`, all in `ci/prices.mjs`, never from the provider.
+
 **Live data & per-user state.** Prices are **CNBC-first, Finnhub fallback**. `useLiveQuotes`
 polls the Worker's `/quotes` (`worker/cnbc.js` parses CNBC's display strings; 20s per-isolate
 cache, app origin only) for the watchlist + on-screen rows; Finnhub — the Worker's `/live` relay WS (a

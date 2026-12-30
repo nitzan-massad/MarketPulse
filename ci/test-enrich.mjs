@@ -145,19 +145,7 @@ console.log("enrich queue: ok");
   assert.equal(JSON.stringify({ ai: NaN }), '{"ai":null}', "NaN really does serialise to null — this is why the guard exists");
 }
 
-// --- chg is refreshed, and that was the whole point of adding it ------------------
-{
-  const row = { t: "TER", ai: 71, air: "Outperform", aipt: 406, chg: 12.07 }; // 12 days stale
-  applyForecast(row, { ai: 71, air: "Outperform", aipt: 406, chg: 0.6 });
-  assert.equal(row.chg, 0.6, "Day % must be overwritten, not carried");
-  // and chg refreshes even when the AI report is too partial to land
-  const partial = { t: "TER", ai: 71, air: "Outperform", aipt: 406, chg: 12.07 };
-  assert.equal(applyForecast(partial, { ai: 69, chg: 0.6 }), "partial", "score alone is a partial report");
-  assert.deepEqual(partial, { t: "TER", ai: 71, air: "Outperform", aipt: 406, chg: 0.6 },
-    "THE HOLE THIS CLOSES: the trio stays consistent, only chg moves");
-}
-
-console.log("enrich overwrite (incl. chg + NaN guard): ok");
+console.log("enrich overwrite (incl. NaN guard): ok");
 
 // --- #10: a pin is prio 0 only when actually stale ------------------------------
 // Unconditional prio 0 re-fetched every pin every run, and sticky slots scaled with the pin
@@ -214,16 +202,14 @@ console.log("enrich overwrite (incl. chg + NaN guard): ok");
   // pass that ran first in production, so it could not see that a partial report filled a
   // null `ai` before the atomic block ever ran — asserted directly at the end of this block.
   const apply = (row, f) => { applyForecast(row, f); return row; };
-  const stale = () => ({ ai: 74, air: "Outperform", aipt: 328, chg: 4.02 });
-  assert.deepEqual(apply(stale(), { ai: 69, air: "Neutral", aipt: 333, chg: 0.92 }),
-    { ai: 69, air: "Neutral", aipt: 333, chg: 0.92 }, "a complete report replaces the whole trio");
-  assert.deepEqual(apply(stale(), { ai: 69, chg: 0.92 }),
-    { ai: 74, air: "Outperform", aipt: 328, chg: 0.92 },
+  const stale = () => ({ ai: 74, air: "Outperform", aipt: 328 });
+  assert.deepEqual(apply(stale(), { ai: 69, air: "Neutral", aipt: 333 }),
+    { ai: 69, air: "Neutral", aipt: 333 }, "a complete report replaces the whole trio");
+  assert.deepEqual(apply(stale(), { ai: 69 }),
+    { ai: 74, air: "Outperform", aipt: 328 },
     "a PARTIAL report leaves the trio alone — no fresh score beside a stale rating");
   assert.deepEqual(apply(stale(), { air: "Neutral" }), stale(), "rating alone is not enough");
   assert.deepEqual(apply(stale(), { ai: NaN, air: "Neutral", aipt: 333 }), stale(), "NaN makes the trio unusable");
-  // chg is independent of the AI report and must still refresh on its own
-  assert.equal(apply(stale(), { chg: 0.6 }).chg, 0.6, "chg refreshes even when the trio is incomplete");
 
   // THE HOLE: a null `ai` beside a stale `air`. fillNulls ran over the WHOLE payload first,
   // so a partial report filled `ai` with a fresh 69 and then the atomic block declined to

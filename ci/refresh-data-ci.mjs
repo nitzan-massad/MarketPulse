@@ -7,6 +7,7 @@ import { computeKeep, forecastFields, applyForecast, enrichQueue, nextLastSeen, 
 import { UNIVERSE_URL, universeMap, universeItems, universeOk, itemsFor, ambiguousCarried, planBackfill } from "./backfill-plan.mjs";
 import { getText, makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { srcUrl } from "./source.mjs";
+import { applyPrices, pricesHealth } from "./prices.mjs";
 import { getPayload } from "./upstream.mjs";
 
 const FS_URL = process.env.FLARESOLVERR_URL || "http://localhost:8191/v1";
@@ -162,7 +163,7 @@ if (needPayload.length > BACKFILL_LIMIT * 0.8) {
 // Enrich from the per-ticker stock-forecast payload — the per-ticker source for the AI-analyst
 // score/rating/target and the sector name on rows this run's pull did not refresh (carried rows,
 // a backfill source with no AI report or a "General" sector). Two jobs: FILL blanks (off-list pins,
-// brand-new arrivals), and CORRECT the ai/air/aipt/chg that carried off-pull rows hold verbatim
+// brand-new arrivals), and CORRECT the ai/air/aipt that carried off-pull rows hold verbatim
 // — nothing else re-checks those, so the AI trio OVERWRITES here
 // (atomically) while blanks fill normally. Why each of those is the way it is (the UNP
 // downgrade that stayed visible for 46 runs, the 0-100 scale this overwrite depends on, the
@@ -210,7 +211,7 @@ for (const t of enrichList) {
 }
 const offPull = enrichEligible.filter(([t]) => !inPull.has(t)).length; // count BEFORE the slice — the old log counted after, so it saturated at ENRICH_LIMIT and read 36 when 73 were off-pull
 console.log(`enriched ${enriched}/${enrichList.length} row(s) via stock-forecast (${offPull} off-pull, cap ${ENRICH_LIMIT}, ${noReport} with no report)`);
-// Nothing else watches this: once eligible rows outpace the cap, AI/chg staleness quietly
+// Nothing else watches this: once eligible rows outpace the cap, AI staleness quietly
 // grows past a day again. Reachable only because ENRICH_MAX bounds the derived cap — while
 // the cap was purely `eligible / ENRICH_TARGET_RUNS` this condition was arithmetically
 // unsatisfiable, so the guard read as protection and was in fact dead code.
@@ -219,6 +220,10 @@ if (enrichEligible.length > ENRICH_LIMIT * ENRICH_TARGET_RUNS) {
     + ` — full rotation now takes ~${Math.ceil(enrichEligible.length / ENRICH_LIMIT)} runs.`
     + ` Raise ENRICH_MAX (currently ${ENRICH_MAX}) or lower KEEP_MAX_AGE_DAYS.`);
 }
+
+// px/chg/mc for every row, and `up` from its target (ci/prices.mjs). Last, so it prices the final pt.
+const priced = pricesHealth(await applyPrices([...seen.values()]), seen.size);
+if (priced) health(priced);
 
 mkdirSync("src/data", { recursive: true });
 writeFileSync("src/data/stocks.json", JSON.stringify([...seen.values()]));

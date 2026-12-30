@@ -45,20 +45,18 @@ const profile = { name: "Abc", fullName: "Abc Corp.", sector: "consumer-cyclical
 const headline = { score: 72, ratingId: "outperform", priceTarget: 14 };
 const an = toAnalysis({ shell: { profile }, page: { headline } }, "ABC");
 const row = rowFromOutlook(an, "ABC");
-for (const [k, v] of Object.entries({ t: "ABC", n: "Abc", sec: "ConsumerCyclical", px: 10, chg: -2.5, pt: 15, up: 50,
-  con: "Buy", b: 3, h: 1, s: 0, ss: 7, ai: 72, air: "Outperform", aipt: 14, mc: 5000 })) assert.equal(row[k], v, `rowFromOutlook ${k}`);
+for (const [k, v] of Object.entries({ t: "ABC", n: "Abc", sec: "ConsumerCyclical", pt: 15,
+  con: "Buy", b: 3, h: 1, s: 0, ss: 7, ai: 72, air: "Outperform", aipt: 14 })) assert.equal(row[k], v, `rowFromOutlook ${k}`);
 const ff = forecastFields(an, "ABC");
-assert.deepEqual([ff.sec, ff.ai, ff.air, ff.aipt, ff.chg], ["ConsumerCyclical", 72, "Outperform", 14, -2.5]);
+assert.deepEqual([ff.sec, ff.ai, ff.air, ff.aipt], ["ConsumerCyclical", 72, "Outperform", 14]);
 // enrich never fills best-analyst fields from the all-analyst block (D1: a "Buy" on a 0/0/0 row)
-assert.deepEqual([ff.pt, ff.up, ff.con], [null, null, null]);
-// no upsidePercent -> no upside key -> computed from pt and px, never a null that reads as "no upside"
-const noUp = { ...profile, analystConsensus: { ...profile.analystConsensus } };
-delete noUp.analystConsensus.upsidePercent;
-assert.equal(rowFromOutlook(toAnalysis({ shell: { profile: noUp }, page: { headline } }, "ABC"), "ABC").up, 50);
+assert.deepEqual([ff.pt, ff.con], [null, null]);
+// prices, market cap and upside are never taken from here (ci/prices.mjs owns them)
+for (const k of ["px", "chg", "mc", "up"]) assert.equal(row[k], undefined, `${k} is not read from upstream`);
 // a key PRESENT with a serialized undefined is absent too
 const undef = { ...profile, [src("profileScore")]: undefined, analystConsensus: { ...profile.analystConsensus, upsidePercent: undefined } };
 const ur = rowFromOutlook(toAnalysis({ shell: { profile: undef }, page: { headline } }, "ABC"), "ABC");
-assert.deepEqual([ur.ss, ur.up], [undefined, 50], "undefined score carries; undefined upside is computed");
+assert.equal(ur.ss, undefined, "undefined score carries");
 
 // null is data, absent is carry — the mappers depend on the difference surviving the adapter
 const bare = rowFromOutlook(toAnalysis({ shell: { profile: { name: "Abc", [src("profileScore")]: null, analystConsensus: null } }, page: { headline: null } }, "ABC"), "ABC");

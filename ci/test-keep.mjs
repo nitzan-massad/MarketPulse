@@ -222,10 +222,10 @@ truthy("refresh-data-ci.mjs guards that NaN explicitly (`typeof v === 'number' &
 // --- G2. aipt is a DOLLAR TARGET, not a score ---------------------------------------
 // Verified against live prices: TER 406 vs px 367.69, AAPL 348 vs 308.91, NVDA 223 vs 200.75.
 for (const [aipt, px] of [[406, 367.69], [348, 308.91], [223, 200.75]]) {
-  const f = ff({ report: { rating: { priceTarget: { value: aipt } } }, prices: { daily: { priceUSD: px } } });
+  const f = ff({ report: { rating: { priceTarget: { value: aipt } } } });
   eq(`aipt ${aipt} is a dollar target, unscaled`, () => f.aipt, aipt);
   truthy(`aipt ${aipt} is the same order of magnitude as px ${px} — not a 0–100 score`,
-    () => f.aipt / f.px > 0.5 && f.aipt / f.px < 3);
+    () => f.aipt / px > 0.5 && f.aipt / px < 3);
 }
 eq("aipt and ai are read from DIFFERENT report fields and do not cross-contaminate",
   () => { const f = ff({ report: { score: 71, rating: { priceTarget: { value: 406 } } } }); return [f.ai, f.aipt]; }, [71, 406]);
@@ -242,8 +242,8 @@ eq("report ABSENT → ai/air/aipt all null (the ticker stays blank, it is not in
 eq("report null → ai/air/aipt all null (`|| {}` guard, no throw)", () => trio(ff({ report: null })), AI_TRIO_NULL);
 eq("report {} → ai/air/aipt all null", () => trio(ff({ report: {} })), AI_TRIO_NULL);
 eq("report absent still returns the full 14-key shape (so fillNulls has nothing to fill)",
-  () => Object.keys(ff({})).sort(), ["ai", "aipt", "air", "b", "chg", "con", "desc", "h", "n", "pt", "px", "s", "sec", "up"]);
-truthy("forecastFields omits `ss` and `mc` entirely — fillNulls therefore cannot touch them",
+  () => Object.keys(ff({})).sort(), ["ai", "aipt", "air", "b", "con", "desc", "h", "n", "pt", "s", "sec"]);
+truthy("forecastFields omits `ss`, `mc` and the price fields entirely — fillNulls therefore cannot touch them",
   () => !("ss" in ff({ report: { score: 1 } })) && !("mc" in ff({ report: { score: 1 } })));
 truthy("a report-less payload cannot blank a good row: fillNulls skips its nulls",
   () => fillNulls({ ai: 71, air: "Outperform", aipt: 406 }, ff({})).ai === 71);
@@ -278,18 +278,7 @@ eq("n prefers company.name", () => ff({ company: { name: "Teradyne", companyName
 eq("n falls back to company.companyName", () => ff({ company: { companyName: "CN" } }).n, "CN");
 eq("n with company null → null (no prev fallback on this path)", () => ff({ company: null }).n, null);
 eq("n absent → null", () => ff({}).n, null);
-eq("px prefers prices.daily.priceUSD", () => ff({ prices: { daily: { priceUSD: 333.76, price: 999 } } }).px, 333.76);
-eq("px falls back to prices.daily.price", () => ff({ prices: { daily: { price: 12.345 } } }).px, 12.35);
-eq("px with prices absent → null", () => ff({}).px, null);
-eq("chg converts a fractional gain to a percent, 2dp", () => ff({ prices: { daily: { gain: 0.03538 } } }).chg, 3.54);
-eq("chg handles a negative gain", () => ff({ prices: { daily: { gain: -0.0316 } } }).chg, -3.16);
-eq("chg gain 0 → 0, not null (a flat day is data)", () => ff({ prices: { daily: { gain: 0 } } }).chg, 0);
-eq("chg gain null → null", () => ff({ prices: { daily: { gain: null } } }).chg, null);
-eq("chg gain absent → null", () => ff({ prices: { daily: {} } }).chg, null);
 eq("pt comes from analystRatings.best.priceTarget.value", () => ff({ analystRatings: { best: { priceTarget: { value: 448.82 } } } }).pt, 448.82);
-eq("up converts best.priceTarget.upside to a percent, 1dp", () => ff({ analystRatings: { best: { priceTarget: { upside: 0.3923 } } } }).up, 39.2);
-eq("up upside 0 → 0, not null", () => ff({ analystRatings: { best: { priceTarget: { upside: 0 } } } }).up, 0);
-eq("up upside absent → null", () => ff({ analystRatings: { best: { priceTarget: {} } } }).up, null);
 eq("b/h/s come from best.buy/hold/sell", () => { const f = ff({ analystRatings: { best: { buy: 10, hold: 1, sell: 0 } } }); return [f.b, f.h, f.s]; }, [10, 1, 0]);
 eq("b/h/s are undefined (not null) when best is absent — fillNulls skips undefined values",
   () => { const f = ff({}); return [f.b, f.h, f.s]; }, [undefined, undefined, undefined]);
@@ -365,7 +354,7 @@ eq('the string "0.0034" coerces and keeps 4dp', () => rndPx("0.0034"), 0.0034);
 eq('the string "367.6912" coerces to cents', () => rndPx("367.6912"), 367.69);
 // and the mappers must actually USE it — this is the regression that motivated the export
 eq("forecastFields rounds a sub-penny daily price at 4dp",
-  () => forecastFields({ models: { stocks: [{ _id: "P", prices: { daily: { priceUSD: 0.0034 } } }] } }, "P").px, 0.0034);
+  () => forecastFields({ models: { stocks: [{ _id: "P", report: { rating: { priceTarget: { value: 0.0034 } } } }] } }, "P").aipt, 0.0034);
 
 // =====================================================================================
 // I. sectorName — slug → the app's PascalCase sector, matched by normalising both sides
@@ -397,7 +386,7 @@ eq("sectorName never returns undefined — the `?? null` is load-bearing for fil
 // =====================================================================================
 // J. fillNulls — fills blanks only, and NEVER overwrites. This is precisely why the two
 //    0–10 rows could not self-heal: 7.8 is non-null, so the correct 71 was refused.
-//    refresh-data-ci.mjs therefore overwrites ai/air/aipt/chg explicitly after this call.
+//    refresh-data-ci.mjs therefore overwrites ai/air/aipt explicitly after this call.
 // =====================================================================================
 eq("fillNulls fills a null", () => fillNulls({ ai: null }, { ai: 78 }), { ai: 78 });
 eq("fillNulls fills an undefined value", () => fillNulls({ ai: undefined }, { ai: 78 }), { ai: 78 });
@@ -552,15 +541,13 @@ eq("needsFill is about ai and sec only", () => [
 }
 {
   const row = { ai: 74, air: "Outperform", aipt: 328, chg: 4.02 };
-  eq("a complete report lands atomically", () => applyForecast(row, { ai: 69, air: "Neutral", aipt: 333, chg: 0.92 }), "trio");
+  eq("a complete report lands atomically", () => applyForecast(row, { ai: 69, air: "Neutral", aipt: 333 }), "trio");
   eq("...all three fields, overwriting non-nulls", () => [row.ai, row.air, row.aipt], [69, "Neutral", 333]);
-  eq("...and chg with them", () => row.chg, 0.92);
 }
 eq("an empty payload is a no-op", () => { const r = { ai: 74 }; return [applyForecast(r, {}), r.ai]; }, ["none", 74]);
 eq("an all-null report is 'none', not 'partial'", () => applyForecast({ ai: 74 }, { ai: null, air: null, aipt: null }), "none");
 truthy("a NaN score cannot make the trio usable", () => applyForecast({ ai: 74 }, { ai: NaN, air: "Neutral", aipt: 1 }) === "partial");
 eq("a NaN score is not filled into a blank either", () => { const r = { ai: null }; applyForecast(r, { ai: NaN, air: null, aipt: null }); return r.ai; }, null);
-eq("chg refreshes on its own — it is not part of the AI report", () => { const r = { ai: 74, chg: 9 }; applyForecast(r, { chg: 0.6 }); return [r.ai, r.chg]; }, [74, 0.6]);
 
 // L2. the queue: cap derivation and the rotation key
 eq("a small eligible set gets the floor of 40", () => enrichQueue([], { inPull: new Set(), aiFreshMs: () => 0 }).cap, 40);

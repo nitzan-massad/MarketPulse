@@ -55,6 +55,7 @@ jobs:
         id: fetch
         env:
           LITE: "1"
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }} # prices CNBC lacks (ci/prices.mjs)
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           node ci/track-requests.mjs pin

@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { UNIVERSE_URL, universeMap, universeItems, ambiguousCarried, planBackfill } from "../ci/backfill-plan.mjs";
 import { health } from "../ci/src-fetch.mjs";
 import { srcUrl } from "../ci/source.mjs";
+import { applyPrices, pricesHealth } from "../ci/prices.mjs";
 import { getPayload } from "../ci/upstream.mjs";
 import { computeKeep, rowFromScreener, rowFromOutlook, mergeRow, refreshedRow, forecastFields, applyForecast, enrichQueue, nextLastSeen, KEEP_MAX_AGE_DAYS } from "../ci/keep.mjs";
 
@@ -170,7 +171,7 @@ console.log(`keep set: ${keep.size} (${fromUni + refreshed} refreshed, ${carried
 // Enrich from the per-ticker stock-forecast payload. The selection, the cap and the
 // application rules are IMPORTED from ci/keep.mjs, not copied: this script once held its
 // own copy, diverged, and silently reproduced a bug CI had already fixed — it selected only
-// rows with a NULL ai/sec, so an off-pull ticker whose ai/air/aipt/chg were CARRIED from
+// rows with a NULL ai/sec, so an off-pull ticker whose ai/air/aipt were CARRIED from
 // the previous row was never eligible. Locally that meant UNP kept showing "Outperform"/74
 // for days after the provider downgraded it to Neutral/69. Only the Playwright fetch is local.
 const aiFreshMs = (t) => Math.max(lsMs(t), Date.parse(prevSeen[t]?.ea || "") || 0);
@@ -191,6 +192,10 @@ forecasts.forEach((fj, i) => {
   enriched++;
 });
 console.log(`enriched ${enriched}/${enrichList.length} row(s) via stock-forecast (cap ${ENRICH_LIMIT}, ${noReport} with no report)`);
+
+// px/chg/mc for every row, and `up` from its target (ci/prices.mjs). Last, so it prices the final pt.
+const priced = pricesHealth(await applyPrices([...seen.values()]), seen.size);
+if (priced) health(priced);
 
 mkdirSync("src/data", { recursive: true });
 writeFileSync("src/data/stocks.json", JSON.stringify([...seen.values()]));

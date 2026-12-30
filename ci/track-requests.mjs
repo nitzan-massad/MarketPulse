@@ -45,6 +45,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { tmpdir } from "node:os";
 import { hashOf } from "./classify-themes.mjs";
 import { mergeRow, rowFromOutlook } from "./keep.mjs";
+import { applyPrices } from "./prices.mjs";
 import { makeBreaker, health, stepDeadline } from "./src-fetch.mjs";
 import { getPayload, NOT_COVERED } from "./upstream.mjs";
 
@@ -411,7 +412,8 @@ async function main(mode) {
       canary: stocks[0]?.t,
       getRow: async (t) => {
         const row = mergeRow(undefined, rowFromOutlook(await getPayload("analysis", t, { flareUrl: FS_URL, tries: 3, breaker: aiBreaker, deadline: STEP.at }), t));
-        if (!row?.n || row.px == null) throw new Error("no name or price in the payload");
+        if (row?.t) await applyPrices([row]);
+        if (!row?.n || row.px == null) throw new Error("no name in the payload, or no price");
         return row;
       },
     });

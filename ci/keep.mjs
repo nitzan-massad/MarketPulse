@@ -102,6 +102,9 @@ export const airName = (slug) => {
 // names now agree.
 export const ROW_KEYS = Object.freeze(["t", "n", "sec", "px", "chg", "pt", "up", "con", "b", "h", "s", "ss", "ai", "air", "aipt", "mc", "desc", "ln"]);
 
+// px, chg, mc and up are NOT mapped from the provider: ci/prices.mjs writes them for every row after
+// the mappers ran. Left undefined here, so mergeRow carries the last-known value until it does.
+
 // undefined stays undefined (unknown); anything else, null included, goes through f.
 const unk = (x, f) => (x === undefined ? undefined : f(x));
 // The data-loss gate's STRICT fields (ci/data-loss.mjs: n, px, mc, desc, sec) may never go value ->
@@ -154,10 +157,7 @@ export function rowFromScreener(item, { inPull }) {
     t: t?.ticker,
     n,
     sec: t?.sector?.name !== "General" ? known(t?.sector?.name) : undefined, // "General" = the screener's don't-know; enrich fills it
-    px: unk(known(t?.lastClose), rndPx),
-    chg: unk(t?.priceChangePct, (x) => (x === null ? null : rnd(x * 100, 2))),
     pt: unk(ptd, (p) => rndPx(p?.convertedPriceTarget)),
-    up: unk(ptd, (p) => (p?.upside != null ? rnd(p.upside * 100, 1) : null)),
     con: consRow.con, b: consRow.b, h: consRow.h, s: consRow.s,
     // explicit null object = "no Pulse Score" (the old in-pull mapper wrote null); a missing object
     // or score key = reshaped -> carry
@@ -166,7 +166,6 @@ export function rowFromScreener(item, { inPull }) {
     ai: unk(ai, (a) => (a === null ? null : rnd(a.overallScore, 1))),
     air: unk(ai, (a) => (a === null ? null : (typeof a.overallRating === "object" ? a.overallRating?.name : a.overallRating) ?? null)),
     aipt: unk(ai, (a) => (a === null ? null : rndPx(a.priceTarget))),
-    mc: unk(known(t?.marketCap ?? t?.marketCapUSD), (m) => Math.round(m / 1e6)),
     desc: known(t?.description),
     ln: legalName(t?.companyName, n), // searchable legal name ("Taiwan Semiconductor…" for "TSMC")
   };
@@ -183,7 +182,6 @@ export function rowFromOutlook(fj, ticker) {
   // answer for this ticker, and below they would be read as "no score" / "no coverage".
   if (!s) return null;
   const c = s.company;
-  const daily = s.prices?.daily;
   // Explicit null is data, absent is unknown (CLAUDE.md), per key:
   //   analystRatings null -> no coverage; absent -> carry. all null -> no coverage; absent -> carry counts.
   //   target: best, else all; both keys absent -> carry.
@@ -198,17 +196,13 @@ export function rowFromOutlook(fj, ticker) {
   const sm = s[src("stockScore")];
   const rep = s.report;
   const sec = c ? sectorName(c.sector) : null;
-  const mcap = s.marketCap?.daily?.marketCap;
   // company.name is the display name (equals the legacy pull's n 195/195, e2e R3); companyName is legal
   const n = known(c?.name) ?? known(c?.companyName);
   return {
     t: ticker,
     n,
     sec: sec && sec !== "General" ? sec : undefined, // unknown slug / "General" -> keep prev (enrich fills real sectors)
-    px: unk(known(daily?.priceUSD), rndPx),
-    chg: unk(daily?.gain, (g) => (g === null ? null : rnd(g * 100, 2))),
     pt: unk(ptd, (p) => rndPx(p?.value)),
-    up: unk(ptd, (p) => upFrom(p, known(daily?.priceUSD))),
     con: consRow.con, b: consRow.b, h: consRow.h, s: consRow.s,
     // score null = "no Pulse Score" -> null ("—"); object without `value` = reshaped -> carry
     ss: sm === null ? null : sm === undefined || typeof sm !== "object" || !("value" in sm) ? undefined : sm.value ?? null,
@@ -216,24 +210,9 @@ export function rowFromOutlook(fj, ticker) {
     ai: rep === null ? null : rep ? rnd(rep.score, 1) : undefined,
     air: rep === null ? null : rep ? airName(rep.ratingId) : undefined,
     aipt: rep === null ? null : rep ? rndPx(rep.rating?.priceTarget?.value) : undefined,
-    mc: unk(known(mcap), (m) => Math.round(m / 1e6)),
     desc: known(c?.description),
     ln: legalName(c?.companyName, n),
   };
-}
-
-// Analysis-payload upside. The payload sometimes omits `priceTarget.upside` (ACH, e2e R4); the legacy mapper
-// always computed it, so do the same from pt and px: rnd((pt - px) / px * 100, 1) with px rndPx'd
-// first and pt raw, exactly as the c242d0cc4 legacy mapper. An explicit null upside is data (null).
-// Never undefined once a target object is here: `pt` is always written from it (null when it has no
-// value), and a carried upside next to a "—" or a new target is wrong. So no target -> null, and a
-// target with no px in this payload -> null, as the legacy pull wrote (`pt != null && px ? … : null`).
-function upFrom(p, px) {
-  if (p == null) return null;
-  if (typeof p !== "object") return null; // reshaped: pt is written null from it, so up matches
-  if ("upside" in p) return p.upside != null ? rnd(p.upside * 100, 1) : null;
-  const pt = Number(p.value), x = rndPx(px);
-  return p.value != null && Number.isFinite(pt) && Number.isFinite(x) && x > 0 ? rnd(((pt - x) / x) * 100, 1) : null;
 }
 
 // Keep-last-known merge. `next == null` -> the source had nothing for this ticker, prev stays
@@ -274,18 +253,13 @@ export function forecastFields(fj, ticker) {
   if (!s) return {};
   const c = s.company || {};
   const rep = s.report || {};
-  const daily = s.prices?.daily || {};
   // best-analyst only (D1). The analysis call has no best block, so these stay null and enrich no
   // longer fills them; off-pull rows get the all-analyst ones from the backfill (rowFromOutlook).
   const best = s.analystRatings?.best || {};
-  const up = best.priceTarget?.upside;
   return {
     n: c.name ?? c.companyName ?? null,
     sec: sectorName(c.sector),
-    px: rndPx(daily.priceUSD ?? daily.price),
-    chg: daily.gain != null ? rnd(daily.gain * 100, 2) : null,
     pt: rndPx(best.priceTarget?.value),
-    up: up != null ? rnd(up * 100, 1) : null,
     con: best.enumId != null ? CON_NAME[best.enumId] ?? null : null,
     b: best.buy, h: best.hold, s: best.sell,
     // `ai` is 0–100 on BOTH sources — do NOT rescale. report.score verified live at
@@ -365,13 +339,12 @@ export function enrichQueue(rows, { inPull, pinned = [], aiFreshMs, now = Date.n
 // refusing the fill made things worse — the row could never be completed, so needsFill()
 // stayed true and it camped at prio 1 burning a fetch every run, forever. So: blank trio →
 // fill whatever the payload has (missing fields keep rendering "—"); any trio value present
-// → all three land or none do. `chg` is independent of the AI report and applies on its own.
+// → all three land or none do.
 export function applyForecast(row, f) {
   const hasStale = AI_TRIO.some((k) => row[k] != null);
   const rest = { ...f };
   if (hasStale) for (const k of AI_TRIO) delete rest[k];
   fillNulls(row, rest);
-  if (usable(f.chg)) row.chg = f.chg; // overwrite, not fill — nothing else re-checks it
   if (AI_TRIO.every((k) => usable(f[k]))) {
     for (const k of AI_TRIO) row[k] = f[k];
     return "trio";
@@ -458,9 +431,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert(f.sec === "Technology", "slug 'technology' → 'Technology'");
   assert(f.ai === 78, "AI score 78 stays 78 — 0–100, same scale as the screener (NOT ÷10)");
   assert(f.air === "Outperform", "ratingId 'outperform' → 'Outperform'");
-  assert(f.aipt === 367 && f.pt === 448.82 && f.up === 39.2, "AI target + best target + upside%");
+  assert(f.aipt === 367 && f.pt === 448.82, "AI target + best target");
   assert(f.con === "StrongBuy", "enumId 5 → StrongBuy");
-  assert(f.chg === 3.54, "daily gain 0.03538 → 3.54%");
+  assert(!("px" in f || "chg" in f || "up" in f), "prices come from ci/prices.mjs, not this payload");
   assert(sectorName("consumerCyclical") === "ConsumerCyclical", "multi-word sector slug normalizes");
   assert(Object.keys(forecastFields(fj, "MISSING")).length === 0, "unknown ticker → {}");
   // live on PGY: the ticker is listed twice, the FIRST being a null-filled peer stub
@@ -488,14 +461,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       "THE REGRESSION: a partial report must not fill a null `ai` beside a stale `air`");
     assert(r1.sec === "Industrials", "non-trio blanks still fill on a partial report");
     const r2 = stale();
-    assert(applyForecast(r2, { ai: 69, air: "Neutral", aipt: 333, chg: 0.92 }) === "trio", "a complete report lands");
-    assert(r2.ai === 69 && r2.air === "Neutral" && r2.aipt === 333 && r2.chg === 0.92, "the whole trio overwrites, chg too");
+    assert(applyForecast(r2, { ai: 69, air: "Neutral", aipt: 333 }) === "trio", "a complete report lands");
+    assert(r2.ai === 69 && r2.air === "Neutral" && r2.aipt === 333, "the whole trio overwrites");
     const r3 = stale();
     assert(applyForecast(r3, { ai: NaN, air: "Neutral", aipt: 333 }) === "partial" && r3.ai === null,
       "NaN makes the trio unusable — and must not be filled in as a fake null either");
-    const r4 = stale();
-    applyForecast(r4, { chg: 0.6 });
-    assert(r4.chg === 0.6, "chg refreshes even when the trio is absent");
     const r5 = { t: "X", ai: 74, air: "Outperform", aipt: 328 };
     applyForecast(r5, { ai: 69, air: null, aipt: null });
     assert(r5.ai === 74 && r5.air === "Outperform", "a partial report leaves a fully-populated trio alone");

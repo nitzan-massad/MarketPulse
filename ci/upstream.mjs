@@ -79,7 +79,6 @@ export function toForecast(r, T) {
 }
 
 const CON_ID = { strongsell: 1, moderatesell: 2, sell: 2, hold: 3, neutral: 3, moderatebuy: 4, buy: 4, strongbuy: 5 };
-const pct = (x) => (x == null ? x : x / 100); // the new fields are percents; the old ones were fractions
 // Absent stays absent (carry), null stays null (no data): the mappers depend on that difference.
 const opt = (v, f) => (v === undefined ? undefined : v === null ? null : f(v));
 export function toAnalysis(r, T) {
@@ -88,12 +87,10 @@ export function toAnalysis(r, T) {
   const row = {
     _id: T,
     company: { name: p.name, companyName: p.fullName, sector: p.sector, description: p.description },
-    prices: { daily: { priceUSD: p.price, gain: pct(p.priceChangePercent) } },
-    marketCap: { daily: { marketCap: p.marketCap } },
     analystRatings: opt(p.analystConsensus, (c) => ({ all: {
       enumId: CON_ID[String(c.ratingId || "").toLowerCase().replace(/[^a-z]/g, "")],
-      buy: c.buy, hold: c.hold, sell: c.sell, // no upsidePercent key -> no upside key, so upFrom computes it from pt and px as before
-      priceTarget: { value: c.priceTarget, ...(c.upsidePercent !== undefined ? { upside: pct(c.upsidePercent) } : {}) },
+      buy: c.buy, hold: c.hold, sell: c.sell,
+      priceTarget: { value: c.priceTarget },
     } })),
     report: opt(r.page?.headline, (h) => ({ score: h.score, ratingId: h.ratingId, rating: { priceTarget: { value: h.priceTarget } } })),
   };

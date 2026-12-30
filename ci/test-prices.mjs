@@ -1,0 +1,85 @@
+// ci/prices.mjs: CNBC first, Finnhub for the few it lacks, else carry; `up` always follows pt and px.
+// No network. Run: node ci/test-prices.mjs
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { applyPrices, FINNHUB_MAX, pricesHealth, upside } from "./prices.mjs";
+
+const cn = (symbol, last, change_pct, mktcapView, o = {}) => ({ symbol, code: 0, realTime: "true", currencyCode: "USD", last, change: "0.10", change_pct, mktcapView, ...o });
+const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
+const quotes = (rows) => json({ FormattedQuoteResult: { FormattedQuote: rows } });
+const opts = (fetchImpl, o = {}) => ({ fetchImpl, finnhubKey: "k", sleep: async () => {}, ...o });
+const row = (t, o = {}) => ({ t, px: 10, chg: 1, mc: 100, pt: 20, up: 999, ...o });
+
+assert.equal(upside(15, 10), 50);
+assert.equal(upside(339.98, 351.91), -3.4);
+for (const [pt, px] of [[null, 10], [undefined, 10], [15, null], [15, 0]]) assert.equal(upside(pt, px), null, `${pt}/${px}`);
+
+// CNBC price lands, sub-dollar keeps 4dp, class shares map to the dotted form, a delayed quote counts
+{
+  const rows = [row("AAA"), row("PNY"), row("BRK-B"), row("OTC"), row("NOPT", { pt: null })];
+  const calls = [];
+  const r = await applyPrices(rows, opts(async (u) => {
+    calls.push(u);
+    return quotes([cn("AAA", "1,250.555", "+2.345%", "5.02T"), cn("PNY", "0.0341", "UNCH", "890.4K"), cn("BRK.B", "500", "-1%", "1T"),
+      cn("OTC", "0.45", "-3%", "9M", { realTime: "false" }), cn("NOPT", "5", "1%", "")]);
+  }));
+  assert.equal(calls.length, 1, "Finnhub is not asked when CNBC has every symbol");
+  assert.deepEqual([rows[0].px, rows[0].chg, rows[0].mc], [1250.56, 2.35, 5020000]);
+  assert.deepEqual([rows[1].px, rows[1].chg, rows[1].mc], [0.0341, 0, 1]);
+  assert.equal(rows[2].px, 500);
+  assert.equal(rows[3].px, 0.45);
+  assert.deepEqual([rows[4].up, rows[4].mc], [null, 100], "no target -> no upside; a blank market cap keeps the row's");
+  for (const x of rows) assert.equal(x.up, upside(x.pt, x.px), `${x.t}: up follows pt and px`);
+  assert.deepEqual([r.cnbc, r.finnhub, r.carried], [5, 0, []]);
+}
+// a reverse split: the price is right, the day change is not one
+{
+  const rows = [row("SPL", { px: 0.185 })];
+  await applyPrices(rows, opts(async () => quotes([cn("SPL", "7.39", "+3,961.54%", "1M")])));
+  assert.deepEqual([rows[0].px, rows[0].chg], [7.39, null]);
+}
+// not on CNBC -> Finnhub; unknown there too -> last-known values stay, up still follows a new target
+{
+  const rows = [row("FHB"), row("DEAD", { pt: 30 })];
+  const r = await applyPrices(rows, opts(async (u) => {
+    if (u.includes("cnbc")) return quotes([{ symbol: "FHB", code: 1 }]);
+    if (u.includes("DEAD")) return json({ c: 0, dp: null });
+    return json(u.includes("profile2") ? { marketCapitalization: 321.6 } : { c: 8, dp: -4.567 });
+  }));
+  assert.deepEqual([rows[0].px, rows[0].chg, rows[0].mc, rows[0].up], [8, -4.57, 322, 150]);
+  assert.deepEqual([rows[1].px, rows[1].chg, rows[1].mc, rows[1].up], [10, 1, 100, 200]);
+  assert.deepEqual([r.cnbc, r.finnhub, r.carried], [0, 1, ["DEAD"]]);
+}
+// a quote from a symbol that stopped trading is weeks old: carry, on either source
+{
+  const old = Date.now() - 16 * 864e5, day = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const rows = [row("ACCH", { px: 1.96 }), row("OLD"), row("NEW")];
+  const r = await applyPrices(rows, opts(async (u) => {
+    if (u.includes("cnbc")) return quotes([cn("OLD", "3", "1%", "1M", { last_time: day(old) }), cn("NEW", "4", "1%", "1M", { last_time: day(Date.now() - 864e5) })]);
+    return json({ c: 0.081, dp: -12, t: old / 1000 });
+  }));
+  assert.deepEqual([rows.map((x) => x.px), r.carried], [[1.96, 10, 4], ["ACCH", "OLD"]]);
+}
+// CNBC down: every row carries, the Finnhub calls stay capped, and it reaches the health gate
+{
+  const rows = Array.from({ length: 150 }, (_, i) => row(`T${i}`));
+  let cnbc = 0, fh = 0;
+  const r = await applyPrices(rows, opts(async (u) => { if (u.includes("cnbc")) { cnbc++; return json({}, 503); } fh++; return json({}, 429); }));
+  assert.equal(cnbc, 4, "2 chunks, one retry each");
+  assert.equal(fh, FINNHUB_MAX, "the fallback never tries to replace CNBC");
+  assert.equal(r.carried.length, 150);
+  assert.ok(rows.every((x) => x.px === 10 && x.mc === 100), "nothing is blanked");
+  assert.match(pricesHealth(r, 150), /150\/150/);
+  assert.equal(pricesHealth({ carried: ["A"] }, 150), null);
+}
+// no Finnhub key (local runs): carry, never a call with an undefined token
+{
+  const rows = [row("X")];
+  let fh = 0;
+  await applyPrices(rows, opts(async (u) => { if (!u.includes("cnbc")) fh++; return quotes([]); }, { finnhubKey: "" }));
+  assert.equal(fh, 0);
+}
+// every writer of stocks.json rows goes through it
+for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track-requests.mjs"])
+  assert.match(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"), /await applyPrices\(/, `${p} must price its rows`);
+console.log("prices: ok");

@@ -28,7 +28,7 @@ uses whatever is on `main`.
   framework's serializer format; `getPayload(kind, t)` decodes it and maps it back to the OLD payload
   shapes, so `forecastsFromPayload` / `rowFromOutlook` / `forecastFields` are unchanged. The AI Outlook
   and sector come from the analysis call now (the forecast call carries ratings only). That call has no
-  best-analyst block, so enrich no longer fills a blank best-basis `pt`/`up`/`con`/`b`/`h`/`s` (D1). A renamed ticker
+  best-analyst block, so enrich no longer fills a blank best-basis `pt`/`con`/`b`/`h`/`s` (D1). A renamed ticker
   (KPTI -> KPTIQ) is followed once; `isNotFound` = not covered upstream (carried, never retried).
   A symbol change upstream does not redirect goes in `CHANGES` in `ci/rename-tickers.mjs`.
   **The function ids in SRC_MAP change when upstream redeploys** — every ticker then fails and the health
@@ -38,7 +38,10 @@ uses whatever is on `main`.
 - **`ci/refresh-data-ci.mjs`** pulls the three sorted screener calls (`srcUrl("screener")`), then backfills kept
   tickers that fell out of them from the full-universe screener call (`srcUrl("universe")`), else the
   per-ticker analysis call (`getPayload("analysis")`; else carries the last row), then enriches the AI
-  trio/sector from the same analysis call — all under one 12-min step deadline. Writes `src/data/stocks.json`,
+  trio/sector from the same analysis call — all under one 12-min step deadline. Last, `ci/prices.mjs`
+  writes `px`/`chg`/`mc` on every row from CNBC (~7 calls, the Worker's own parser; delayed quotes count),
+  Finnhub for at most 20 rows CNBC lacks, else (or when the quote is over 5 days old) the row carries, and computes `up` from `pt` and `px`.
+  The provider's price fields are never read. >30% of rows carried trips the health gate. Writes `src/data/stocks.json`,
   `src/data/seen.json`, `src/data/meta.json` (skipped on plain pushes; a blocked fetch fails the
   step but not the run — the site still deploys the last data). Details: *Pinned & sticky tickers*.
 - Backfills (forecasts, bulls/bears, P/E), reviews feed, sectors, Fear & Greed, earnings, the post
@@ -1236,15 +1239,13 @@ AI score/rating/target and the sector name on a row the screener did not refresh
 **Why the AI trio overwrites instead of filling.** Rows outside a run's screener pull come from
 the universe screener (`rowFromScreener`, which has `src("outlook")`), the analysis
 payload (`rowFromOutlook`, `report`), or are **carried** whole from the previous row when
-neither answered — and a carried row holds `ai`/`air`/`aipt`/`chg` verbatim. Nothing else ever re-checks them. Selecting only rows that "need a null filled" made that permanent: a
+neither answered — and a carried row holds `ai`/`air`/`aipt` verbatim. Nothing else ever re-checks them. Selecting only rows that "need a null filled" made that permanent: a
 carried row has both non-null, so it could never be picked, and `fillNulls` cannot overwrite
 a non-null anyway. UNP showed "Outperform"/74 for ~10 days (~46 runs) after the provider
 downgraded it to Neutral/69. Hence `|| !inPull.has(t)` in the eligibility filter.
 
-`chg` belongs in that set for the same reason and was the field the first pass forgot: it is
-Day %, the most time-sensitive column in the table, frozen on every off-pull row. Sampled
-12/12 wrong, sign wrong in 8 — TER showed +12.07 against a live +0.60, ARTV +9.29 against
-−3.16. The payload we already fetch carries it, so repairing it costs no extra request.
+`chg` (Day %) had the same problem; since 2026-12-30 `ci/prices.mjs` refreshes it, with `px`, `mc` and
+`up`, on every row every run, so enrich no longer touches it.
 
 **Shared, not mirrored.** The queue (`enrichQueue`) and the write (`applyForecast`) live in
 `ci/keep.mjs`; both refresh scripts import them and supply only the transport (FlareSolverr
@@ -1260,8 +1261,7 @@ is strictly worse — `needsFill()` stays true, so the row camps at prio 1 and b
 every run, forever (this regressed once, on the ~7 permanently-unscored rows). So: a trio
 holding any value is all-or-nothing; a blank trio takes whatever the payload has, and the
 missing fields keep rendering "—". `applyForecast` returns `trio` / `partial` / `fill` /
-`none` so the log distinguishes the two. `chg` is independent of the AI report and is applied
-separately.
+`none` so the log distinguishes the two.
 
 **Scale.** The overwrite depends on `forecastFields` emitting `ai` on the screener's 0–100
 scale. Reinstate the old `/10` and the overwrite drags every off-pull row onto 0–10, where

@@ -131,6 +131,7 @@ jobs:
         timeout-minutes: 15
         env:
           FLARESOLVERR_URL: http://localhost:8191/v1
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }} # prices CNBC lacks (ci/prices.mjs)
           DROPPED: ${{ runner.temp }}/dropped.json # expired tickers, read by the data-loss gate
         run: node ci/refresh-data-ci.mjs
 
