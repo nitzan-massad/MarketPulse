@@ -29,10 +29,10 @@ interface Props {
 }
 
 const PUSH_COPY = {
-  off: "Get phone alerts for stocks you follow",
-  on: "Phone alerts are on",
-  install: "First add Market Pulse to your Home Screen, then open it from there",
-  denied: "Alerts are off in your phone settings",
+  off: "Get alerts on this device",
+  on: "Alerts are on for this device",
+  install: "To get alerts on iPhone: Share → Add to Home Screen, then open MarketPulse from there",
+  denied: "Alerts are blocked in your browser settings",
 };
 
 /** "Get alerts on this device": the only place the app asks, and only on a tap. */
@@ -50,7 +50,7 @@ function PushRow({ push }: { push: PushApi }) {
   };
   return (
     <div className="nb-push">
-      <span role="status">{failed ? "Something went wrong. Try again." : PUSH_COPY[state]}</span>
+      <span role="status">{failed ? "That didn't work. Please try again." : PUSH_COPY[state]}</span>
       {(state === "off" || state === "on") && (
         <button type="button" onClick={flip} disabled={busy}>
           {state === "on" ? "Turn off" : "Turn on"}

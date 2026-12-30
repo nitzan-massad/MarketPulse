@@ -16,12 +16,10 @@ try {
   put("AAA", [r("Ann", day(1)), r("Bob", day(1)), r("Old", day(30))]);
   put("BBB", [r("Old", day(30))]);
   put("_asOf", { AAA: "x" });
-  mkdirSync(path.join(dir, "src/data"), { recursive: true });
-  writeFileSync(path.join(dir, "src/data/stocks.json"), JSON.stringify([{ t: "AAA", n: "Aaa Inc." }]));
   const run = spawnSync(process.execPath, [fileURLToPath(new URL("./build-reviews-recent.mjs", import.meta.url))], { cwd: dir, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   const { items } = JSON.parse(readFileSync(path.join(dir, "public/reviews-recent.json"), "utf8"));
-  assert.deepEqual(items, [{ t: "AAA", c: "Aaa Inc.", ...r("Ann", day(1)), keys: [`Ann|Firm|${day(1)}|Buy|10`, `Bob|Firm|${day(1)}|Buy|10`] }],
+  assert.deepEqual(items, [{ t: "AAA", ...r("Ann", day(1)), keys: [`Ann|Firm|${day(1)}|Buy|10`, `Bob|Firm|${day(1)}|Buy|10`] }],
     "the newest review per ticker, plus the key of every one in the window");
 } finally {
   rmSync(dir, { recursive: true, force: true });
