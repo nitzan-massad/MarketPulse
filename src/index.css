@@ -1302,7 +1302,7 @@ body:has(.nb-scrim){overflow:hidden}
 .nb-body::-webkit-scrollbar{width:8px}
 .nb-body::-webkit-scrollbar-thumb{background:var(--line); border-radius:8px; border:2px solid var(--panel)}
 .nb-fade{position:relative}
-.nb-fade::after{content:""; position:sticky; display:block; bottom:0; height:26px; margin-top:-26px;
+.nb-fade::after{content:""; position:sticky; display:block; bottom:-6px; height:26px; margin-top:-26px;
   pointer-events:none; background:linear-gradient(to top, var(--panel), transparent)}
 .nb-group{font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);
   padding:11px 15px 5px}
