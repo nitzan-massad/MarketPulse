@@ -29,7 +29,7 @@ export function planReviews(uid, { watchlist, seen, notifs, recent, now, newId }
       // whole, not just the changed fields: the user may clear or read it before this lands
       patch[`notifications/${uid}/${open[0]}`] = { ...open[1], keys: [...new Set([...Object.values(open[1].keys ?? []), ...keys])], at: now, read: false };
     } else {
-      patch[`notifications/${uid}/${newId()}`] = { type: "review", ticker: r.t, keys, at: now, read: false };
+      patch[`notifications/${uid}/${newId()}`] = { type: "review", ticker: r.t, ...(typeof r.c === "string" && r.c ? { company: r.c } : {}), keys, at: now, read: false };
     }
   }
   return patch;
@@ -66,10 +66,12 @@ export function pushText(list) {
   const [n] = list;
   const count = Object.keys(n.keys ?? {}).length;
   const [body, icon] =
-    n.type === "review" ? [count > 1 ? `${count} new analyst ratings` : "New analyst rating", "/push/review.png"]
+    n.type === "review" ? [count > 1 ? `${count} new analyst ratings for ${n.ticker}` : `New analyst rating for ${n.ticker}`, "/push/review.png"]
     : n.type === "tracked" ? ["Now tracking: ratings, targets and scores are available", "/push/tracked.png"]
     : ["New alert", "/icon-192.png"];
-  return { title: n.ticker, body, url: `/s/${n.ticker}`, icon };
+  // the stock first, by ticker and name (a review alert carries the company's name)
+  const company = n.type === "review" && typeof n.company === "string" ? n.company.trim().slice(0, 60) : "";
+  return { title: company ? `${n.ticker} · ${company}` : n.ticker, body, url: `/s/${n.ticker}`, icon };
 }
 
 /** One push per device for everything unread it hasn't been sent. null = nothing to do.

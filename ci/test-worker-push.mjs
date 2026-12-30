@@ -22,6 +22,7 @@ assert.deepEqual(reviews({}), {
   "notifications/u/id1": { type: "review", ticker: "AAPL", keys: [KEY], at: NOW, read: false },
   "reviewseen/u/AAPL": ["old", KEY],
 });
+assert.equal(reviews({ recent: [{ ...rev, c: "Apple Inc." }] })["notifications/u/id1"].company, "Apple Inc.", "the name rides along for the phone alert");
 assert.deepEqual(reviews({ seen: {} }), {}, "never seen: the app sets the baseline, no flood");
 assert.deepEqual(reviews({ seen: null }), {});
 assert.deepEqual(reviews({ seen: { AAPL: [KEY] } }), {}, "already seen");
@@ -71,7 +72,7 @@ const plan = (notifs, subs = { d1: sub() }) => planPush("u", { subs, notifs, now
   const p = plan({ a: n() });
   assert.deepEqual(p.patch, { "notifications/u/a/pushed": NOW - HOUR });
   assert.deepEqual(p.sends, [{ uid: "u", id: "d1", at: NOW - 48 * HOUR, sub: { endpoint: FCM, keys: { p256dh: "p", auth: "a" } },
-    payload: { title: "AAPL", body: "New analyst rating", url: "/s/AAPL", icon: "/push/review.png", tag: `a:${NOW - HOUR}` } }]);
+    payload: { title: "AAPL", body: "New analyst rating for AAPL", url: "/s/AAPL", icon: "/push/review.png", tag: `a:${NOW - HOUR}` } }]);
 }
 assert.equal(plan({ a: n({ read: true }) }), null, "read");
 assert.equal(plan({ a: n({ pushed: NOW - HOUR }) }), null, "already pushed");
@@ -97,7 +98,8 @@ assert.equal(plan({ a: n() }, Object.fromEntries(Array.from({ length: 50 }, (_, 
 
 // ---- text -----------------------------------------------------------------------------------
 const text = (...l) => pushText(l);
-assert.equal(text(n({ keys: ["a", "b", "c"] })).body, "3 new analyst ratings");
+assert.equal(text(n({ keys: ["a", "b", "c"] })).body, "3 new analyst ratings for AAPL");
+assert.deepEqual(text(n({ company: "Apple Inc." })), { title: "AAPL · Apple Inc.", body: "New analyst rating for AAPL", url: "/s/AAPL", icon: "/push/review.png" }, "the stock's name leads");
 assert.deepEqual(text(n({ type: "tracked", keys: undefined })), { title: "AAPL", body: "Now tracking: ratings, targets and scores are available", url: "/s/AAPL", icon: "/push/tracked.png" });
 assert.deepEqual(text(n({ type: "brand-new" })), { title: "AAPL", body: "New alert", url: "/s/AAPL", icon: "/icon-192.png" });
 assert.deepEqual(text(...["AAPL", "MSFT", "NVDA", "TSM", "AMD"].map((ticker) => n({ ticker }))), { title: "MarketPulse", body: "New alerts: AAPL, MSFT, NVDA +2", url: "/watch", icon: "/icon-192.png" });
