@@ -459,7 +459,13 @@
  },
  "ADAG": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "20-F",
+  "desc": "Adagene is a biotechnology company that develops novel antibody-based cancer immunotherapies. It serves patients with unmet needs, focusing on cancer treatments. The company's main products include its NEObody, SAFEbody, and POWERbody technologies, which are used to create novel immunotherapies. Adagene is developing a pipeline of therapeutic candidates, including ADG126, its lead candidate for metastatic colorectal cancer.",
+  "acc": "0001104659-26-038612",
+  "seen": "0001104659-26-038612",
+  "filed": "2026-04-01",
+  "checked": "2026-12-31"
  },
  "IFRX": {
   "fd": "2026-12-31",
@@ -693,7 +699,13 @@
  },
  "DAL": {
   "fd": "2026-12-31",
-  "sec": "Industrials"
+  "sec": "Industrials",
+  "src": "10-K",
+  "desc": "Delta Air Lines is a global airline based in the United States. The company connects customers across its global network, providing travel experiences with a focus on safety, reliability, and customer service. Delta serves over 150 countries and territories, offering flights to nearly 1,000 destinations. Its main products include premium services such as Delta One and Delta Premium Select. The company is supported by a fleet of aircraft and operates hubs in key cities.",
+  "acc": "0000027904-26-000013",
+  "seen": "0000027904-26-000013",
+  "filed": "2026-02-11",
+  "checked": "2026-12-31"
  },
  "ONON": {
   "fd": "2026-12-31",
@@ -1329,7 +1341,13 @@
  },
  "RAPP": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Rapport Therapeutics, Inc. is a clinical-stage biotechnology company that develops small molecule precision medicines for patients with neurological or psychiatric disorders. The company serves patients with conditions such as epilepsy and bipolar disorder. Its main product candidate is RAP-219, which targets a specific neuronal receptor complex. Rapport Therapeutics is developing a portfolio of precision product candidates to transform the standard of care for many neurological and psychiatric disorders.",
+  "acc": "0001193125-26-099360",
+  "seen": "0001193125-26-099360",
+  "filed": "2026-03-10",
+  "checked": "2026-12-31"
  },
  "DARE": {
   "fd": "2026-12-31",
@@ -1469,7 +1487,13 @@
  },
  "GDTC": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "20-F",
+  "desc": "CytoMed Therapeutics Limited is a biopharmaceutical company that develops cell-based immunotherapies for treating human cancers and degenerative diseases. The company creates novel technologies to manufacture \"off-the-shelf\" cell-based cancer immunotherapies. Its product candidates include CTM-N2D, iPSC-gdNKT, CTM-GDT, and CTM-NK, which target various types of cancers. The company is working with several hospitals and research institutions, including the National University Hospital Singapore and Universiti Malaya.",
+  "acc": "0001493152-26-013813",
+  "seen": "0001493152-26-013813",
+  "filed": "2026-03-31",
+  "checked": "2026-12-31"
  },
  "RKLB": {
   "fd": "2026-12-31",
