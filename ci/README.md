@@ -783,13 +783,9 @@ The refresh isn't only the dynamic top-120 screener sorts. A ticker is also **ke
 > provider has a report there. On the 2026-11-18 universe capture 22/555 stored tickers had a null outlook,
 > none of them with a stored `ai`. The data-loss gate (`ci/data-loss.mjs` LIMITS) fails a run in which more
 > than 10 rows lose `ai`, `air` or `aipt` (value -> null; replay max 0), so a screener-wide null cannot ship.
-> **Company name** (`n`) is the DISPLAY name on every path (owner decision 2026-11-19, e2e R3): screener
-> `tradingInformationData.companyDisplayName` ("IonQ", "TSMC"), analysis payload `company.name`; the legal
-> `companyName` only when the display field is absent/empty. The universe duplicate tie-break
-> (`ci/backfill-plan.mjs`) matches the stored name against either field. The legal name stays
-> **searchable**: both mappers write `ln` = the legal `companyName` when it differs from `n` after
-> case/punctuation/legal-suffix normalisation (null when they agree, carried when absent); `src/lib.ts`
-> `nameMatches` (table filter + header search) matches `t`, `n` and `ln`, and nothing displays `ln`.
+> **Company name** (`n`, `ln`) is not read from the provider: see *Company profile*. The universe duplicate
+> tie-break (`ci/backfill-plan.mjs`) matches the stored `n` or `ln` against either of the provider's name fields;
+> `src/lib.ts` `nameMatches` (table filter + header search) matches `t`, `n` and `ln`, and nothing displays `ln`.
 > **Track requests** use the same payload: `ci/track-requests.mjs fetch` maps it with `rowFromOutlook`; a null
 > row or one with no name/price is a failure. The lite run's last step (`fail`) stamps `trackRequests/<KEY>/err`
 > on pending requests that failed (or that never reached `trackedRows`), the app shows "Couldn't fetch data
@@ -1138,7 +1134,7 @@ to FinanceDatabase's summary.
 - **Safety switch: `APPLY_AI_DESCRIPTIONS`** in site.yml, `"false"` by default. While off, it writes up to 20
   into `profiles.json` (`src` = the form, `acc` = the filing) and stops; the site is unchanged. Read
   them, then set `"true"`: all stored ones go live and the backfill continues. To redo a bad batch after
-  changing the prompt, delete those entries' `checked`, `seen`, `src` and `desc`.
+  changing the prompt, delete those entries' `checked`, `seen`, `src`, `desc` and `rejected`.
 - **Budget (estimated, not measured):** ~98 neurons per description (2,500 tokens in, 150 out) + ~22 for the
   TL;DR and theme re-asks = ~120. `PROFILE_MAX_CALLS` 4 × 6 runs = ~2,900 a day beside the posts' ~6,200, of
   10,000. That is 24 a day: ~25 days for ~600 companies.
