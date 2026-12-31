@@ -373,7 +373,13 @@
  },
  "LXEO": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Lexeo Therapeutics is a clinical stage genetic medicine company that develops treatments for cardiovascular diseases. The company creates gene therapy candidates to address the underlying genetic causes of conditions such as Friedreich ataxia and arrhythmogenic cardiomyopathy. Its main products include LX2006 and LX2020, which are being evaluated in ongoing clinical trials. Lexeo Therapeutics is advancing a portfolio of therapeutic candidates to treat devastating diseases with high unmet need.",
+  "acc": "0001193125-26-132085",
+  "seen": "0001193125-26-132085",
+  "filed": "2026-03-30",
+  "checked": "2026-12-31"
  },
  "MREO": {
   "fd": "2026-12-31",
@@ -585,7 +591,13 @@
  },
  "NET": {
   "fd": "2026-12-31",
-  "sec": "Technology"
+  "sec": "Technology",
+  "src": "10-K",
+  "desc": "Cloudflare helps build a better Internet by delivering security, performance, and reliability services to businesses of all sizes. The company serves comprehensive customer needs across security and connectivity. Its main products include application services, a secure access service edge platform, developer-based solutions, and consumer offerings. Cloudflare's network spans over 330 cities in more than 125 countries worldwide.",
+  "acc": "0001477333-26-000016",
+  "seen": "0001477333-26-000016",
+  "filed": "2026-02-26",
+  "checked": "2026-12-31"
  },
  "EW": {
   "fd": "2026-12-31",
@@ -793,7 +805,13 @@
  },
  "GH": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Guardant Health is a precision oncology company that provides blood and tissue tests to help improve cancer patient outcomes. The company serves patients with cancer, offering tests such as the Guardant360 Liquid test and the Guardant Reveal test to detect and monitor cancer. Its main products include liquid biopsy tests and tissue tests that help with therapy selection and minimal residual disease detection. Guardant Health collaborates with biopharmaceutical companies and offers its tests to patients across all stages of cancer care.",
+  "acc": "0001576280-26-000013",
+  "seen": "0001576280-26-000013",
+  "filed": "2026-02-19",
+  "checked": "2026-12-31"
  },
  "FROG": {
   "fd": "2026-12-31",
@@ -1217,7 +1235,13 @@
  },
  "FLUX": {
   "fd": "2026-12-31",
-  "sec": "Industrials"
+  "sec": "Industrials",
+  "src": "10-K",
+  "desc": "Flux Power Holdings designs, develops, manufactures, and sells lithium-ion energy storage solutions for industrial and commercial sectors, including material handling and airport ground support equipment. The company's solutions provide a reliable and environmentally friendly alternative to traditional energy storage methods. Flux Power Holdings is based in Nevada and operates through its California subsidiary. Its products include modular and scalable energy storage solutions paired with a proprietary wireless battery management system.",
+  "acc": "0001493152-26-039471",
+  "seen": "0001493152-26-039471",
+  "filed": "2026-08-20",
+  "checked": "2026-12-31"
  },
  "GAME": {
   "fd": "2026-12-31",
