@@ -8,6 +8,7 @@ import { sectorName } from "./keep.mjs";
 import { applyProfiles, csvRows, displayName, FD_SECTORS, FD_SRC, joinDb, legalName, PROFILES, readProfiles, writeProfiles, SECTOR_FIX } from "./profiles.mjs";
 import { businessText, dueRows, EXCERPT_CHARS, htmlToText, latestAnnual, REVIEW_BATCH, run, sanitizeDesc, promptFor } from "./company-profile.mjs";
 
+delete process.env.RUNNER_TEMP; // the failures faked here must not reach the real run's Health gate
 const dir = mkdtempSync(path.join(tmpdir(), "profiles-"));
 const file = (name, data = {}) => { const f = path.join(dir, name); writeProfiles(data, f); return f; };
 const NOW = Date.parse("2026-12-30T12:00:00Z");
