@@ -52,7 +52,7 @@ const EXPECTED_EXPORTS = {
   applyForecast: "function", enrichQueue: "function", needsFill: "function",
   AI_TRIO: "object", ENRICH_MAX: "number", ENRICH_TARGET_RUNS: "number", ENRICH_STALE_MS: "number",
   // row mappers + keep-last-known merge — covered in ci/test-row-mappers.mjs
-  ROW_KEYS: "object", rowFromScreener: "function", rowFromOutlook: "function", mergeRow: "function",
+  ROW_KEYS: "object", rowFromScreener: "function", rowFromOutlook: "function", mergeRow: "function", notListable: "function",
   refreshedRow: "function", // backfill rows: null when the source had no row (M1)
 };
 for (const [name, type] of Object.entries(EXPECTED_EXPORTS)) {
@@ -580,6 +580,8 @@ if (fails.length) {
   for (const f of fails) console.error(`  ✗ ${f}`);
   process.exit(1);
 }
+for (const [row, known, want] of [[{ n: "A", px: 1 }, false, false], [{ n: null, px: 1 }, false, true], [{ n: "A", px: null }, false, true], [{ n: null, px: null }, true, false]])
+  assert.equal(K.notListable(row, known), want, "only a new row without a name or a price is held back");
 // a bought-out ticker (ci/rename-tickers.mjs) stays gone even while someone still watches it
 assert(!computeKeep([], {}, Date.now(), 365, { watched: ["VRNS", "AAPL"], tracked: { VRNS: new Date().toISOString() } }).keep.has("VRNS"));
 console.log(`keep OK — ${checks} assertions across ${Object.keys(EXPECTED_EXPORTS).length} exports (mapping, consensus vocab, slug names, fillNulls, ai-scale guard, keep/expiry)`);

@@ -110,6 +110,12 @@ for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track
   assert.equal(pricesHealth(r, 5), null, "a few are normal");
   assert.match(pricesHealth({ ...r, stuck: Array(11).fill("X") }, 100), /market cap of 11/);
 }
+// ...and small steps on a small cap add up over runs
+{
+  const rows = [row("TINY", { mc: 10 })];
+  for (let i = 1; i <= 30; i++) await applyPrices(rows, opts(async (u) => u.includes("cnbc") ? quotes([cn("TINY", String(10 * 1.02 ** i), "2%", "900M")]) : json({})));
+  assert.ok(Math.abs(rows[0].mc / rows[0].px - 1) < 0.01, `cap ${rows[0].mc} follows price ${rows[0].px}`);
+}
 // CNBC hanging: the step stops asking and still returns
 {
   const rows = Array.from({ length: 300 }, (_, i) => row(`H${i}`));

@@ -104,6 +104,11 @@ for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track
   await applyProfiles(rows, { file: f, company, loadDb, now: NOW });
   assert.deepEqual([loads, rows[0].sec, rows[1].desc], [1, "Industrials", "Makes widgets."]);
 }
+{ // a blank row takes the summary, but a stored paragraph from a filing is kept
+  const kept = { src: "10-K", desc: "From the filing.", acc: "a", seen: "a" }, f = file("kept.json", { NEW: kept }), rows = [fresh()];
+  await applyProfiles(rows, { file: f, company, loadDb: async () => db, now: NOW });
+  assert.deepEqual([rows[0].desc, readProfiles(f).NEW.desc, readProfiles(f).NEW.src], ["Makes widgets.", kept.desc, "10-K"]);
+}
 { // a damaged profiles.json carries everything and is left alone
   const f = file("broken.json"); writeFileSync(f, '{"AAA": {');
   const rows = [old()];
@@ -159,6 +164,7 @@ assert.equal(sanitizeDesc(good, SRC, ["Globex", "Globex Corp"]), null, "a paragr
 assert.equal(sanitizeDesc(good, SRC, ["The Acme Group", null]), good);
 assert.ok(!/planted/.test(htmlToText('<p>a</p><div style="display: none">planted</div><p>b</p>')), "hidden text never reaches the prompt");
 assert.equal(htmlToText('<p>a</p><div style="display:none"><div>x</div><div/>planted<div>y</div> more</div><p>b</p><span style="display:none"/><p>c</p>').replace(/\s+/g, " "), "a b c", "nested hidden blocks too");
+assert.equal(htmlToText('<ul><li style="display:none">x</li><li>a</li></ul><font style="display:none">y</font><br style="display:none"><p style="display:none">never closed<p>b</p>').replace(/\s+/g, " "), "a b", "any tag, closed or not");
 assert.equal(promptFor({ n: "A" }, 'x """ y').match(/"""/g).length, 2, "a filing cannot close the quoted block");
 for (const v of [undefined, null, ""]) assert.equal(sanitizeDesc(v, SRC), null);
 

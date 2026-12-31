@@ -360,8 +360,8 @@ async function fetchQuoteMetric(ticker: string): Promise<QuoteMetric> {
       if (ohlc) return { cq, qRes: ohlc };
     }
     const qRes = await finnhub(`quote?symbol=${enc}`);
-    // not when CNBC has a quote and Finnhub only tops it up
-    if (!answer && Number(qRes?.c) > 0) {
+    // not when CNBC's quote is good and Finnhub only tops it up, nor on a holiday (both are old)
+    if (!fresh && Number(qRes?.c) > 0 && (!answer || etClock(new Date(Number(qRes?.t) * 1000 || 0)).ymd === etClock().ymd)) {
       if (answer === undefined) countBackup("outage", "modal");
       else countBackup("missing", "modal", ticker);
     }

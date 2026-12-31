@@ -35,15 +35,17 @@ const chr = (n) => { try { return String.fromCodePoint(n); } catch { return " ";
 // Blocks hidden by an inline style, nested ones included: text no reader of the filing sees.
 function dropHidden(html) {
   let out = "", at = 0;
-  for (const m of html.matchAll(/<(div|span|p|td|tr|table)\b[^>]*display:\s*none[^>]*>/gi)) {
+  for (const m of html.matchAll(/<(?!(?:br|hr|img|input|col)\b)([a-z][\w:-]*)\b[^>]*display:\s*none[^>]*>/gi)) {
     if (m.index < at || m[0].endsWith("/>")) continue; // inside a block already dropped, or an empty tag
     const tag = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, "gi");
     tag.lastIndex = m.index;
     let depth = 0, t;
     while ((t = tag.exec(html))) if (!t[0].endsWith("/>") && (depth += t[1] ? -1 : 1) === 0) break;
-    if (!t) continue; // never closed
     out += html.slice(at, m.index) + " ";
-    at = tag.lastIndex;
+    if (t) { at = tag.lastIndex; continue; }
+    at = m.index + m[0].length; // never closed: it ends at the next block
+    const next = html.slice(at).search(/<\/?(?:p|div|table|tr|td|li|ul|ol|h[1-6])\b/i);
+    if (next > 0) at += next;
   }
   return out + html.slice(at);
 }

@@ -137,7 +137,10 @@ export async function applyProfiles(rows, { file = PROFILES, company = secCompan
     if (hit?.sec) profiles[r.t].sec = hit.sec;
     const sec = SECTOR_FIX[r.t] ?? profiles[r.t]?.sec;
     if (sec && sec !== r.sec) { if (r.sec) changed.push(`${r.t} ${r.sec} -> ${sec}`); r.sec = sec; }
-    if (r.desc == null && hit?.desc) { r.desc = hit.desc; Object.assign(profiles[r.t], { src: FD_SRC, desc: hit.desc }); }
+    if (r.desc == null && hit?.desc) {
+      r.desc = hit.desc;
+      if (!profiles[r.t].desc) Object.assign(profiles[r.t], { src: FD_SRC, desc: hit.desc }); // never over a filing's paragraph
+    }
   }
   writeProfiles(profiles, file);
   const left = rows.filter(blank).map((r) => r.t);

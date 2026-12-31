@@ -105,7 +105,7 @@ export async function applyPrices(rows, { finnhubKey = process.env.FINNHUB_KEY, 
     let cap = null;
     if (finnhubKey && Date.now() < end) try { cap = usdCap(await finnhub("stock/profile2", row.t, finnhubKey, fetchImpl, sleep)); } catch (e) { console.log(`  prices: ${row.t} Finnhub cap failed (${e.message})`); }
     const agrees = cap != null && !(off(cap, saved, CAP_AGREE) && off(cap, cnbcCap, CAP_AGREE));
-    row.mc = agrees ? Math.round(cap) : off(cnbcCap, saved * move, MC_JUMP) ? Math.round(saved * move) : cnbcCap;
+    row.mc = agrees ? Math.round(cap) : off(cnbcCap, saved * move, MC_JUMP) ? +(saved * move).toFixed(3) : cnbcCap; // decimals: a $16M cap rounded each run would never move
     if (!agrees && row.mc !== cnbcCap) stuck.push(row.t);
     console.log(`  prices: ${row.t} market cap ${saved} -> CNBC ${cnbcCap}, Finnhub ${cap == null ? "none" : Math.round(cap)}: kept ${row.mc}`);
   }

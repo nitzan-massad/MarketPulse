@@ -196,6 +196,10 @@ export function rowFromOutlook(fj, ticker) {
   };
 }
 
+/** A brand-new row nothing could name or price is not a stock to list yet: tried again next run, and its
+ *  "Track this stock" request stays pending instead of being announced. */
+export const notListable = (row, known) => !known && (!row.n || row.px == null);
+
 // Keep-last-known merge. `next == null` -> the source had nothing for this ticker, prev stays
 // as is. Otherwise each ROW_KEY takes next's value unless it is undefined/NaN ("unknown"), in
 // which case it falls back to prev, then to null. The result never contains undefined.
