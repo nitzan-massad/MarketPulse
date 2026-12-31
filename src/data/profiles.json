@@ -1,0 +1,2430 @@
+{
+ "FBLG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ACTU": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BCDA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "BioCardia develops cellular and cell-derived therapeutics for cardiovascular and pulmonary diseases. The company's products include the CardiAMP autologous mononuclear cell therapy platform and the allogeneic mesenchymal stem cell therapy platform. These therapies are being developed to treat conditions such as heart failure and chronic myocardial ischemia. BioCardia's therapeutic delivery system, Helix, enables minimally invasive catheter-based intramyocardial therapeutic delivery. The company partners with others to develop biotherapeutic interventions for local delivery to the heart.",
+  "acc": "0001437749-26-009587",
+  "seen": "0001437749-26-009587",
+  "filed": "2026-03-24",
+  "checked": "2026-12-31"
+ },
+ "INAB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PMN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ACET": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GUTS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ELTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TPST": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ONCY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NMRA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IVVD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KLRS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TNYA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VERU": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ZEPP": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CNTB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ALGS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Aligos Therapeutics is a clinical-stage biotechnology company that develops novel therapeutics for liver diseases and viral infections. The company focuses on areas such as chronic hepatitis B virus infection, metabolic dysfunction-associated steatohepatitis, and coronavirus infections. Its pipeline includes drug candidates like pevifoscorvir sodium for chronic HBV infection and ALG-055009 for metabolic dysfunction-associated steatohepatitis and obesity. The company is based on expertise in liver and viral diseases.",
+  "acc": "0001193125-26-092614",
+  "seen": "0001193125-26-092614",
+  "filed": "2026-03-05",
+  "checked": "2026-12-31"
+ },
+ "KYNB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DFNS": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "CRDF": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ALT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EQ": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VYGR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MIST": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CRBP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TE": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "OCGN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CHRS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CALC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CAN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "LCTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MGX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MRKR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TARA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NRXP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TCRX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NBP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "STEX": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "BDTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "UPB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KAPA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PDSB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PALI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RANI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EYPT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MDXH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NKTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TLSA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PROK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ZURA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CMPX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DCGO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NEOV": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "USGO": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "ATCX": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "BAER": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ANVS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IBIO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FBIO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IVA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BMEA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AUTL": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GOSS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CRVO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BLRX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CITR": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "IPHA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PRQR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HURA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FTH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DTIL": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SKYX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "AGMB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HYFT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LONA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SLNH": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AKBA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LENZ": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ACRV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EVAX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CTXR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "APRE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GMTL": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "BSEM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NAMM": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "ANNX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WVE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "OTLK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SQNS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "LXEO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MREO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ABAT": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "SPRO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CAPR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ELDN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KDK": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "RNAC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CTMX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FISN": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "OKUR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BTBT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "RCAT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TNXP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VNET": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NSPR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CABA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KYTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AGIG": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "KZIA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ADAG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IFRX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GANX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BIOA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RNXT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AIOT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "FATE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CHRN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ASUR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NAKA": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "AMZN": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "MSFT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "META": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "ANT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NVDA": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "PANW": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CRWD": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "GOOGL": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "DDOG": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NOW": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MU": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ORCL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "WMT": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerDefensive"
+ },
+ "AVGO": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AMD": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "V": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SNOW": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MA": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SPCX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "MDB": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MRVL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AFRM": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "XYZ": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "NET": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "EW": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RBRK": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "OKTA": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "DT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AMAT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "KTOS": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "LLY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WULF": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "DASH": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "SPOT": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "RVMD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NXT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "LRCX": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "FSLR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "DIS": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "ARGX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HUT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "VRTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ADSK": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "PRAX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ISRG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DLR": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "TEAM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "DAL": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ONON": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "IONS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HUM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HOOD": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "HD": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "GILD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BKNG": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "AZO": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "BA": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ADI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ABT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DXCM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BROS": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "AXSM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "APP": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SAIL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MDLN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WMB": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "VST": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "ULTA": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "UNH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TWLO": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TTWO": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "TMO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "C": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "PCTY": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MCHP": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "GH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FROG": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "EQIX": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "AMT": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "ABBV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VRT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "WELL": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "WAT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "U": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "UAL": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "TRGP": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CCL": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "SPGI": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "RCL": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "RIOT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "PWR": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "PVLA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PR": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "PCOR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NDAQ": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "MTZ": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "LNG": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "KVYO": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "KYMR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IQV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GM": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "FITB": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "FANG": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "ECL": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "CYTK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DHR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CFG": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "AVAV": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ANET": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ARM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CHYM": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "XPO": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "WFC": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "WDC": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "VKTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VEEV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "UTHR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "STX": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SNPS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SMTC": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "UBER": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "W": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ALAB": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SLB": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "NTRA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KLAC": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "JAZZ": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FDX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NTSK": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "P": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "LOW": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "FIVE": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "CHRW": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "BAC": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "ALNY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SNDK": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "VMC": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "RSG": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NBIX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GEV": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "GE": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "EXE": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CVX": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CVS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "COP": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CRDO": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CAH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BMRN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BKR": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "ASND": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "URI": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "UNP": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "LYV": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "AAPL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TER": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "FWONK": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "PGY": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "HROW": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DLO": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "TMDX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IBM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "IONQ": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "RGTI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "QBTS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TSM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ZNTL": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TVRD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LUCD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PTHS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SOC": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "STRO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "OVV": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "MRLN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "VRCA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CVNA": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ROLR": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "COHR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ENSC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SUIG": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SRFM": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "AIB": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "FLUX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "GAME": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "FRVO": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "LSCC": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "VERI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "FLD": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "BTDR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "BBOT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "QNT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CEPL": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "MBOT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BBIO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "COCP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CLNN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "COST": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerDefensive"
+ },
+ "ABEO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ATLX": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "HIT": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "EIKN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NUCL": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "JAGU": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "BABA": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "RAPP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DARE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "A": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CNTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ALLO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SRRK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ORKA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BRUN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "BGDE": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MCK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IRON": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EAT": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "XENE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VNOM": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "DVN": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "GKOS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ZYME": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VIK": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "MTVA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TKO": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "GNLX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WAY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CRL": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "XNDU": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "HLT": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "TENX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PLTR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TYGO": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NKLR": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "RYTM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MPLT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SYK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MOVE": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "HAL": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "NEM": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "GDTC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RKLB": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NTHI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IMA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IMUX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RUM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ATHE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LIN": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "ETR": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "GNRC": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "EQT": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CRWV": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "PHVS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TMUS": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "JMKE": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "MET": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "INKT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ABOS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DOCN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "OKYO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "XTND": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "SPRY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "THC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CIFR": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "CRM": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ALLY": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "ORLY": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "CDXS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WYNN": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "DRUG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RZLV": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "GPCR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PROP": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CVKD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PUSA": {
+  "fd": "2026-12-31",
+  "sec": "Industrials",
+  "src": "10-K",
+  "desc": "Powerus Corporation operates two public golf country clubs in Florida, offering golf courses, clubhouses, and amenities to local residents and tourists. The company's golf country clubs feature scenic backdrops, diverse challenges, and affordable entry fees. Powerus Corporation's main products and services include golf recreation, retail golf products, and food and beverage services. The company is based in the greater Orlando, Florida region.",
+  "acc": "0001493152-26-014320",
+  "seen": "0001493152-26-014320",
+  "filed": "2026-03-31",
+  "checked": "2026-12-31"
+ },
+ "QNRX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "INSM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "HWM": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "SANA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ZS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AGEN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ROST": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "GRRR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "PYXS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SEAT": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "NNNN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NMTC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NRG": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "SPWR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "OCS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SLQT": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "DUKR": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NGEN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DKNG": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "PWCM": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SABR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CLRB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BEAT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TPR": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "EU": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CDNL": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "COYA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DYAI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CRBU": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DFTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KPTIQ": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CAVA": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "NUAI": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "UNCY": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "QMLS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "FRMI": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "PEPG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SION": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CEG": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "TVTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DFLI": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ATYR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TLN": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "CABO": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "LFMD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "GXO": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "AXON": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "VZ": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "DVLT": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "REKR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "INO": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ENLV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CIEN": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "WTW": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "XELB": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "SNAL": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "GDEV": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "COSM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CMG": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "CDNS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CRIS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KO": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerDefensive"
+ },
+ "WING": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical",
+  "src": "10-K",
+  "desc": "Wingstop is a fast casual chicken wings-focused restaurant chain with over 3,050 locations worldwide. The company serves guests through its restaurants, offering classic wings, boneless wings, tenders, and chicken sandwiches. Wingstop is primarily a franchisor, with most of its restaurants owned and operated by independent franchisees. The company is based in the United States, where it first opened in Garland, Texas in 1994.",
+  "acc": "0001636222-26-000008",
+  "seen": "0001636222-26-000008",
+  "filed": "2026-02-18",
+  "checked": "2026-12-31"
+ },
+ "BSX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AR": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "GEVO": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "BHST": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EVTL": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "OPTT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ARTV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SNES": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "CLIR": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ASTI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "NXXT": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "MVST": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "FTCI": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "AMTX": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "CBUS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AMSS": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerDefensive"
+ },
+ "TRNR": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "LITE": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "AVTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "FLUT": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "COF": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "GS": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "KSCP": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "BRZE": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SLN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SCHW": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "LRMR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DELL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ONC": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KLRA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "WKSP": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "TOMZ": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "CTVA": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "INSE": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "VRDN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DRI": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ELUT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SDST": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "CSX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "DNLI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "JSPR": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CNVS": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "VTGN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PPBT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IMNN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NFLX": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "CMPS": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ONT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "CNXU": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LTH": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "SYRE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NAUT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "AJG": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "BLNK": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ACAD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "DNTH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RNTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SINT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MRK": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CLDX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MCRB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CHWY": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "PPSI": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "BNTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "JNJ": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PMVP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "NRIX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RADX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TDUP": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "RARE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VERA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TOST": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "RL": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ALAR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "LOOP": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "OSTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CATX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PLX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ADCT": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "REAX": {
+  "fd": "2026-12-31",
+  "sec": "RealEstate"
+ },
+ "CELH": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerDefensive"
+ },
+ "ARMP": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "RTX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "GLSI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ACIU": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "SKYE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "IRD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KBSX": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "CING": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CMMB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "PSQH": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SNTI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "LGVN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "BZAI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TNGX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "TJX": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "RGEN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CGON": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MGNI": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "WWR": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "ZETA": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "ET": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "PODD": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KKR": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SEV": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "SERV": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NVT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "FEAM": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "LUNR": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "PNFP": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "PNC": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "FTI": {
+  "fd": "2026-12-31",
+  "sec": "Energy"
+ },
+ "CGEM": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VOD": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "ENTX": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "XEL": {
+  "fd": "2026-12-31",
+  "sec": "Utilities"
+ },
+ "MPWR": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "SMSI": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "TYL": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "QTTB": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "EFX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "BTSG": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "KNX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "NRSN": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "MNOV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "QSI": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "ENVX": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "FPS": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "VFS": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "RBLX": {
+  "fd": "2026-12-31",
+  "sec": "CommunicationServices"
+ },
+ "NBIS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MCD": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "ONDS": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "MRNA": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "CAT": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "MANE": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "FCX": {
+  "fd": "2026-12-31",
+  "sec": "BasicMaterials"
+ },
+ "SOLV": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ },
+ "VFC": {
+  "fd": "2026-12-31",
+  "sec": "ConsumerCyclical"
+ },
+ "INVVQ": {
+  "fd": "2026-12-31",
+  "sec": "Financial"
+ },
+ "SSTO": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "INTC": {
+  "fd": "2026-12-31",
+  "sec": "Technology"
+ },
+ "STEM": {
+  "fd": "2026-12-31",
+  "sec": "Industrials"
+ },
+ "ACCH": {
+  "fd": "2026-12-31",
+  "sec": "Healthcare"
+ }
+}
