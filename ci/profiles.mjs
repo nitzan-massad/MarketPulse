@@ -120,11 +120,12 @@ export async function applyProfiles(rows, { file = PROFILES, company = secCompan
   const blank = (r) => r.n == null || r.sec == null || r.desc == null;
   const due = rows.filter((r) => !(now - Date.parse(profiles[r.t]?.fd) < (blank(r) ? DAY : FD_MAX_AGE)));
   let db = new Map();
-  if (due.length) {
+  // without the SEC's CIKs a reused symbol would join another company's row: next run instead
+  if (due.length && !secOk) console.log("  profiles: FinanceDatabase skipped without the SEC, sectors carried");
+  else if (due.length) {
     try {
       db = await loadDb(rows.map((r) => ({ t: r.t, cik: co.get(r.t)?.cik })));
-      // a miss is only final when the CIK could be tried too
-      for (const r of rows) if (db.has(r.t) || secOk) (profiles[r.t] ??= {}).fd = new Date(now).toISOString().slice(0, 10);
+      for (const r of rows) (profiles[r.t] ??= {}).fd = new Date(now).toISOString().slice(0, 10);
     } catch (e) { console.log(`  profiles: FinanceDatabase failed (${e.message}), sectors carried`); }
   }
 
@@ -142,6 +143,6 @@ export async function applyProfiles(rows, { file = PROFILES, company = secCompan
   const left = rows.filter(blank).map((r) => r.t);
   if (changed.length) console.log(`  sector changes: ${changed.join(", ")}`);
   console.log(`profiles: ${co.size}/${rows.length} on SEC, FinanceDatabase ${due.length ? `joined ${db.size}/${rows.length}` : "not needed"}, ${changed.length} sector changes, ${left.length} rows still missing a field${left.length ? ` (${left.slice(0, 20).join(",")})` : ""}`);
-  if (left.length && due.length && !db.size) health(`profiles: FinanceDatabase unavailable, ${left.length} row(s) missing a name, sector or description`);
+  if (left.length && due.length && !db.size) health(`profiles: ${secOk ? "FinanceDatabase" : "SEC"} unavailable, ${left.length} row(s) missing a name, sector or description`);
   return { changed, left };
 }

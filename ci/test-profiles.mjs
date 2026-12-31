@@ -95,6 +95,15 @@ for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track
   assert.ok(src.includes("await applyProfiles("), `${p} must fill the company profile`);
 }
 
+{ // SEC down: no join by symbol alone (a reused ticker), and it is tried again next run
+  const f = file("nosec.json"), rows = [old(), fresh()];
+  let loads = 0;
+  const loadDb = async () => { loads++; return db; };
+  await applyProfiles(rows, { file: f, company: async () => { throw new Error("SEC HTTP 503"); }, loadDb, now: NOW });
+  assert.deepEqual([loads, rows[0].sec, rows[1].desc, readProfiles(f)], [0, "Technology", null, {}]);
+  await applyProfiles(rows, { file: f, company, loadDb, now: NOW });
+  assert.deepEqual([loads, rows[0].sec, rows[1].desc], [1, "Industrials", "Makes widgets."]);
+}
 { // a damaged profiles.json carries everything and is left alone
   const f = file("broken.json"); writeFileSync(f, '{"AAA": {');
   const rows = [old()];
@@ -149,6 +158,7 @@ for (const [why, bad] of Object.entries({
 assert.equal(sanitizeDesc(good, SRC, ["Globex", "Globex Corp"]), null, "a paragraph about another company");
 assert.equal(sanitizeDesc(good, SRC, ["The Acme Group", null]), good);
 assert.ok(!/planted/.test(htmlToText('<p>a</p><div style="display: none">planted</div><p>b</p>')), "hidden text never reaches the prompt");
+assert.equal(htmlToText('<p>a</p><div style="display:none"><div>x</div><div/>planted<div>y</div> more</div><p>b</p><span style="display:none"/><p>c</p>').replace(/\s+/g, " "), "a b c", "nested hidden blocks too");
 assert.equal(promptFor({ n: "A" }, 'x """ y').match(/"""/g).length, 2, "a filing cannot close the quoted block");
 for (const v of [undefined, null, ""]) assert.equal(sanitizeDesc(v, SRC), null);
 
@@ -215,6 +225,8 @@ for (const [why, o] of Object.entries({ "40-F": { filings: async () => [{ ...fil
   let spent = 0;
   for (let i = 0; i < 12; i++) spent += (await run(s5, p5, deps({ ask: async () => ["Buy it."] }))).calls;
   assert.equal(spent, REVIEW_BATCH);
+  // out of time: stops before the next company, so what it has is saved
+  assert.equal((await run(stocks(5), {}, deps({ budgetMs: 0 }))).looked, 0);
   let hits = 0;
   await run(s, p, deps({ filings: async () => { hits++; throw new Error("SEC HTTP 403"); } }));
   assert.equal(hits, 1);

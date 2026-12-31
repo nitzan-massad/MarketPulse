@@ -19,7 +19,7 @@ const API = srcUrl("screener");
 // retries here also absorb FlareSolverr's ~30-60s cold start.
 // ONE step-wide deadline, counted from script start: the payload backfill and the enrich loop both
 // stop at it (un-tried tickers keep their queue position — they are not stamped), and no fetch
-// starts a retry past it, so stocks.json/seen.json are always written before site.yml's 15-min
+// starts a retry past it, so stocks.json/seen.json are always written before site.yml's 18-min
 // `timeout-minutes` kills the step. Worst case past it: one in-flight request (30s plain + 90s FlareSolverr).
 const STEP = stepDeadline(Number(process.env.STEP_DEADLINE_MS) || 12 * 60_000);
 // `ok`: a body with no parseable JSON (an error page served as 200) falls back to FlareSolverr / retries.

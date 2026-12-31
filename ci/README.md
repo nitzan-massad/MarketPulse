@@ -40,7 +40,8 @@ uses whatever is on `main`.
   per-ticker analysis call (`getPayload("analysis")`; else carries the last row), then enriches the AI
   trio from the same analysis call — all under one 12-min step deadline. Last, `ci/prices.mjs`
   writes `px`/`chg`/`mc` on every row from CNBC (~7 calls, the Worker's own parser; delayed quotes count),
-  Finnhub for at most 20 rows CNBC lacks, else (or when the quote is over 5 days old) the row carries, and computes `up` from `pt` and `px`.
+  Finnhub for at most 20 rows CNBC lacks, else (or when the quote is over 5 days old) the row carries, and computes `up` from `pt` and `px`. A market cap that jumps
+  over 1.5x needs Finnhub's agreement, else the saved one follows the price.
   The provider's price fields are never read. >30% of rows carried trips the health gate. Then
   `ci/profiles.mjs` writes name, legal name and sector (see *Company profile*). Writes `src/data/stocks.json`,
   `src/data/seen.json`, `src/data/meta.json` (skipped on plain pushes; a blocked fetch fails the
@@ -1123,7 +1124,7 @@ value carries until one of these replaces it. State lives in `src/data/profiles.
   ticker gets CNBC's (`displayName` strips "Inc.", "Class A"…), else FinanceDatabase's, else the SEC's.
 - **Legal name (`ln`, search only):** the SEC's ticker map, one request per run.
 - **Sector:** [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase) (MIT), joined by ticker, with
-  the CIK deciding when a symbol was reused or renamed. 602 of 602 joined on 2026-12-30. The file is ~20 MB, so
+  the CIK deciding when a symbol was reused or renamed (so no join while the SEC is down). 602 of 602 joined on 2026-12-30. The file is ~20 MB, so
   it is downloaded only for a new ticker, a blank field (once a day) or a monthly re-join, and only our
   tickers' sectors are stored. Every change is logged as `sector changes:`. A miss never blanks a sector.
 - **Description:** only a blank one, with FinanceDatabase's summary, so a new ticker has text at once.

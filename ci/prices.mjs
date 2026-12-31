@@ -17,8 +17,10 @@ const MAX_CHG = 500;
 const MAX_AGE_MS = 5 * 864e5;
 // CNBC's cap is wrong for some small and foreign names (share count off by a split or an ADR ratio), so one
 // that jumps past this factor is checked with Finnhub. Finnhub errs too (PPBT's shekels labelled USD), so its
-// cap counts only within CAP_AGREE of either one; else the saved cap stays.
+// cap counts only within CAP_AGREE of either one. Without it the saved cap follows the
+// price (not across a split: there the day change does not match the move), or CNBC's is taken when it moved as much.
 const MC_JUMP = 1.5, CAP_AGREE = 2;
+const MAX_STUCK = 10; // caps neither source settles: 3 of 600 on 2026-12-31
 // An AI target 10x away from the price is on another share basis (a split), not a forecast.
 const AIPT_RATIO = 10;
 // The whole refresh is written after this, inside the step's limit (site.yml): stop asking in time.
@@ -80,7 +82,7 @@ async function finnhubQuote(...a) {
 export async function applyPrices(rows, { finnhubKey = process.env.FINNHUB_KEY, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), budgetMs = BUDGET_MS } = {}) {
   const end = Date.now() + budgetMs;
   const quotes = await cnbcQuotes([...new Set(rows.map((r) => normSym(r.t)).filter(Boolean))], fetchImpl, end);
-  const carried = [], caps = [];
+  const carried = [], caps = [], stuck = [];
   let cnbc = 0, fromFinnhub = 0, asked = 0, noPct = 0, noCap = 0;
   for (const row of rows) {
     let q = quotes.get(normSym(row.t));
@@ -90,27 +92,32 @@ export async function applyPrices(rows, { finnhubKey = process.env.FINNHUB_KEY, 
       try { q = await finnhubQuote(row.t, finnhubKey, fetchImpl, sleep); } catch (e) { console.log(`  prices: ${row.t} Finnhub failed (${e.message})`); }
       if (q) fromFinnhub++;
     }
-    const mc = row.mc;
+    const { mc, px } = row;
     if (q) applyQuote(row, q); else carried.push(row.t);
-    if (off(row.mc, mc, MC_JUMP)) caps.push([row, mc, row.mc]);
+    if (off(row.mc, mc, MC_JUMP)) {
+      const move = row.px / px;
+      caps.push([row, mc, row.mc, px > 0 && row.chg != null && !off(move, 1 + row.chg / 100, MC_JUMP) ? move : 1]);
+    }
     if (off(row.aipt, row.px, AIPT_RATIO)) row.aipt = null;
     row.up = upside(row.pt, row.px);
   }
-  for (const [row, saved, cnbcCap] of caps) {
+  for (const [row, saved, cnbcCap, move] of caps) {
     let cap = null;
     if (finnhubKey && Date.now() < end) try { cap = usdCap(await finnhub("stock/profile2", row.t, finnhubKey, fetchImpl, sleep)); } catch (e) { console.log(`  prices: ${row.t} Finnhub cap failed (${e.message})`); }
     const agrees = cap != null && !(off(cap, saved, CAP_AGREE) && off(cap, cnbcCap, CAP_AGREE));
-    row.mc = agrees ? Math.round(cap) : saved;
+    row.mc = agrees ? Math.round(cap) : off(cnbcCap, saved * move, MC_JUMP) ? Math.round(saved * move) : cnbcCap;
+    if (!agrees && row.mc !== cnbcCap) stuck.push(row.t);
     console.log(`  prices: ${row.t} market cap ${saved} -> CNBC ${cnbcCap}, Finnhub ${cap == null ? "none" : Math.round(cap)}: kept ${row.mc}`);
   }
   console.log(`prices: ${cnbc} CNBC, ${fromFinnhub} Finnhub, ${carried.length} carried${carried.length ? ` (${carried.slice(0, 20).join(",")}${carried.length > 20 ? ",…" : ""})` : ""}`);
-  return { cnbc, finnhub: fromFinnhub, carried, noPct, noCap };
+  return { cnbc, finnhub: fromFinnhub, carried, noPct, noCap, stuck };
 }
 
 /** Health line when too many rows kept an old price (same 30% rule as the backfill), or CNBC stopped sending
  *  the day change or the market cap (a renamed key: nothing else would notice), else null. */
-export function pricesHealth({ carried, cnbc = 0, noPct = 0, noCap = 0 }, total) {
+export function pricesHealth({ carried, cnbc = 0, noPct = 0, noCap = 0, stuck = [] }, total) {
   if (carried.length > total * 0.3) return `prices carried ${carried.length}/${total}`;
   if (noPct > cnbc * 0.3) return `CNBC sent no day change for ${noPct}/${cnbc}`;
+  if (stuck.length > MAX_STUCK) return `no source agrees on the market cap of ${stuck.length} stocks: ${stuck.slice(0, 20).join(",")}`;
   return noCap > cnbc * 0.3 ? `CNBC sent no market cap for ${noCap}/${cnbc}` : null;
 }

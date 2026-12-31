@@ -27,15 +27,30 @@ export const MAX_CALLS = Number(process.env.PROFILE_MAX_CALLS || 4);
 export const REVIEW_BATCH = 20;
 const MAX_LOOKUPS = 30; // companies asked of the SEC per run, 2+ requests each
 export const EXCERPT_CHARS = 10_000; // ~2,100 tokens: the overview comes first; the whole section would cost 5-10x
+const BUDGET_MS = 5 * 60_000; // of the step's 10 minutes (site.yml): profiles.json is only written at the end
 const MIN_SECTION = 1500; // shorter = a cross-reference, not the section
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", mdash: "—", ndash: "–", reg: "®", trade: "™", bull: "•" };
 const chr = (n) => { try { return String.fromCodePoint(n); } catch { return " "; } };
+// Blocks hidden by an inline style, nested ones included: text no reader of the filing sees.
+function dropHidden(html) {
+  let out = "", at = 0;
+  for (const m of html.matchAll(/<(div|span|p|td|tr|table)\b[^>]*display:\s*none[^>]*>/gi)) {
+    if (m.index < at || m[0].endsWith("/>")) continue; // inside a block already dropped, or an empty tag
+    const tag = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, "gi");
+    tag.lastIndex = m.index;
+    let depth = 0, t;
+    while ((t = tag.exec(html))) if (!t[0].endsWith("/>") && (depth += t[1] ? -1 : 1) === 0) break;
+    if (!t) continue; // never closed
+    out += html.slice(at, m.index) + " ";
+    at = tag.lastIndex;
+  }
+  return out + html.slice(at);
+}
 /** Filing HTML -> plain text, one line per block. Inline tags vanish (a word is often split across spans). */
 export function htmlToText(html) {
-  return html
-    .replace(/<ix:header[\s\S]*?<\/ix:header>|<(script|style|head)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, " ")
-    .replace(/<(div|span|p|td)\b[^>]*display:\s*none[^>]*>[\s\S]*?<\/\1>/gi, " ") // text no reader of the filing sees
+  return dropHidden(html
+    .replace(/<ix:header[\s\S]*?<\/ix:header>|<(script|style|head)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, " "))
     .replace(/<\/?(?:p|div|tr|table|li|ul|ol|h[1-6]|br|hr)\b[^>]*>/gi, "\n")
     .replace(/<\/?td\b[^>]*>/gi, " ")
     .replace(/<[^>]+>/g, "")
@@ -134,13 +149,15 @@ export function dueRows(stocks, profiles, now) {
 
 const fromFiling = (p) => p?.src != null && p.src !== FD_SRC;
 /** One run, in place on `stocks` and `profiles`. `live` = the safety switch. */
-export async function run(stocks, profiles, { ask, live, cik = cikOf, filings = filingsSince, doc = filingHtml, loadDb = financeDb, now = Date.now(), maxCalls = MAX_CALLS }) {
+export async function run(stocks, profiles, { ask, live, cik = cikOf, filings = filingsSince, doc = filingHtml, loadDb = financeDb, now = Date.now(), maxCalls = MAX_CALLS, budgetMs = BUDGET_MS }) {
   const answered = Object.values(profiles).filter((p) => fromFiling(p) || p.rejected).length; // a rejected reply cost a call too
   const budget = live ? maxCalls : Math.min(maxCalls, REVIEW_BATCH - answered);
+  const end = Date.now() + budgetMs;
   let calls = 0, looked = 0, wrote = 0, failed = 0;
   const noFiling = [];
   for (const s of budget > 0 ? dueRows(stocks, profiles, now) : []) {
     if (calls >= budget || looked >= MAX_LOOKUPS || isExhausted()) break;
+    if (Date.now() >= end) { health(`descriptions stopped after ${budgetMs / 60_000} minutes: a slow source`); break; }
     looked++;
     const p = (profiles[s.t] ??= {});
     try {

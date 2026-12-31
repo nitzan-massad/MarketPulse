@@ -99,6 +99,17 @@ for (const p of ["ci/refresh-data-ci.mjs", "scripts/refresh-data.mjs", "ci/track
   assert.deepEqual(rows.map((r) => r.mc), [41, 290, 100, 100, 5, 110]);
   assert.deepEqual([rows[0].aipt, rows[5].aipt], [null, 12]);
 }
+// no usable Finnhub cap: CNBC's is taken when price and day change moved with it, else the saved cap follows the price; neither across a split
+{
+  const rows = [row("RISE"), row("SPLIT"), row("ODD"), row("DROP"), row("DRIFT")];
+  const r = await applyPrices(rows, opts(async (u) => u.includes("cnbc")
+    ? quotes([cn("RISE", "16", "60%", "160M"), cn("SPLIT", "20", "1%", "200M"), cn("ODD", "10", "0%", "300M"), cn("DROP", "4", "-60%", "40M"), cn("DRIFT", "11", "10%", "900M")])
+    : json({ marketCapitalization: 1100, currency: "CNY" })));
+  assert.deepEqual(rows.map((x) => x.mc), [160, 100, 100, 40, 110]);
+  assert.deepEqual(r.stuck, ["SPLIT", "ODD", "DRIFT"]);
+  assert.equal(pricesHealth(r, 5), null, "a few are normal");
+  assert.match(pricesHealth({ ...r, stuck: Array(11).fill("X") }, 100), /market cap of 11/);
+}
 // CNBC hanging: the step stops asking and still returns
 {
   const rows = Array.from({ length: 300 }, (_, i) => row(`H${i}`));
