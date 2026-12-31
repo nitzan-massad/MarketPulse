@@ -1,5 +1,31 @@
 [
   {
+    "id": "INTC-2026-12-31T00:29:46.101Z",
+    "ts": "2026-12-31T00:29:46.101Z",
+    "kind": "newcomer",
+    "ticker": "INTC",
+    "name": "Intel",
+    "sector": "Technology",
+    "text": "New to board, 1 day, 47% upside.",
+    "score": 66,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band"
+    ],
+    "facts": {
+      "seenIn": 11,
+      "windowSnapshots": 241,
+      "days": 1.4,
+      "upside": 47,
+      "consensus": "Neutral",
+      "analysts": 32,
+      "pulseScore": 8
+    },
+    "descriptor": "Microchip Manufacturer",
+    "image": "INTC-2026-12-31T00-29-46-101Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "QBTS-2026-12-30T12:22:31.290Z",
     "ts": "2026-12-30T12:22:31.290Z",
     "kind": "list",
@@ -5409,33 +5435,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-08T20-37-38-857Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "ORLY-2026-10-08T12:08:24.561Z",
-    "ts": "2026-10-08T12:08:24.561Z",
-    "kind": "contrarian",
-    "ticker": "ORLY",
-    "name": "O'Reilly Automotive",
-    "sector": "ConsumerCyclical",
-    "text": "~33% upside, but scores wildly disagree.",
-    "score": 64,
-    "reasons": [
-      "2 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 1,
-      "aiScore": 69,
-      "aiRating": "Neutral",
-      "consensus": "StrongBuy",
-      "upside": 32.6,
-      "price": 84.61,
-      "analysts": 9,
-      "bullish": "ai"
-    },
-    "descriptor": "Auto Parts Retailer",
-    "image": "ORLY-2026-10-08T12-08-24-561Z.jpg",
     "imageSource": "flux"
   }
 ]

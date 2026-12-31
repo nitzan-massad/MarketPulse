@@ -443,5 +443,10 @@
     "name": "PepGen",
     "descriptor": "Neuromuscular Therapies",
     "scene": "technician pipetting samples into microplates for oligonucleotide analysis"
+  },
+  "INTC": {
+    "name": "Intel",
+    "descriptor": "Microchip Manufacturer",
+    "scene": "carefully inspecting semiconductor wafers under a microscope in a cleanroom environment"
   }
 }
