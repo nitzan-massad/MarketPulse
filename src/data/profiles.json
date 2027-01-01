@@ -1,14 +1,14 @@
 {
  "FBLG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ACTU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BCDA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "BioCardia develops cellular and cell-derived therapeutics for cardiovascular and pulmonary diseases. The company's products include the CardiAMP autologous mononuclear cell therapy platform and the allogeneic mesenchymal stem cell therapy platform. These therapies are being developed to treat conditions such as heart failure and chronic myocardial ischemia. BioCardia's therapeutic delivery system, Helix, enables minimally invasive catheter-based intramyocardial therapeutic delivery. The company partners with others to develop biotherapeutic interventions for local delivery to the heart.",
@@ -18,27 +18,27 @@
   "checked": "2026-12-31"
  },
  "INAB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PMN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ACET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GUTS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ELTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TPST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Tempest Therapeutics is a clinical-stage biotechnology company that develops therapeutic products to address high unmet medical needs. The company's portfolio includes cell therapy and small molecule product candidates to treat certain blood cancers, solid tumors, and immunology indications. Its main products include TPST-2003, an autologous CD19/B-cell maturation antigen CAR-T therapy, and two small molecule product candidates, amezalpat and TPST-1495. The company serves patients with various cancer indications and rare genetic disorders.",
@@ -48,39 +48,39 @@
   "checked": "2027-01-01"
  },
  "ONCY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NMRA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IVVD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KLRS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TNYA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VERU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ZEPP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CNTB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ALGS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Aligos Therapeutics is a clinical-stage biotechnology company that develops novel therapeutics for liver diseases and viral infections. The company focuses on areas such as chronic hepatitis B virus infection, metabolic dysfunction-associated steatohepatitis, and coronavirus infections. Its pipeline includes drug candidates like pevifoscorvir sodium for chronic HBV infection and ALG-055009 for metabolic dysfunction-associated steatohepatitis and obesity. The company is based on expertise in liver and viral diseases.",
@@ -90,111 +90,111 @@
   "checked": "2026-12-31"
  },
  "KYNB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DFNS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "CRDF": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ALT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "EQ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VYGR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MIST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CRBP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "OCGN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CHRS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CALC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CAN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "LCTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MGX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MRKR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TARA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NRXP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TCRX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NBP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "STEX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "BDTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "UPB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KAPA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PDSB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PALI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RANI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Rani Therapeutics Holdings is a clinical stage biotherapeutics company that focuses on developing technologies for oral administration of biologics and drugs. The company serves patients, physicians, and healthcare systems, offering a convenient alternative to injections. Its main products include the RaniPill capsule, which has two configurations: RaniPill GO and RaniPill HC. The company is developing these oral therapeutics using its proprietary delivery technology.",
@@ -204,187 +204,187 @@
   "checked": "2027-01-01"
  },
  "EYPT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MDXH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NKTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TLSA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PROK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ZURA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CMPX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DCGO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NEOV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "USGO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "ATCX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "BAER": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ANVS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IBIO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "FBIO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IVA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BMEA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AUTL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GOSS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CRVO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BLRX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CITR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "IPHA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PRQR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HURA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "FTH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DTIL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SKYX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "AGMB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HYFT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LONA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SLNH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AKBA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LENZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ACRV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "EVAX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CTXR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "APRE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GMTL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "BSEM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NAMM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "ANNX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WVE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "OTLK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SQNS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "LXEO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Lexeo Therapeutics is a clinical stage genetic medicine company that develops treatments for cardiovascular diseases. The company creates gene therapy candidates to address the underlying genetic causes of conditions such as Friedreich ataxia and arrhythmogenic cardiomyopathy. Its main products include LX2006 and LX2020, which are being evaluated in ongoing clinical trials. Lexeo Therapeutics is advancing a portfolio of therapeutic candidates to treat devastating diseases with high unmet need.",
@@ -394,83 +394,83 @@
   "checked": "2026-12-31"
  },
  "MREO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ABAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "SPRO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CAPR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ELDN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KDK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "RNAC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CTMX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "FISN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "OKUR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BTBT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "RCAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TNXP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VNET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NSPR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CABA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KYTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AGIG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "KZIA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ADAG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "20-F",
   "desc": "Adagene is a biotechnology company that develops novel antibody-based cancer immunotherapies. It serves patients with unmet needs, focusing on cancer treatments. The company's main products include its NEObody, SAFEbody, and POWERbody technologies, which are used to create novel immunotherapies. Adagene is developing a pipeline of therapeutic candidates, including ADG126, its lead candidate for metastatic colorectal cancer.",
@@ -480,135 +480,135 @@
   "checked": "2026-12-31"
  },
  "IFRX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GANX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BIOA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RNXT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AIOT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "FATE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CHRN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ASUR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NAKA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "AMZN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "MSFT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "META": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "ANT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NVDA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "PANW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CRWD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "GOOGL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "DDOG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NOW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ORCL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "WMT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerDefensive"
  },
  "AVGO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AMD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "V": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SNOW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SPCX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "MDB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MRVL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AFRM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "XYZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "NET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology",
   "src": "10-K",
   "desc": "Cloudflare helps build a better Internet by delivering security, performance, and reliability services to businesses of all sizes. The company serves comprehensive customer needs across security and connectivity. Its main products include application services, a secure access service edge platform, developer-based solutions, and consumer offerings. Cloudflare's network spans over 330 cities in more than 125 countries worldwide.",
@@ -618,99 +618,99 @@
   "checked": "2026-12-31"
  },
  "EW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RBRK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "OKTA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "DT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AMAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "KTOS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "LLY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WULF": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "DASH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "SPOT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "RVMD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NXT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "LRCX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "FSLR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "DIS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "ARGX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HUT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "VRTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ADSK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "PRAX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ISRG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DLR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "TEAM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "DAL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials",
   "src": "10-K",
   "desc": "Delta Air Lines is a global airline based in the United States. The company connects customers across its global network, providing travel experiences with a focus on safety, reliability, and customer service. Delta serves over 150 countries and territories, offering flights to nearly 1,000 destinations. Its main products include premium services such as Delta One and Delta Premium Select. The company is supported by a fleet of aircraft and operates hubs in key cities.",
@@ -720,115 +720,115 @@
   "checked": "2026-12-31"
  },
  "ONON": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "IONS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HUM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HOOD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "HD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "GILD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BKNG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "AZO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "BA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ADI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ABT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DXCM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BROS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "AXSM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "APP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SAIL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MDLN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WMB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "VST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "ULTA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "UNH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TWLO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TTWO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "TMO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "C": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "PCTY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MCHP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "GH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Guardant Health is a precision oncology company that provides blood and tissue tests to help improve cancer patient outcomes. The company serves patients with cancer, offering tests such as the Guardant360 Liquid test and the Guardant Reveal test to detect and monitor cancer. Its main products include liquid biopsy tests and tissue tests that help with therapy selection and minimal residual disease detection. Guardant Health collaborates with biopharmaceutical companies and offers its tests to patients across all stages of cancer care.",
@@ -838,207 +838,207 @@
   "checked": "2026-12-31"
  },
  "FROG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "EQIX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "AMT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "ABBV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VRT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "WELL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "WAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "U": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "UAL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "TRGP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CCL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "SPGI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "RCL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "RIOT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "PWR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "PVLA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "PCOR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NDAQ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "MTZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "LNG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "KVYO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "KYMR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IQV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "FITB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "FANG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "ECL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "CYTK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DHR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CFG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "AVAV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ANET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ARM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CHYM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "XPO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "WFC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "WDC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "VKTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VEEV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "UTHR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "STX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SNPS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SMTC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "UBER": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "W": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ALAB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SLB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "NTRA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KLAC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "JAZZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Jazz Pharmaceuticals is a global biopharmaceutical company that develops life-changing medicines for people with rare diseases. The company serves patients with limited or no therapeutic options, focusing on rare diseases such as epilepsies, cancers, and sleep disorders. Its main products include Xywav, Epidiolex, and Ziihera, which are approved for various treatments. Jazz Pharmaceuticals is dedicated to transforming the lives of patients and their families through its patient-focused and science-driven approach.",
@@ -1048,119 +1048,119 @@
   "checked": "2027-01-01"
  },
  "FDX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NTSK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "P": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "LOW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "FIVE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "CHRW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "BAC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "ALNY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SNDK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "VMC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "RSG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NBIX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GEV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "GE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "EXE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CVX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CVS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "COP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CRDO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CAH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BMRN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BKR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "ASND": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "URI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "UNP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "LYV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "AAPL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TER": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "FWONK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices",
   "src": "10-K",
   "desc": "Liberty Media Liberty Formula One is primarily engaged in the motorsport and live entertainment industries. The company's most significant subsidiaries include Delta Topco, the parent company of Formula 1, and MotoGP. Liberty Media Liberty Formula One operates worldwide, with headquarters in the United Kingdom and Spain. Its main products and programs include the Fédération Internationale de l’Automobile Formula One World Championship and MotoGP events.",
@@ -1170,107 +1170,107 @@
   "checked": "2027-01-01"
  },
  "PGY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "HROW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DLO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "TMDX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IBM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "IONQ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "RGTI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "QBTS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TSM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ZNTL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TVRD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LUCD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PTHS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SOC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "STRO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "OVV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "MRLN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "VRCA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CVNA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ROLR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "COHR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ENSC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SUIG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SRFM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "AIB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "FLUX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials",
   "src": "10-K",
   "desc": "Flux Power Holdings designs, develops, manufactures, and sells lithium-ion energy storage solutions for industrial and commercial sectors, including material handling and airport ground support equipment. The company's solutions provide a reliable and environmentally friendly alternative to traditional energy storage methods. Flux Power Holdings is based in Nevada and operates through its California subsidiary. Its products include modular and scalable energy storage solutions paired with a proprietary wireless battery management system.",
@@ -1280,39 +1280,39 @@
   "checked": "2026-12-31"
  },
  "GAME": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "FRVO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "LSCC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "VERI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "FLD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "BTDR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "BBOT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "QNT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CEPL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials",
   "src": "10-K",
   "desc": "Capstone Energy+ provides clean energy solutions for industrial and commercial operations, as well as data centers and artificial intelligence applications. The company serves critical industries such as hospitals, agriculture, and industrial facilities. Its main products include microturbine-based power generation systems and Energy as a Service solutions. Capstone Energy+ is based in the United States, with a global network of distributors and a direct presence in key western states.",
@@ -1322,55 +1322,55 @@
   "checked": "2027-01-01"
  },
  "MBOT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BBIO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "COCP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CLNN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "COST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerDefensive"
  },
  "ABEO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ATLX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "HIT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "EIKN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NUCL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "JAGU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "BABA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "RAPP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Rapport Therapeutics, Inc. is a clinical-stage biotechnology company that develops small molecule precision medicines for patients with neurological or psychiatric disorders. The company serves patients with conditions such as epilepsy and bipolar disorder. Its main product candidate is RAP-219, which targets a specific neuronal receptor complex. Rapport Therapeutics is developing a portfolio of precision product candidates to transform the standard of care for many neurological and psychiatric disorders.",
@@ -1380,59 +1380,59 @@
   "checked": "2026-12-31"
  },
  "DARE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "A": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CNTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ALLO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SRRK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ORKA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BRUN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "BGDE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MCK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IRON": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "EAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "XENE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VNOM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "DVN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy",
   "src": "10-K",
   "desc": "Devon Energy is an independent energy company that explores, develops, and produces oil, natural gas, and natural gas liquids. The company operates in various onshore areas in the US and is based in Oklahoma City. Devon Energy's main products are oil, natural gas, and natural gas liquids, which it produces to support local, national, and global economies. It serves the energy needs of society, striving to do so in a safe and environmentally responsible manner.",
@@ -1442,63 +1442,63 @@
   "checked": "2027-01-01"
  },
  "GKOS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ZYME": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VIK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "MTVA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TKO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "GNLX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WAY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CRL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "XNDU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "HLT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "TENX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PLTR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TYGO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NKLR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "RYTM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "10-K",
   "desc": "Rhythm Pharmaceuticals is a biopharmaceutical company that develops therapies for rare neuroendocrine diseases. The company focuses on advancing melanocortin-4 receptor agonists to treat hyperphagia and severe obesity caused by rare diseases. Its lead asset, IMCIVREE, is a therapy marketed in several countries for certain rare diseases. Rhythm Pharmaceuticals serves patients with rare diseases such as acquired or congenital hypothalamic obesity and Bardet-Biedl syndrome.",
@@ -1508,27 +1508,27 @@
   "checked": "2027-01-01"
  },
  "MPLT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SYK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MOVE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "HAL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "NEM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "GDTC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare",
   "src": "20-F",
   "desc": "CytoMed Therapeutics Limited is a biopharmaceutical company that develops cell-based immunotherapies for treating human cancers and degenerative diseases. The company creates novel technologies to manufacture \"off-the-shelf\" cell-based cancer immunotherapies. Its product candidates include CTM-N2D, iPSC-gdNKT, CTM-GDT, and CTM-NK, which target various types of cancers. The company is working with several hospitals and research institutions, including the National University Hospital Singapore and Universiti Malaya.",
@@ -1538,139 +1538,139 @@
   "checked": "2026-12-31"
  },
  "RKLB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NTHI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IMA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IMUX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RUM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ATHE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LIN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "ETR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "GNRC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "EQT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CRWV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "PHVS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TMUS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "JMKE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "MET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "INKT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ABOS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DOCN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "OKYO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "XTND": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "SPRY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "THC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CIFR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "CRM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ALLY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "ORLY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "CDXS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WYNN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "DRUG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RZLV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "GPCR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PROP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CVKD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PUSA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials",
   "src": "10-K",
   "desc": "Powerus Corporation operates two public golf country clubs in Florida, offering golf courses, clubhouses, and amenities to local residents and tourists. The company's golf country clubs feature scenic backdrops, diverse challenges, and affordable entry fees. Powerus Corporation's main products and services include golf recreation, retail golf products, and food and beverage services. The company is based in the greater Orlando, Florida region.",
@@ -1680,255 +1680,255 @@
   "checked": "2026-12-31"
  },
  "QNRX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "INSM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "HWM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "SANA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ZS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AGEN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ROST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "GRRR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "PYXS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SEAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "NNNN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NMTC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NRG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "SPWR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "OCS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SLQT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "DUKR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NGEN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DKNG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "PWCM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SABR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CLRB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BEAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TPR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "EU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CDNL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "COYA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DYAI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CRBU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DFTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KPTIQ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CAVA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "NUAI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "UNCY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "QMLS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "FRMI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "PEPG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SION": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CEG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "TVTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DFLI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ATYR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TLN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "CABO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "LFMD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "GXO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "AXON": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "VZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "DVLT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "REKR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "INO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ENLV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CIEN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "WTW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "XELB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "SNAL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "GDEV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "COSM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CMG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "CDNS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CRIS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerDefensive"
  },
  "WING": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical",
   "src": "10-K",
   "desc": "Wingstop is a fast casual chicken wings-focused restaurant chain with over 3,050 locations worldwide. The company serves guests through its restaurants, offering classic wings, boneless wings, tenders, and chicken sandwiches. Wingstop is primarily a franchisor, with most of its restaurants owned and operated by independent franchisees. The company is based in the United States, where it first opened in Garland, Texas in 1994.",
@@ -1938,539 +1938,539 @@
   "checked": "2026-12-31"
  },
  "BSX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "GEVO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "BHST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "EVTL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "OPTT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ARTV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SNES": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "CLIR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ASTI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "NXXT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "MVST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "FTCI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "AMTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "CBUS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AMSS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerDefensive"
  },
  "TRNR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "LITE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "AVTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "FLUT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "COF": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "GS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "KSCP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "BRZE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SLN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SCHW": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "LRMR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DELL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ONC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KLRA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "WKSP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "TOMZ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "CTVA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "INSE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "VRDN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DRI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ELUT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SDST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "CSX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "DNLI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "JSPR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CNVS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "VTGN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PPBT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IMNN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NFLX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "CMPS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ONT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "CNXU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LTH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "SYRE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NAUT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "AJG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "BLNK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ACAD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "DNTH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RNTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SINT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MRK": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CLDX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MCRB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CHWY": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "PPSI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "BNTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "JNJ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PMVP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "NRIX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RADX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TDUP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "RARE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VERA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TOST": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "RL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ALAR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "LOOP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "OSTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CATX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PLX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ADCT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "REAX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "RealEstate"
  },
  "CELH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerDefensive"
  },
  "ARMP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "RTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "GLSI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ACIU": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "SKYE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "IRD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KBSX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "CING": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CMMB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "PSQH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SNTI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "LGVN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "BZAI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TNGX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "TJX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "RGEN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CGON": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MGNI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "WWR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "ZETA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "ET": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "PODD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KKR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SEV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "SERV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NVT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "FEAM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "LUNR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "PNFP": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "PNC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "FTI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Energy"
  },
  "CGEM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VOD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "ENTX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "XEL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Utilities"
  },
  "MPWR": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "SMSI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "TYL": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "QTTB": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "EFX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "BTSG": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "KNX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "NRSN": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "MNOV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "QSI": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "ENVX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "FPS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "VFS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "RBLX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "CommunicationServices"
  },
  "NBIS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "MCD": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "ONDS": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology",
   "src": "10-K",
   "desc": "Ondas is a technology company that develops and commercializes autonomous systems, private wireless networking technologies, and strategic investment initiatives. The company serves governments and industrial customers, providing mission-critical solutions for defense, security, and critical infrastructure. Its main products and programs include autonomous aerial and ground systems, private wireless connectivity solutions, and counter-unmanned aerial system technologies. Ondas operates through three business units, focusing on distinct end markets and customer requirements.",
@@ -2480,47 +2480,53 @@
   "checked": "2027-01-01"
  },
  "MRNA": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "CAT": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "MANE": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "FCX": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "BasicMaterials"
  },
  "SOLV": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
  },
  "VFC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "ConsumerCyclical"
  },
  "INVVQ": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Financial"
  },
  "SSTO": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "INTC": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Technology"
  },
  "STEM": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Industrials"
  },
  "ACCH": {
-  "fd": "2026-12-31",
+  "fd": "2027-01-01",
   "sec": "Healthcare"
+ },
+ "MDT": {
+  "fd": "2027-01-01",
+  "sec": "Healthcare",
+  "src": "financedatabase",
+  "desc": "Medtronic plc develops, manufactures, distributes, and sells device-based medical therapies to hospitals, physicians, clinicians, and patients worldwide. It operates through four segments: Cardiac and Vascular Group, Minimally Invasive Therapies Group, Restorative Therapies Group, and Diabetes Group. The Cardiac and Vascular Group segment offers implantable cardiac pacemakers, cardioverter defibrillators, and cardiac resynchronization therapy devices; AF ablation products; insertable cardiac monitor systems; mechanical circulatory support; TYRX products; and remote monitoring and patient-centered software. It also provides aortic valves; percutaneous coronary intervention stents, surgical valve replacement and repair products, endovascular stent grafts, percutaneous angioplasty balloons, and products to treat superficial venous diseases in the lower extremities. The Minimally Invasive Therapies Group segment offers surgical products, including surgical stapling devices, vessel sealing instruments, wound closure, electrosurgery products, hernia mechanical devices, mesh implants, and gynecology products; electrosurgical hardware and instruments, and mesh fixation devices; and gastrointestinal, inhalation therapy, and renal care solutions. The Restorative Therapies Group segment offers products for spinal surgeons; neurosurgeons; neurologists; pain management specialists; anesthesiologists; orthopedic surgeons; urologists; colorectal surgeons; urogynecologists; interventional radiologists; ear, nose, and throat specialists; and systems that incorporate energy surgical instruments. It also provides image-guided surgery and intra-operative imaging systems and robotic guidance systems used in robot assisted spine procedures; and therapies for vasculature in and around the brain. The Diabetes Group segment offers insulin pumps and consumables, and continuous glucose monitoring systems. The company was founded in 1949 and is headquartered in Dublin, Ireland."
  }
 }
