@@ -39,7 +39,13 @@
  },
  "TPST": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Tempest Therapeutics is a clinical-stage biotechnology company that develops therapeutic products to address high unmet medical needs. The company's portfolio includes cell therapy and small molecule product candidates to treat certain blood cancers, solid tumors, and immunology indications. Its main products include TPST-2003, an autologous CD19/B-cell maturation antigen CAR-T therapy, and two small molecule product candidates, amezalpat and TPST-1495. The company serves patients with various cancer indications and rare genetic disorders.",
+  "acc": "0001193125-26-130490",
+  "seen": "0001193125-26-130490",
+  "filed": "2026-03-30",
+  "checked": "2027-01-01"
  },
  "ONCY": {
   "fd": "2026-12-31",
@@ -1033,7 +1039,13 @@
  },
  "JAZZ": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Jazz Pharmaceuticals is a global biopharmaceutical company that develops life-changing medicines for people with rare diseases. The company serves patients with limited or no therapeutic options, focusing on rare diseases such as epilepsies, cancers, and sleep disorders. Its main products include Xywav, Epidiolex, and Ziihera, which are approved for various treatments. Jazz Pharmaceuticals is dedicated to transforming the lives of patients and their families through its patient-focused and science-driven approach.",
+  "acc": "0001232524-26-000013",
+  "seen": "0001232524-26-000013",
+  "filed": "2026-02-24",
+  "checked": "2027-01-01"
  },
  "FDX": {
   "fd": "2026-12-31",
@@ -1149,7 +1161,13 @@
  },
  "FWONK": {
   "fd": "2026-12-31",
-  "sec": "CommunicationServices"
+  "sec": "CommunicationServices",
+  "src": "10-K",
+  "desc": "Liberty Media Liberty Formula One is primarily engaged in the motorsport and live entertainment industries. The company's most significant subsidiaries include Delta Topco, the parent company of Formula 1, and MotoGP. Liberty Media Liberty Formula One operates worldwide, with headquarters in the United Kingdom and Spain. Its main products and programs include the Fédération Internationale de l’Automobile Formula One World Championship and MotoGP events.",
+  "acc": "0001104659-26-020653",
+  "seen": "0001104659-26-020653",
+  "filed": "2026-02-26",
+  "checked": "2027-01-01"
  },
  "PGY": {
   "fd": "2026-12-31",
@@ -1481,7 +1499,13 @@
  },
  "RYTM": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Rhythm Pharmaceuticals is a biopharmaceutical company that develops therapies for rare neuroendocrine diseases. The company focuses on advancing melanocortin-4 receptor agonists to treat hyperphagia and severe obesity caused by rare diseases. Its lead asset, IMCIVREE, is a therapy marketed in several countries for certain rare diseases. Rhythm Pharmaceuticals serves patients with rare diseases such as acquired or congenital hypothalamic obesity and Bardet-Biedl syndrome.",
+  "acc": "0001628280-26-012399",
+  "seen": "0001628280-26-012399",
+  "filed": "2026-02-26",
+  "checked": "2027-01-01"
  },
  "MPLT": {
   "fd": "2026-12-31",
