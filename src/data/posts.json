@@ -1,5 +1,32 @@
 [
   {
+    "id": "QBTS-2027-01-01T00:30:21.895Z",
+    "ts": "2027-01-01T00:30:21.895Z",
+    "kind": "surprise",
+    "ticker": "QBTS",
+    "name": "D-Wave Quantum",
+    "sector": "Technology",
+    "text": "~195% upside, nearly quadruple its sector.",
+    "score": 54,
+    "reasons": [
+      "3 digits of concrete detail",
+      "length in band",
+      "QBTS appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 194.7,
+      "price": 8.45,
+      "priceTarget": 24.9,
+      "consensus": "StrongBuy",
+      "analysts": 14,
+      "sector": "Technology",
+      "sectorMedianUpside": 52.6
+    },
+    "descriptor": "Quantum Computer Systems",
+    "image": "QBTS-2027-01-01T00-30-21-895Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "INTC-2026-12-31T00:29:46.101Z",
     "ts": "2026-12-31T00:29:46.101Z",
     "kind": "newcomer",
@@ -5407,34 +5434,6 @@
     },
     "descriptor": "Geothermal Energy Developer",
     "image": "FRVO-2026-10-09T03-44-12-425Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "FRVO-2026-10-08T20:37:38.857Z",
-    "ts": "2026-10-08T20:37:38.857Z",
-    "kind": "surprise",
-    "ticker": "FRVO",
-    "name": "Fervo Energy Company Class A",
-    "sector": "General",
-    "text": "~174% upside, 12 analysts, sector's 36%.",
-    "score": 32,
-    "reasons": [
-      "7 digits of concrete detail",
-      "length in band",
-      "FRVO appeared in a recent post",
-      "duplicate of a recent post (38% word overlap)"
-    ],
-    "facts": {
-      "upside": 174.2,
-      "price": 13.97,
-      "priceTarget": 38.3,
-      "consensus": "StrongBuy",
-      "analysts": 12,
-      "sector": "General",
-      "sectorMedianUpside": 36.2
-    },
-    "descriptor": "Geothermal Energy Developer",
-    "image": "FRVO-2026-10-08T20-37-38-857Z.jpg",
     "imageSource": "flux"
   }
 ]

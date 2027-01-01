@@ -189,7 +189,13 @@
  },
  "RANI": {
   "fd": "2026-12-31",
-  "sec": "Healthcare"
+  "sec": "Healthcare",
+  "src": "10-K",
+  "desc": "Rani Therapeutics Holdings is a clinical stage biotherapeutics company that focuses on developing technologies for oral administration of biologics and drugs. The company serves patients, physicians, and healthcare systems, offering a convenient alternative to injections. Its main products include the RaniPill capsule, which has two configurations: RaniPill GO and RaniPill HC. The company is developing these oral therapeutics using its proprietary delivery technology.",
+  "acc": "0001193125-26-126417",
+  "seen": "0001193125-26-126417",
+  "filed": "2026-03-26",
+  "checked": "2027-01-01"
  },
  "EYPT": {
   "fd": "2026-12-31",
@@ -1289,7 +1295,13 @@
  },
  "CEPL": {
   "fd": "2026-12-31",
-  "sec": "Industrials"
+  "sec": "Industrials",
+  "src": "10-K",
+  "desc": "Capstone Energy+ provides clean energy solutions for industrial and commercial operations, as well as data centers and artificial intelligence applications. The company serves critical industries such as hospitals, agriculture, and industrial facilities. Its main products include microturbine-based power generation systems and Energy as a Service solutions. Capstone Energy+ is based in the United States, with a global network of distributors and a direct presence in key western states.",
+  "acc": "0001104659-26-077817",
+  "seen": "0001104659-26-077817",
+  "filed": "2026-06-25",
+  "checked": "2027-01-01"
  },
  "MBOT": {
   "fd": "2026-12-31",
@@ -1403,7 +1415,13 @@
  },
  "DVN": {
   "fd": "2026-12-31",
-  "sec": "Energy"
+  "sec": "Energy",
+  "src": "10-K",
+  "desc": "Devon Energy is an independent energy company that explores, develops, and produces oil, natural gas, and natural gas liquids. The company operates in various onshore areas in the US and is based in Oklahoma City. Devon Energy's main products are oil, natural gas, and natural gas liquids, which it produces to support local, national, and global economies. It serves the energy needs of society, striving to do so in a safe and environmentally responsible manner.",
+  "acc": "0001193125-26-056485",
+  "seen": "0001193125-26-056485",
+  "filed": "2026-02-18",
+  "checked": "2027-01-01"
  },
  "GKOS": {
   "fd": "2026-12-31",
@@ -2429,7 +2447,13 @@
  },
  "ONDS": {
   "fd": "2026-12-31",
-  "sec": "Technology"
+  "sec": "Technology",
+  "src": "10-K",
+  "desc": "Ondas is a technology company that develops and commercializes autonomous systems, private wireless networking technologies, and strategic investment initiatives. The company serves governments and industrial customers, providing mission-critical solutions for defense, security, and critical infrastructure. Its main products and programs include autonomous aerial and ground systems, private wireless connectivity solutions, and counter-unmanned aerial system technologies. Ondas operates through three business units, focusing on distinct end markets and customer requirements.",
+  "acc": "0001213900-26-035981",
+  "seen": "0001213900-26-035981",
+  "filed": "2026-03-30",
+  "checked": "2027-01-01"
  },
  "MRNA": {
   "fd": "2026-12-31",
