@@ -1,5 +1,35 @@
 [
   {
+    "id": "TNGX-2027-01-01T16:22:46.541Z",
+    "ts": "2027-01-01T16:22:46.541Z",
+    "kind": "record",
+    "ticker": "TNGX",
+    "name": "Tango Therapeutics",
+    "sector": "Healthcare",
+    "text": "~118% upside, this month's high, beats sector.",
+    "score": 32,
+    "reasons": [
+      "3 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (50% word overlap)"
+    ],
+    "facts": {
+      "upside": 118.1,
+      "windowLow": 47.5,
+      "windowHigh": 118.1,
+      "snapshots": 241,
+      "days": 73.6,
+      "price": 24.19,
+      "priceTarget": 52.75,
+      "analysts": 7,
+      "sectorMedianUpside": 27.4
+    },
+    "descriptor": "Cancer Treatment Research",
+    "image": "TNGX-2027-01-01T16-22-46-541Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "QBTS-2027-01-01T08:22:42.316Z",
     "ts": "2027-01-01T08:22:42.316Z",
     "kind": "surprise",
@@ -5405,36 +5435,6 @@
     },
     "descriptor": "Semiconductor Manufacturer",
     "image": "TSM-2026-10-09T20-04-19-034Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "ARGX-2026-10-09T11:46:14.400Z",
-    "ts": "2026-10-09T11:46:14.400Z",
-    "kind": "movement",
-    "ticker": "ARGX",
-    "name": "Argenx",
-    "sector": "Healthcare",
-    "text": "~48% upside, up from 29%, today, 14 analysts.",
-    "score": 78,
-    "reasons": [
-      "6 digits of concrete detail",
-      "states a timeframe for the genuine change",
-      "length in band"
-    ],
-    "facts": {
-      "upsideFrom": 28.7,
-      "upsideTo": 47.6,
-      "consensusFrom": "StrongBuy",
-      "consensusTo": "StrongBuy",
-      "price": 818.63,
-      "priceTarget": 1207.93,
-      "analysts": 14,
-      "sector": "Healthcare",
-      "pulseScoreFrom": 8,
-      "pulseScoreTo": 7
-    },
-    "descriptor": "Autoimmune Therapies",
-    "image": "ARGX-2026-10-09T11-46-14-400Z.jpg",
     "imageSource": "flux"
   }
 ]

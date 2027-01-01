@@ -448,5 +448,10 @@
     "name": "Intel",
     "descriptor": "Microchip Manufacturer",
     "scene": "carefully inspecting semiconductor wafers under a microscope in a cleanroom environment"
+  },
+  "TNGX": {
+    "name": "Tango Therapeutics",
+    "descriptor": "Cancer Treatment Research",
+    "scene": "pipetting samples into microplates for cell culture experiments"
   }
 }
