@@ -1,5 +1,32 @@
 [
   {
+    "id": "SNDK-2027-01-02T00:29:44.827Z",
+    "ts": "2027-01-02T00:29:44.827Z",
+    "kind": "surprise",
+    "ticker": "SNDK",
+    "name": "Sandisk Corp",
+    "sector": "Technology",
+    "text": "~167% upside, triples its sector's 52%.",
+    "score": 58,
+    "reasons": [
+      "5 digits of concrete detail",
+      "length in band",
+      "SNDK appeared in a recent post"
+    ],
+    "facts": {
+      "upside": 167,
+      "price": 83.77,
+      "priceTarget": 223.63,
+      "consensus": "StrongBuy",
+      "analysts": 16,
+      "sector": "Technology",
+      "sectorMedianUpside": 52.5
+    },
+    "descriptor": "Flash Memory Maker",
+    "image": "SNDK-2027-01-02T00-29-44-827Z.jpg",
+    "imageSource": "flux"
+  },
+  {
     "id": "TNGX-2027-01-01T16:22:46.541Z",
     "ts": "2027-01-01T16:22:46.541Z",
     "kind": "record",
@@ -5408,33 +5435,6 @@
     },
     "descriptor": "Mobile Network Operator",
     "image": "TMUS-2026-10-09T23-59-23-407Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "TSM-2026-10-09T20:04:19.034Z",
-    "ts": "2026-10-09T20:04:19.034Z",
-    "kind": "newcomer",
-    "ticker": "TSM",
-    "name": "TSMC",
-    "sector": "Technology",
-    "text": "20% upside, new here just 3 days.",
-    "score": 54,
-    "reasons": [
-      "3 digits of concrete detail",
-      "length in band",
-      "TSM appeared in a recent post"
-    ],
-    "facts": {
-      "seenIn": 16,
-      "windowSnapshots": 145,
-      "days": 3.3,
-      "upside": 19.7,
-      "consensus": "StrongBuy",
-      "analysts": 8,
-      "pulseScore": 10
-    },
-    "descriptor": "Semiconductor Manufacturer",
-    "image": "TSM-2026-10-09T20-04-19-034Z.jpg",
     "imageSource": "flux"
   }
 ]
