@@ -1,5 +1,32 @@
 [
   {
+    "id": "EXE-2027-01-02T08:22:32.392Z",
+    "ts": "2027-01-02T08:22:32.392Z",
+    "kind": "movement",
+    "ticker": "EXE",
+    "name": "Expand Energy",
+    "sector": "Energy",
+    "text": "38% upside, down from 40%, 21 analysts today.",
+    "score": 30,
+    "reasons": [
+      "6 digits of concrete detail",
+      "states a timeframe for the genuine change",
+      "length in band",
+      "duplicate of a recent post (60% word overlap)"
+    ],
+    "facts": {
+      "upsideFrom": 40.4,
+      "upsideTo": 38.7,
+      "consensusFrom": "StrongBuy",
+      "consensusTo": "Buy",
+      "price": 82.69,
+      "priceTarget": 114.71,
+      "analysts": 21,
+      "sector": "Energy"
+    },
+    "descriptor": "Oil and Gas Explorer"
+  },
+  {
     "id": "SNDK-2027-01-02T00:29:44.827Z",
     "ts": "2027-01-02T00:29:44.827Z",
     "kind": "surprise",
@@ -5408,33 +5435,6 @@
     },
     "descriptor": "Mobile Network Operator",
     "image": "TMUS-2026-10-10T03-28-33-384Z.jpg",
-    "imageSource": "flux"
-  },
-  {
-    "id": "TMUS-2026-10-09T23:59:23.407Z",
-    "ts": "2026-10-09T23:59:23.407Z",
-    "kind": "contrarian",
-    "ticker": "TMUS",
-    "name": "T Mobile US",
-    "sector": "CommunicationServices",
-    "text": "2 vs 74, analysts say 34% upside.",
-    "score": 70,
-    "reasons": [
-      "5 digits of concrete detail",
-      "length in band"
-    ],
-    "facts": {
-      "pulseScore": 2,
-      "aiScore": 74,
-      "aiRating": "Outperform",
-      "consensus": "StrongBuy",
-      "upside": 34,
-      "price": 171.31,
-      "analysts": 16,
-      "bullish": "ai"
-    },
-    "descriptor": "Mobile Network Operator",
-    "image": "TMUS-2026-10-09T23-59-23-407Z.jpg",
     "imageSource": "flux"
   }
 ]

@@ -453,5 +453,10 @@
     "name": "Tango Therapeutics",
     "descriptor": "Cancer Treatment Research",
     "scene": "pipetting samples into microplates for cell culture experiments"
+  },
+  "EXE": {
+    "name": "Expand Energy",
+    "descriptor": "Oil and Gas Explorer",
+    "scene": "operating a drilling rig in a rural oil field surrounded by pipes and machinery"
   }
 }
